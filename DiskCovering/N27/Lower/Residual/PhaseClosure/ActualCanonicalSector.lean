@@ -204,15 +204,9 @@ theorem actual_canonical_catalan
     (DiskCovering.N27.Lower.Residual.PhaseClosure.ActualCanonicalTarget.physical C D hsize A.f A.base A.reverse)
     (canonicalLabel C D L A i) (Classification.ActualSectorLabels.site C D L (A.sectorIndex i))
     A.reverse (label_binding C D L A i hsize hp hw)
-    (Classification.ActualSectorFaceData.selected C D L (A.sectorIndex i)) hG
+    (Classification.SectorFaceCorrespondence.selected C D L (A.sectorIndex i)) hG
   exact ⟨G,hmem,hGphys.trans
     (Classification.ActualOuterProduct.part_eq_selected_table C D L hp ha hdeep (A.sectorIndex i) hw).symm⟩
-
-
-
-
-
-
 
 
 end

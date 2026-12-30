@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.Residual.FanTopology
 meta import DiskCovering.N26.Lower.Residual.FanTopology
 
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block000","import DiskCovering.N26.Residual.FanTopology\n",1716]
 
 @[expose] public section
 
@@ -38,7 +37,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block001","import DiskCovering.N26.Residual.FanTopology\n",2057]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block001
@@ -69,7 +67,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block002","import DiskCovering.N26.Residual.FanTopology\n",2378]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block002
@@ -100,7 +97,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block003","import DiskCovering.N26.Residual.FanTopology\n",2389]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block003
@@ -131,7 +127,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block004","import DiskCovering.N26.Residual.FanTopology\n",2467]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block004
@@ -162,7 +157,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block005","import DiskCovering.N26.Residual.FanTopology\n",2387]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block005
@@ -193,7 +187,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block006","import DiskCovering.N26.Residual.FanTopology\n",2688]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block006
@@ -224,7 +217,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block007","import DiskCovering.N26.Residual.FanTopology\n",2615]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block007
@@ -255,7 +247,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block008","import DiskCovering.N26.Residual.FanTopology\n",2607]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block008
@@ -286,7 +277,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block009","import DiskCovering.N26.Residual.FanTopology\n",2614]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block009
@@ -317,7 +307,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block010","import DiskCovering.N26.Residual.FanTopology\n",2540]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block010
@@ -348,7 +337,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block011","import DiskCovering.N26.Residual.FanTopology\n",2684]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block011
@@ -379,7 +367,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block012","import DiskCovering.N26.Residual.FanTopology\n",2527]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block012
@@ -410,7 +397,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block013","import DiskCovering.N26.Residual.FanTopology\n",2690]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block013
@@ -441,7 +427,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block014","import DiskCovering.N26.Residual.FanTopology\n",2529]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block014
@@ -472,7 +457,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block015","import DiskCovering.N26.Residual.FanTopology\n",2611]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block015
@@ -503,7 +487,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block016","import DiskCovering.N26.Residual.FanTopology\n",2607]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block016
@@ -534,7 +517,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block017","import DiskCovering.N26.Residual.FanTopology\n",2759]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block017
@@ -565,7 +547,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block018","import DiskCovering.N26.Residual.FanTopology\n",2524]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block018
@@ -596,7 +577,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block019","import DiskCovering.N26.Residual.FanTopology\n",2839]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block019
@@ -627,7 +607,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block020","import DiskCovering.N26.Residual.FanTopology\n",2847]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block020
@@ -658,7 +637,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block021","import DiskCovering.N26.Residual.FanTopology\n",2614]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block021
@@ -689,7 +667,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block022","import DiskCovering.N26.Residual.FanTopology\n",2682]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block022
@@ -720,7 +697,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block023","import DiskCovering.N26.Residual.FanTopology\n",2844]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block023
@@ -751,7 +727,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block024","import DiskCovering.N26.Residual.FanTopology\n",2840]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block024
@@ -782,7 +757,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block025","import DiskCovering.N26.Residual.FanTopology\n",2684]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block025
@@ -813,7 +787,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block025
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block026","import DiskCovering.N26.Residual.FanTopology\n",2680]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block026
@@ -844,7 +817,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block026
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block027","import DiskCovering.N26.Residual.FanTopology\n",2678]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block027
@@ -875,7 +847,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block027
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block028","import DiskCovering.N26.Residual.FanTopology\n",2764]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block028
@@ -906,7 +877,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block028
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block029","import DiskCovering.N26.Residual.FanTopology\n",2761]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block029
@@ -937,7 +907,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block029
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block030","import DiskCovering.N26.Residual.FanTopology\n",2762]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block030
@@ -968,7 +937,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block030
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block031","import DiskCovering.N26.Residual.FanTopology\n",2836]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block031
@@ -999,7 +967,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block031
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block032","import DiskCovering.N26.Residual.FanTopology\n",2910]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block032
@@ -1030,7 +997,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block033","import DiskCovering.N26.Residual.FanTopology\n",2905]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block033
@@ -1061,7 +1027,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block034","import DiskCovering.N26.Residual.FanTopology\n",2610]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block034
@@ -1092,7 +1057,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block035","import DiskCovering.N26.Residual.FanTopology\n",2681]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block035
@@ -1123,7 +1087,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block036","import DiskCovering.N26.Residual.FanTopology\n",2679]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block036
@@ -1154,7 +1117,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block037","import DiskCovering.N26.Residual.FanTopology\n",2674]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block037
@@ -1185,7 +1147,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block038","import DiskCovering.N26.Residual.FanTopology\n",2765]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block038
@@ -1216,7 +1177,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block039","import DiskCovering.N26.Residual.FanTopology\n",3135]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block039
@@ -1247,7 +1207,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block040","import DiskCovering.N26.Residual.FanTopology\n",2616]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block040
@@ -1278,7 +1237,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block041","import DiskCovering.N26.Residual.FanTopology\n",2679]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block041
@@ -1309,7 +1267,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block042","import DiskCovering.N26.Residual.FanTopology\n",2679]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block042
@@ -1340,7 +1297,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block043","import DiskCovering.N26.Residual.FanTopology\n",2678]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block043
@@ -1371,7 +1327,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block044","import DiskCovering.N26.Residual.FanTopology\n",2676]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block044
@@ -1402,7 +1357,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block045","import DiskCovering.N26.Residual.FanTopology\n",2673]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block045
@@ -1433,7 +1387,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block046","import DiskCovering.N26.Residual.FanTopology\n",2680]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block046
@@ -1464,7 +1417,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block046
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block047","import DiskCovering.N26.Residual.FanTopology\n",2829]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block047
@@ -1495,7 +1447,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block047
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block048","import DiskCovering.N26.Residual.FanTopology\n",2826]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block048
@@ -1526,7 +1477,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block048
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block049","import DiskCovering.N26.Residual.FanTopology\n",2916]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block049
@@ -1557,7 +1507,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block049
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block050","import DiskCovering.N26.Residual.FanTopology\n",2910]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block050
@@ -1588,7 +1537,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block050
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block051","import DiskCovering.N26.Residual.FanTopology\n",2912]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block051
@@ -1619,7 +1567,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block051
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block052","import DiskCovering.N26.Residual.FanTopology\n",2912]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block052
@@ -1650,7 +1597,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block052
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block053","import DiskCovering.N26.Residual.FanTopology\n",2917]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block053
@@ -1681,7 +1627,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block053
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block054","import DiskCovering.N26.Residual.FanTopology\n",3213]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block054
@@ -1712,7 +1657,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block054
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block055","import DiskCovering.N26.Residual.FanTopology\n",3191]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block055
@@ -1743,7 +1687,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block055
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block056","import DiskCovering.N26.Residual.FanTopology\n",3273]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block056
@@ -1774,7 +1717,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block056
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block057","import DiskCovering.N26.Residual.FanTopology\n",3273]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block057
@@ -1805,7 +1747,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block057
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block058","import DiskCovering.N26.Residual.FanTopology\n",1788]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block058
@@ -1836,7 +1777,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block058
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block059","import DiskCovering.N26.Residual.FanTopology\n",1844]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block059
@@ -1867,7 +1807,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block059
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block060","import DiskCovering.N26.Residual.FanTopology\n",1917]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block060
@@ -1898,7 +1837,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block060
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block061","import DiskCovering.N26.Residual.FanTopology\n",1994]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block061
@@ -1929,7 +1867,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block061
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block062","import DiskCovering.N26.Residual.FanTopology\n",1994]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block062
@@ -1960,7 +1897,6 @@ attribute [irreducible] code physicalFaces
 
 end DiskCovering.N26.Lower.B14.Residual.Block062
 end
--- N26 declarations ["DiskCovering.N26.Residual.B14.Block063","import DiskCovering.N26.Residual.FanTopology\n",3291]
 section
 
 namespace DiskCovering.N26.Lower.B14.Residual.Block063

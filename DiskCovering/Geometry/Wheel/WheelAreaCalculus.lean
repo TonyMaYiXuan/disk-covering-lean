@@ -12,9 +12,9 @@ Continuous calculus bridge for the actual normalized curved-sector area.
 The derivative formulas have proof bodies and the second-derivative sign is
 connected to `ConcaveOn`; this is not a record carrying an assumed derivative.
 The finite signed-area reduction is in `FiniteWheelArea`; extraction of the
-actual Voronoi wheel remains a separate geometric task.
+actual Voronoi wheel is proved separately in the case-level classification modules.
 
-Dependency: WheelScalarAlgebra.lean from this same proposal bundle.
+Depends on `DiskCovering.Geometry.Wheel.WheelScalarAlgebra`.
 -/
 
 namespace DiskCovering.Geometry.Wheel.WheelAreaCalculus

@@ -96,8 +96,5 @@ theorem ten_actual_canonical_entry (hk : D.size=10) (hd : C.blockDeep.card=1)
   exact hi a b
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.OneDeepCoreCanonicalBinding

@@ -1315,4 +1315,871 @@ def twoDeepCandidates (fmask : UInt32) : Array Nat :=
     tdCandidatesAux fmask adj rWL rWNL thirds 512 0 #[]
   else #[]
 
+/-! ## Section 11: Harmonic proposal & exact rational checker (`Posterior`) -/
+
+@[inline] def harmonicAddCell (arr : Array Rat) (idx : Nat) (delta : Rat) : Array Rat :=
+  arr.set! idx (Rat.add (arr[idx]!) delta)
+
+def harmonicLapBndLoop (a f e : Nat) (edges : Array (Nat × Nat)) (weights : Array Rat)
+    (k : Nat) (lap bnd : Array Rat) : Array Rat × Array Rat :=
+  if k < e then
+    let edge := edges[k]!
+    let s := edge.1
+    let t := edge.2
+    let w := weights[k]!
+    let (lap', bnd') :=
+      if s == t || w == 0 then (lap, bnd)
+      else if a ≤ s then
+        let si := s - a
+        if a ≤ t then
+          let ti := t - a
+          let nw := Rat.neg w
+          let l1 := harmonicAddCell lap (si * f + si) w
+          let l2 := harmonicAddCell l1 (ti * f + ti) w
+          let l3 := harmonicAddCell l2 (si * f + ti) nw
+          let l4 := harmonicAddCell l3 (ti * f + si) nw
+          (l4, bnd)
+        else
+          let l1 := harmonicAddCell lap (si * f + si) w
+          let b1 := harmonicAddCell bnd (si * a + t) (Rat.neg w)
+          (l1, b1)
+      else if a ≤ t then
+        let ti := t - a
+        let l1 := harmonicAddCell lap (ti * f + ti) w
+        let b1 := harmonicAddCell bnd (ti * a + s) (Rat.neg w)
+        (l1, b1)
+      else (lap, bnd)
+    harmonicLapBndLoop a f e edges weights (k + 1) lap' bnd'
+  else (lap, bnd)
+termination_by e - k
+
+def harmonicLapBnd (a f e : Nat) (edges : Array (Nat × Nat)) (weights : Array Rat) :
+    Array Rat × Array Rat :=
+  harmonicLapBndLoop a f e edges weights 0 (Array.replicate (f * f) 0) (Array.replicate (f * a) 0)
+
+@[inline] def harmonicFullResp (a : Nat) (resp : Array Rat) (v i : Nat) : Rat :=
+  if v < a then (if v == i then 1 else 0)
+  else resp[(v - a) * a + i]!
+
+def harmonicBuildDiff (a : Nat) (resp : Array Rat) (s t i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < a then
+    let d := Rat.sub (harmonicFullResp a resp s i) (harmonicFullResp a resp t i)
+    harmonicBuildDiff a resp s t (i + 1) (acc.push d)
+  else acc
+termination_by a - i
+
+def harmonicPhysGramRow (a : Nat) (wdi : Rat) (diff : Array Rat) (base j : Nat)
+    (g : Array Rat) : Array Rat :=
+  if j < a then
+    let dj := diff[j]!
+    let g' := if dj == 0 then g else harmonicAddCell g (base + j) (Rat.mul wdi dj)
+    harmonicPhysGramRow a wdi diff base (j + 1) g'
+  else g
+termination_by a - j
+
+def harmonicPhysGramOuter (a : Nat) (w : Rat) (diff : Array Rat) (i : Nat)
+    (g : Array Rat) : Array Rat :=
+  if i < a then
+    let di := diff[i]!
+    let g' := if di == 0 then g else harmonicPhysGramRow a (Rat.mul w di) diff (i * a) 0 g
+    harmonicPhysGramOuter a w diff (i + 1) g'
+  else g
+termination_by a - i
+
+def harmonicPhysGramLoop (a e : Nat) (edges : Array (Nat × Nat)) (weights resp : Array Rat)
+    (k : Nat) (g : Array Rat) : Array Rat :=
+  if k < e then
+    let edge := edges[k]!
+    let s := edge.1
+    let t := edge.2
+    let w := weights[k]!
+    let g' :=
+      if s == t || w == 0 then g
+      else
+        let diff := harmonicBuildDiff a resp s t 0 (Array.emptyWithCapacity a)
+        harmonicPhysGramOuter a w diff 0 g
+    harmonicPhysGramLoop a e edges weights resp (k + 1) g'
+  else g
+termination_by e - k
+
+def harmonicPhysGram (a e : Nat) (edges : Array (Nat × Nat)) (weights resp : Array Rat) :
+    Array Rat :=
+  harmonicPhysGramLoop a e edges weights resp 0 (Array.replicate (a * a) 0)
+
+def harmonicPairGramLoop (a k : Nat) (pairs : Array (Nat × Nat)) (coeffs : Array Rat)
+    (idx : Nat) (g : Array Rat) : Array Rat :=
+  if idx < k then
+    let pr := pairs[idx]!
+    let u := pr.1
+    let v := pr.2
+    let c := coeffs[idx]!
+    let g' :=
+      if u == v || c == 0 then g
+      else
+        let nc := Rat.neg c
+        let g1 := harmonicAddCell g (u * a + u) c
+        let g2 := harmonicAddCell g1 (v * a + v) c
+        let g3 := harmonicAddCell g2 (u * a + v) nc
+        harmonicAddCell g3 (v * a + u) nc
+    harmonicPairGramLoop a k pairs coeffs (idx + 1) g'
+  else g
+termination_by k - idx
+
+def harmonicPairGram (a k : Nat) (pairs : Array (Nat × Nat)) (coeffs : Array Rat) : Array Rat :=
+  harmonicPairGramLoop a k pairs coeffs 0 (Array.replicate (a * a) 0)
+
+def harmonicCheckWeights (weights : Array Rat) (e idx : Nat) (acc : Rat) : Bool :=
+  if idx < e then
+    let w := weights[idx]!
+    if rle 0 w then harmonicCheckWeights weights e (idx + 1) (Rat.add acc w)
+    else false
+  else acc == 1
+termination_by e - idx
+
+def harmonicDotLapResp (f a : Nat) (lap resp : Array Rat) (i j k : Nat) (acc : Rat) : Rat :=
+  if k < f then
+    let lik := lap[i * f + k]!
+    let acc' :=
+      if lik == 0 then acc
+      else
+        let rkj := resp[k * a + j]!
+        if rkj == 0 then acc else Rat.add acc (Rat.mul lik rkj)
+    harmonicDotLapResp f a lap resp i j (k + 1) acc'
+  else acc
+termination_by f - k
+
+def harmonicCheckBalRow (f a : Nat) (lap bnd resp : Array Rat) (i j : Nat) : Bool :=
+  if j < a then
+    if Rat.add (harmonicDotLapResp f a lap resp i j 0 0) (bnd[i * a + j]!) == 0 then
+      harmonicCheckBalRow f a lap bnd resp i (j + 1)
+    else false
+  else true
+termination_by a - j
+
+def harmonicCheckBal (f a : Nat) (lap bnd resp : Array Rat) (i : Nat) : Bool :=
+  if i < f then
+    if harmonicCheckBalRow f a lap bnd resp i 0 then
+      harmonicCheckBal f a lap bnd resp (i + 1)
+    else false
+  else true
+termination_by f - i
+
+def harmonicArrEqLoop (n : Nat) (x y : Array Rat) (idx : Nat) : Bool :=
+  if idx < n then
+    if x[idx]! == y[idx]! then harmonicArrEqLoop n x y (idx + 1)
+    else false
+  else true
+termination_by n - idx
+
+def harmonicSchurRow (a : Nat) (bRow fRow : Nat) (nw : Rat) (resp : Array Rat)
+    (q : Nat) (g : Array Rat) : Array Rat :=
+  if q < a then
+    let rq := resp[fRow * a + q]!
+    let g' := if rq == 0 then g else harmonicAddCell g (bRow * a + q) (Rat.mul nw rq)
+    harmonicSchurRow a bRow fRow nw resp (q + 1) g'
+  else g
+termination_by a - q
+
+def harmonicSchurGramLoop (a e : Nat) (edges : Array (Nat × Nat)) (weights resp : Array Rat)
+    (k : Nat) (g : Array Rat) : Array Rat :=
+  if k < e then
+    let ed := edges[k]!
+    let s := ed.1
+    let t := ed.2
+    let w := weights[k]!
+    let g' :=
+      if s == t || w == 0 then g
+      else if s < a then
+        if t < a then
+          let nw := Rat.neg w
+          let g1 := harmonicAddCell g (s * a + s) w
+          let g2 := harmonicAddCell g1 (t * a + t) w
+          let g3 := harmonicAddCell g2 (s * a + t) nw
+          harmonicAddCell g3 (t * a + s) nw
+        else
+          let g1 := harmonicAddCell g (s * a + s) w
+          harmonicSchurRow a s (t - a) (Rat.neg w) resp 0 g1
+      else if t < a then
+        let g1 := harmonicAddCell g (t * a + t) w
+        harmonicSchurRow a t (s - a) (Rat.neg w) resp 0 g1
+      else g
+    harmonicSchurGramLoop a e edges weights resp (k + 1) g'
+  else g
+termination_by e - k
+
+def harmonicSchurGram (a e : Nat) (edges : Array (Nat × Nat)) (weights resp : Array Rat) :
+    Array Rat :=
+  harmonicSchurGramLoop a e edges weights resp 0 (Array.replicate (a * a) 0)
+
+def harmonicCheckCore (a f e k : Nat) (edges : Array (Nat × Nat))
+    (weights resp : Array Rat) (pairs : Array (Nat × Nat)) (coeffs : Array Rat) : Bool :=
+  if !harmonicCheckWeights weights e 0 0 then false
+  else
+    let (lap, bnd) := harmonicLapBnd a f e edges weights
+    if !harmonicCheckBal f a lap bnd resp 0 then false
+    else
+      let pg := harmonicSchurGram a e edges weights resp
+      let qg := harmonicPairGram a k pairs coeffs
+      harmonicArrEqLoop (a * a) pg qg 0
+
+/-! Untrusted Gauss-Jordan flat solver for harmonic & minor-LP proposals. -/
+
+def gjNormalizeRow (cols : Nat) (base : Nat) (invD : Rat) (j : Nat) (t : Array Rat) : Array Rat :=
+  if j < cols then
+    let v := t[base + j]!
+    let t' := if v == 0 then t else t.set! (base + j) (Rat.mul v invD)
+    gjNormalizeRow cols base invD (j + 1) t'
+  else t
+termination_by cols - j
+
+def gjElimCellLoop (cols : Nat) (rowBase pivBase : Nat) (mult : Rat) (j : Nat)
+    (t : Array Rat) : Array Rat :=
+  if j < cols then
+    let pv := t[pivBase + j]!
+    let t' := if pv == 0 then t else t.set! (rowBase + j) (Rat.sub (t[rowBase + j]!) (Rat.mul mult pv))
+    gjElimCellLoop cols rowBase pivBase mult (j + 1) t'
+  else t
+termination_by cols - j
+
+def gjElimRowsLoop (rows cols k : Nat) (pivBase i : Nat) (t : Array Rat) : Array Rat :=
+  if i < rows then
+    let t' :=
+      if i == k then t
+      else
+        let rowBase := i * cols
+        let mult := t[rowBase + k]!
+        if mult == 0 then t
+        else gjElimCellLoop cols rowBase pivBase mult 0 t
+    gjElimRowsLoop rows cols k pivBase (i + 1) t'
+  else t
+termination_by rows - i
+
+def gjPivotFlat (rows cols k : Nat) (t : Array Rat) : Array Rat :=
+  if k < rows && k < cols then
+    let pivBase := k * cols
+    let d := t[pivBase + k]!
+    if d == 0 then t
+    else
+      let invD := Rat.inv d
+      let t1 := gjNormalizeRow cols pivBase invD 0 t
+      gjElimRowsLoop rows cols k pivBase 0 t1
+  else t
+
+def gjElimOrderLoop (rows cols : Nat) (order : Array Nat) (idx : Nat) (t : Array Rat) : Array Rat :=
+  if idx < order.size then
+    gjElimOrderLoop rows cols order (idx + 1) (gjPivotFlat rows cols (order[idx]!) t)
+  else t
+termination_by order.size - idx
+
+def gjSwapRowLoop (cols baseA baseB j : Nat) (t : Array Rat) : Array Rat :=
+  if j < cols then
+    let va := t[baseA + j]!
+    let vb := t[baseB + j]!
+    let t1 := t.set! (baseA + j) vb
+    let t2 := t1.set! (baseB + j) va
+    gjSwapRowLoop cols baseA baseB (j + 1) t2
+  else t
+termination_by cols - j
+
+def gjFindPivotRow (rows cols k i : Nat) (t : Array Rat) : Option Nat :=
+  if i < rows then
+    if t[i * cols + k]! != 0 then some i
+    else gjFindPivotRow rows cols k (i + 1) t
+  else none
+termination_by rows - i
+
+def gjElimRowChoiceLoop (rows cols k : Nat) (t : Array Rat) : Array Rat :=
+  if k < rows then
+    let t' :=
+      match gjFindPivotRow rows cols k k t with
+      | none => t
+      | some p =>
+          let tSwap := if p == k then t else gjSwapRowLoop cols (k * cols) (p * cols) 0 t
+          gjPivotFlat rows cols k tSwap
+    gjElimRowChoiceLoop rows cols (k + 1) t'
+  else t
+termination_by rows - k
+
+def harmonicBuildAugRow (f a : Nat) (lap bnd : Array Rat) (i j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < f + a then
+    let v := if j < f then lap[i * f + j]! else Rat.neg (bnd[i * a + (j - f)]!)
+    harmonicBuildAugRow f a lap bnd i (j + 1) (acc.push v)
+  else acc
+termination_by (f + a) - j
+
+def harmonicBuildAug (f a : Nat) (lap bnd : Array Rat) (i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < f then
+    harmonicBuildAug f a lap bnd (i + 1) (harmonicBuildAugRow f a lap bnd i 0 acc)
+  else acc
+termination_by f - i
+
+def harmonicExtractRespRow (f a : Nat) (tbl : Array Rat) (i j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < a then
+    harmonicExtractRespRow f a tbl i (j + 1) (acc.push (tbl[i * (f + a) + (f + j)]!))
+  else acc
+termination_by a - j
+
+def harmonicExtractResp (f a : Nat) (tbl : Array Rat) (i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < f then
+    harmonicExtractResp f a tbl (i + 1) (harmonicExtractRespRow f a tbl i 0 acc)
+  else acc
+termination_by f - i
+
+def harmonicExtractCoeffs (a k : Nat) (pairs : Array (Nat × Nat)) (g : Array Rat)
+    (idx : Nat) (acc : Array Rat) : Array Rat :=
+  if idx < k then
+    let pr := pairs[idx]!
+    harmonicExtractCoeffs a k pairs g (idx + 1) (acc.push (Rat.neg (g[pr.1 * a + pr.2]!)))
+  else acc
+termination_by k - idx
+
+def harmonicProposeCore (a f e k : Nat) (edges : Array (Nat × Nat)) (weights : Array Rat)
+    (pairs : Array (Nat × Nat)) (order : Array Nat) : Array Rat × Array Rat :=
+  let (lap, bnd) := harmonicLapBnd a f e edges weights
+  let aug := harmonicBuildAug f a lap bnd 0 (Array.emptyWithCapacity (f * (f + a)))
+  let solved := gjElimOrderLoop f (f + a) order 0 aug
+  let resp := harmonicExtractResp f a solved 0 (Array.emptyWithCapacity (f * a))
+  let g := harmonicSchurGram a e edges weights resp
+  let coeffs := harmonicExtractCoeffs a k pairs g 0 (Array.emptyWithCapacity k)
+  (resp, coeffs)
+
+/-! ## Section 12: Pair-polynomial accumulator & homogeneous matrix proposal (`EndpointStream`) -/
+
+def elemPairAddLin (L R : Nat) (linVal : Rat) (i : Nat) (pLin : Array Rat) : Array Rat :=
+  if i < R then
+    let pLin' := if L ≤ i then harmonicAddCell pLin i linVal else pLin
+    elemPairAddLin L R linVal (i + 1) pLin'
+  else pLin
+termination_by R - i
+
+def elemPairAddQuadRow (L R : Nat) (qVal : Rat) (base j : Nat) (pQuad : Array Rat) : Array Rat :=
+  if j < R then
+    let pQuad' := if L ≤ j then harmonicAddCell pQuad (base + j) qVal else pQuad
+    elemPairAddQuadRow L R qVal base (j + 1) pQuad'
+  else pQuad
+termination_by R - j
+
+def elemPairAddQuad (B L R : Nat) (qVal : Rat) (i : Nat) (pQuad : Array Rat) : Array Rat :=
+  if i < R then
+    let pQuad' := if L ≤ i then elemPairAddQuadRow L R qVal (i * B) L pQuad else pQuad
+    elemPairAddQuad B L R qVal (i + 1) pQuad'
+  else pQuad
+termination_by R - i
+
+def elemPolyLoop (B e : Nat) (lefts rights : Array Nat) (cVals lVals qVals : Array Rat)
+    (k : Nat) (pConst : Rat) (pLin pQuad : Array Rat) : Rat × Array Rat × Array Rat :=
+  if k < e then
+    let L := lefts[k]!
+    let R := rights[k]!
+    let cV := cVals[k]!
+    let lV := lVals[k]!
+    let qV := qVals[k]!
+    let pConst' := Rat.add pConst cV
+    let R' := if R ≤ B then R else B
+    let pLin' := if L < R' && lV != 0 then elemPairAddLin L R' lV L pLin else pLin
+    let pQuad' := if L < R' && qV != 0 then elemPairAddQuad B L R' qV L pQuad else pQuad
+    elemPolyLoop B e lefts rights cVals lVals qVals (k + 1) pConst' pLin' pQuad'
+  else (pConst, pLin, pQuad)
+termination_by e - k
+
+def elemPolySubPenalty (B : Nat) (cap : Rat) (gapLo gapHi : Array Rat)
+    (i : Nat) (pConst : Rat) (pLin : Array Rat) : Rat × Array Rat :=
+  if i < B then
+    let lo := gapLo[i]!
+    let hi := gapHi[i]!
+    let pConst' := Rat.sub pConst (Rat.mul lo cap)
+    let pLin' := pLin.set! i (Rat.sub (pLin[i]!) (Rat.sub hi lo))
+    elemPolySubPenalty B cap gapLo gapHi (i + 1) pConst' pLin'
+  else (pConst, pLin)
+termination_by B - i
+
+def elemPolyAccum (B e : Nat) (cap : Rat) (lefts rights : Array Nat)
+    (cVals lVals qVals gapLo gapHi : Array Rat) : Rat × Array Rat × Array Rat :=
+  let (c0, l0, q0) := elemPolyLoop B e lefts rights cVals lVals qVals 0 0
+    (Array.replicate B 0) (Array.replicate (B * B) 0)
+  let (c1, l1) := elemPolySubPenalty B cap gapLo gapHi 0 c0 l0
+  (c1, l1, q0)
+
+def elemPairCoeffs (B : Nat) (cap : Rat) (L R : Nat) (weight ref : Rat)
+    (shift cos sin : RBounds) (useSeventh : Bool) (min7 : Rat) : Rat × Rat × Rat :=
+  let R' := if R ≤ B then R else B
+  let segCnt := if L < R' then R' - L else 0
+  let constVal := Rat.sub (Rat.mul (rnat segCnt) cap) ref
+  let w2 := Rat.mul (rnat 2) weight
+  let energyB := rbScale (rbSub (rbPoint 1) cos) w2
+  let linearB := rbScale sin w2
+  let width := rmax (Rat.neg shift.lo) shift.hi
+  let sinCoeff :=
+    if rle 0 sin.lo then Rat.neg (Rat.div (Rat.mul sin.hi shift.hi) (rnat 3))
+    else if rle sin.hi 0 then Rat.neg (Rat.div (Rat.mul sin.lo shift.lo) (rnat 3))
+    else Rat.neg (Rat.div (Rat.mul (rbAbsUpper sin) width) (rnat 3))
+  let baseMin := Rat.add (Rat.sub cos.lo (Rat.div (Rat.mul (rmax cos.hi 0) (rpow width 2)) (rnat 12))) sinCoeff
+  let minVal := if useSeventh then rmax baseMin min7 else baseMin
+  let qVal := Rat.mul weight minVal
+  let cVal := Rat.add (Rat.add energyB.lo (rbScale linearB constVal).lo) (Rat.mul qVal (rpow constVal 2))
+  let lVal := Rat.sub (Rat.neg linearB.hi) (Rat.mul (Rat.mul (rnat 2) qVal) constVal)
+  (cVal, lVal, qVal)
+
+def decScale30 : Nat := 1000000000000000000000000000000
+
+@[inline] def floorGrid30 (q : Rat) : Rat :=
+  let fl : Int := Int.ediv (q.num * Int.ofNat decScale30) (Int.ofNat q.den)
+  Rat.divInt fl decScale30
+
+def homogeneousMatrixRow (B : Nat) (li constShift : Rat) (invB : RBounds)
+    (pLin pQuad : Array Rat) (base j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < B then
+    let avg := Rat.div (Rat.add li (pLin[j]!)) (rnat 2)
+    let linShift := (rbScale invB avg).lo
+    let q := Rat.add (pQuad[base + j]!) (Rat.add linShift constShift)
+    homogeneousMatrixRow B li constShift invB pLin pQuad base (j + 1) (acc.push (floorGrid30 q))
+  else acc
+termination_by B - j
+
+def homogeneousMatrixLoop (B : Nat) (constShift : Rat) (invB : RBounds)
+    (pLin pQuad : Array Rat) (i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < B then
+    homogeneousMatrixLoop B constShift invB pLin pQuad (i + 1)
+      (homogeneousMatrixRow B (pLin[i]!) constShift invB pLin pQuad (i * B) 0 acc)
+  else acc
+termination_by B - i
+
+def homogeneousMatrixCore (B : Nat) (pConst : Rat) (pLin pQuad : Array Rat)
+    (target massLo massHi : Rat) : Array Rat :=
+  let invB : RBounds := ⟨Rat.inv massHi, Rat.inv massLo⟩
+  let constShift := (rbScale (rbPow invB 2) (Rat.sub pConst target)).lo
+  homogeneousMatrixLoop B constShift invB pLin pQuad 0 (Array.emptyWithCapacity (B * B))
+
+/-! ## Section 13: Native LDL Gram proposal & Affine Minor-LP proposal -/
+
+def ldlDot (r : Nat) (L pivots : Array Rat) (i k j : Nat) (acc : Rat) : Rat :=
+  if j < k then
+    let lij := L[i * r + j]!
+    let acc' :=
+      if lij == 0 then acc
+      else
+        let lkj := L[k * r + j]!
+        if lkj == 0 then acc
+        else Rat.add acc (Rat.mul (Rat.mul lij lkj) (pivots[j]!))
+    ldlDot r L pivots i k (j + 1) acc'
+  else acc
+termination_by k - j
+
+def ldlColLoop (r k : Nat) (sub : Array Rat) (pivots : Array Rat) (invPiv : Rat)
+    (i : Nat) (L : Array Rat) : Array Rat :=
+  if i < r then
+    let d := ldlDot r L pivots i k 0 0
+    let v := Rat.mul (Rat.sub (sub[i * r + k]!) d) invPiv
+    ldlColLoop r k sub pivots invPiv (i + 1) (L.set! (i * r + k) v)
+  else L
+termination_by r - i
+
+def ldlLoop (r : Nat) (sub : Array Rat) (k : Nat) (L pivots : Array Rat) :
+    Array Rat × Array Rat :=
+  if k < r then
+    let d := ldlDot r L pivots k k 0 0
+    let piv := Rat.sub (sub[k * r + k]!) d
+    let pivots' := pivots.set! k piv
+    let L1 := L.set! (k * r + k) 1
+    let L2 :=
+      if piv == 0 then ldlColLoop r k sub pivots' 0 (k + 1) L1
+      else ldlColLoop r k sub pivots' (Rat.inv piv) (k + 1) L1
+    ldlLoop r sub (k + 1) L2 pivots'
+  else (L, pivots)
+termination_by r - k
+
+def gramSubRow (n r : Nat) (mat : Array Rat) (keep : Array Nat) (ki j : Nat)
+    (acc : Array Rat) : Array Rat :=
+  if j < r then
+    gramSubRow n r mat keep ki (j + 1) (acc.push (mat[ki * n + keep[j]!]!))
+  else acc
+termination_by r - j
+
+def gramSubMat (n r : Nat) (mat : Array Rat) (keep : Array Nat) (i : Nat)
+    (acc : Array Rat) : Array Rat :=
+  if i < r then
+    gramSubMat n r mat keep (i + 1) (gramSubRow n r mat keep (keep[i]!) 0 acc)
+  else acc
+termination_by r - i
+
+def gramMulDot (n r : Nat) (L lift : Array Rat) (k i j : Nat) (acc : Rat) : Rat :=
+  if j < r then
+    let ljk := L[j * r + k]!
+    let acc' :=
+      if ljk == 0 then acc
+      else
+        let lji := lift[j * n + i]!
+        if lji == 0 then acc else Rat.add acc (Rat.mul ljk lji)
+    gramMulDot n r L lift k i (j + 1) acc'
+  else acc
+termination_by r - j
+
+def gramMulRow (n r : Nat) (L lift : Array Rat) (k i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < n then
+    gramMulRow n r L lift k (i + 1) (acc.push (gramMulDot n r L lift k i 0 0))
+  else acc
+termination_by n - i
+
+def gramMulMat (n r : Nat) (L lift : Array Rat) (k : Nat) (acc : Array Rat) : Array Rat :=
+  if k < r then
+    gramMulMat n r L lift (k + 1) (gramMulRow n r L lift k 0 acc)
+  else acc
+termination_by r - k
+
+def gramProposeCore (n r : Nat) (mat : Array Rat) (keep : Array Nat) (lift : Array Rat) :
+    Array Rat × Array Rat :=
+  let sub := gramSubMat n r mat keep 0 (Array.emptyWithCapacity (r * r))
+  let (L, pivots) := ldlLoop r sub 0 (Array.replicate (r * r) 0) (Array.replicate r 0)
+  let factor := gramMulMat n r L lift 0 (Array.emptyWithCapacity (r * n))
+  (factor, pivots)
+
+@[inline] def rfourMin (a b c d : Rat) : Rat := rmin (rmin a b) (rmin c d)
+
+def affineBuildPayment (n : Nat) (box g : Array RBounds) (priced : Array Rat)
+    (i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < n then
+    let bi := box[i]!
+    let gi := g[i]!
+    let pi := priced[i]!
+    let rLo := Rat.sub gi.lo pi
+    let rHi := Rat.sub gi.hi pi
+    let pay := rfourMin (Rat.mul rLo bi.lo) (Rat.mul rLo bi.hi)
+      (Rat.mul rHi bi.lo) (Rat.mul rHi bi.hi)
+    affineBuildPayment n box g priced (i + 1) (acc.push pay)
+  else acc
+termination_by n - i
+
+def affineClipPrices (m : Nat) (raw : Array Rat) (j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < m then
+    affineClipPrices m raw (j + 1) (acc.push (rmax 0 (raw[j]!)))
+  else acc
+termination_by m - j
+
+def affineMinorBuildRow (n size : Nat) (A : Array Rat) (g : Array RBounds)
+    (rows cols : Array Nat) (ci j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < size + 1 then
+    let v :=
+      if j < size then A[rows[j]! * n + ci]!
+      else
+        let gi := g[ci]!
+        Rat.div (Rat.add gi.lo gi.hi) (rnat 2)
+    affineMinorBuildRow n size A g rows cols ci (j + 1) (acc.push v)
+  else acc
+termination_by (size + 1) - j
+
+def affineMinorBuildMat (n size : Nat) (A : Array Rat) (g : Array RBounds)
+    (rows cols : Array Nat) (i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < size then
+    affineMinorBuildMat n size A g rows cols (i + 1)
+      (affineMinorBuildRow n size A g rows cols (cols[i]!) 0 acc)
+  else acc
+termination_by size - i
+
+def affineMinorScatter (size : Nat) (rows : Array Nat) (solved : Array Rat)
+    (i : Nat) (raw : Array Rat) : Array Rat :=
+  if i < size then
+    let r := rows[i]!
+    let v := solved[i * (size + 1) + size]!
+    let raw' := if v == 0 then raw else harmonicAddCell raw r v
+    affineMinorScatter size rows solved (i + 1) raw'
+  else raw
+termination_by size - i
+
+def affineExplicitScatter (pairs : Array (Nat × Rat)) (i : Nat) (raw : Array Rat) : Array Rat :=
+  if i < pairs.size then
+    let p := pairs[i]!
+    let raw' := if p.2 == 0 then raw else harmonicAddCell raw p.1 p.2
+    affineExplicitScatter pairs (i + 1) raw'
+  else raw
+termination_by pairs.size - i
+
+inductive NativePriceCode where
+  | explicit (pairs : Array (Nat × Rat))
+  | minor (rows cols : Array Nat)
+  deriving Inhabited
+
+def affineProposeCore (n m : Nat) (A : Array Rat) (box g : Array RBounds)
+    (code : NativePriceCode) : Array Rat × Array Rat :=
+  let raw :=
+    match code with
+    | .explicit pairs => affineExplicitScatter pairs 0 (Array.replicate m 0)
+    | .minor rows cols =>
+        let size := rows.size
+        let init := affineMinorBuildMat n size A g rows cols 0 (Array.emptyWithCapacity (size * (size + 1)))
+        let solved := gjElimRowChoiceLoop size (size + 1) 0 init
+        affineMinorScatter size rows solved 0 (Array.replicate m 0)
+  let price := affineClipPrices m raw 0 (Array.emptyWithCapacity m)
+  let priced := affineAccumPriced n m A price 0 (Array.replicate n 0)
+  let payment := affineBuildPayment n box g priced 0 (Array.emptyWithCapacity n)
+  (price, payment)
+
+/-! ## Section 14: Native Ordinary Source Tree & Leaf Evaluator (`OrdinaryStream`) -/
+
+def piBoundsNative : RBounds :=
+  ⟨Rat.divInt 314159265358979323846 100000000000000000000,
+   Rat.divInt 314159265358979323847 100000000000000000000⟩
+
+def scale18Native : Nat := 1000000000000000000
+
+@[inline] def boundOfFracErr18 (cn : Int) (cd : Nat) (eNum : Int) (eDen : Nat) : RBounds :=
+  let cE : Int := cn * Int.ofNat eDen
+  let cdE : Int := Int.ofNat cd * eNum
+  let dE : Int := Int.ofNat (cd * eDen)
+  let s : Int := Int.ofNat scale18Native
+  let fl : Int := Int.ediv ((cE - cdE) * s) dE
+  let cl : Int := -(Int.ediv ((-(cE + cdE)) * s) dE)
+  ⟨Rat.divInt fl scale18Native, Rat.divInt cl scale18Native⟩
+
+@[inline] def cosTurnBound18Native (u : Rat) : RBounds :=
+  let x := Rat.mul (Rat.mul (rnat 2) piApprox) u
+  let (cn, cd) := cosTaylorFrac x.num x.den
+  let eNum : Int := 10 * Int.ofNat u.num.natAbs + Int.ofNat u.den
+  let eDen : Nat := radErrDen * u.den
+  boundOfFracErr18 cn cd eNum eDen
+
+@[inline] def sinTurnBound18Native (u : Rat) : RBounds :=
+  let x := Rat.mul (Rat.mul (rnat 2) piApprox) u
+  let (cn, cd) := sinTaylorFrac x.num x.den
+  let eNum : Int := 10 * Int.ofNat u.num.natAbs + Int.ofNat u.den
+  let eDen : Nat := radErrDen * u.den
+  boundOfFracErr18 cn cd eNum eDen
+
+@[inline] def cosineCurvatureCheckNative (lo hi curv : Rat) : Bool :=
+  rle 0 lo && rle lo hi && rle hi 1 &&
+  (if rle hi (Rat.divInt 1 2) then checkCosTurn hi curv 2
+   else if rle (Rat.divInt 1 2) lo then checkCosTurn lo curv 2
+   else rle curv (-1))
+
+@[inline] def hessianBoundLoNative (w curv : Rat) : Rat :=
+  (rbScale (rbMul (rbPow piBoundsNative 2) (rbPoint (Rat.mul w curv))) (rnat 8)).lo
+
+def ordinaryModelStaticLoop (e : Nat) (weight lo hi curv hWeight : Array Rat) (j : Nat) : Bool :=
+  if j < e then
+    let w := weight[j]!
+    let loj := lo[j]!
+    let hij := hi[j]!
+    let cj := curv[j]!
+    if rle 0 w && rle (hWeight[j]!) (hessianBoundLoNative w cj) &&
+       cosineCurvatureCheckNative loj hij cj then
+      ordinaryModelStaticLoop e weight lo hi curv hWeight (j + 1)
+    else false
+  else true
+termination_by e - j
+
+def ordinaryAllNonneg (arr : Array Rat) (len i : Nat) : Bool :=
+  if i < len then
+    if rle 0 (arr[i]!) then ordinaryAllNonneg arr len (i + 1)
+    else false
+  else true
+termination_by len - i
+
+def ordinaryDot (n : Nat) (mat : Array Rat) (base : Nat) (pt : Array Rat)
+    (i : Nat) (acc : Rat) : Rat :=
+  if i < n then
+    let mji := mat[base + i]!
+    let acc' := if mji == 0 then acc else Rat.add acc (Rat.mul mji (pt[i]!))
+    ordinaryDot n mat base pt (i + 1) acc'
+  else acc
+termination_by n - i
+
+def ordinaryBuildExtARow (n : Nat) (vec : Array Rat) (base : Nat) (neg : Bool)
+    (i : Nat) (acc : Array Rat) : Array Rat :=
+  if i < n then
+    let v := vec[base + i]!
+    let v' := if neg then Rat.neg v else v
+    ordinaryBuildExtARow n vec base neg (i + 1) (acc.push v')
+  else acc
+termination_by n - i
+
+def ordinaryBuildExtALoop (n q : Nat) (vec : Array Rat) (j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < q then
+    let acc1 := ordinaryBuildExtARow n vec (j * n) false 0 acc
+    let acc2 := ordinaryBuildExtARow n vec (j * n) true 0 acc1
+    ordinaryBuildExtALoop n q vec (j + 1) acc2
+  else acc
+termination_by q - j
+
+def ordinaryBuildExtA (n q : Nat) (sysA vec : Array Rat) : Array Rat :=
+  ordinaryBuildExtALoop n q vec 0 sysA
+
+def ordinaryBuildExtRhsLoop (q : Nat) (box : Array RBounds) (j : Nat) (acc : Array Rat) : Array Rat :=
+  if j < q then
+    let bj := box[j]!
+    let acc1 := acc.push bj.lo
+    let acc2 := acc1.push (Rat.neg bj.hi)
+    ordinaryBuildExtRhsLoop q box (j + 1) acc2
+  else acc
+termination_by q - j
+
+def ordinaryBuildExtRhs (q : Nat) (sysRhs : Array Rat) (box : Array RBounds) : Array Rat :=
+  ordinaryBuildExtRhsLoop q box 0 sysRhs
+
+def ordinaryRowPointBounds (n : Nat) (mat : Array Rat) (base : Nat) (neg : Bool)
+    (i : Nat) (acc : Array RBounds) : Array RBounds :=
+  if i < n then
+    let v := mat[base + i]!
+    let v' := if neg then Rat.neg v else v
+    ordinaryRowPointBounds n mat base neg (i + 1) (acc.push (rbPoint v'))
+  else acc
+termination_by n - i
+
+def ordinaryProjBoundsLoop (n m q : Nat) (sysA sysRhs : Array Rat) (sysBox : Array RBounds)
+    (vec : Array Rat) (rootBox : Array RBounds)
+    (loCodes hiCodes : Array NativePriceCode) (j : Nat) : Bool :=
+  if j < q then
+    let bj := rootBox[j]!
+    let gLo := ordinaryRowPointBounds n vec (j * n) false 0 (Array.emptyWithCapacity n)
+    let (pLo, payLo) := affineProposeCore n m sysA sysBox gLo (loCodes[j]!)
+    if !affineBoundCheckCore n m sysA sysBox gLo pLo payLo then false
+    else if !rle bj.lo (affineBoundValueCore n m sysRhs pLo payLo) then false
+    else
+      let gHi := ordinaryRowPointBounds n vec (j * n) true 0 (Array.emptyWithCapacity n)
+      let (pHi, payHi) := affineProposeCore n m sysA sysBox gHi (hiCodes[j]!)
+      if !affineBoundCheckCore n m sysA sysBox gHi pHi payHi then false
+      else if !rle (Rat.neg bj.hi) (affineBoundValueCore n m sysRhs pHi payHi) then false
+      else ordinaryProjBoundsLoop n m q sysA sysRhs sysBox vec rootBox loCodes hiCodes (j + 1)
+  else true
+termination_by q - j
+
+def ordinaryPhaseBoundsLoop (n m e : Nat) (sysA sysRhs : Array Rat) (sysBox : Array RBounds)
+    (freq lo hi : Array Rat) (loPrices hiPrices : Array (Array Rat)) (j : Nat) : Bool :=
+  if j < e then
+    let zeroPay := Array.replicate n (0 : Rat)
+    let gLo := ordinaryRowPointBounds n freq (j * n) false 0 (Array.emptyWithCapacity n)
+    let pLo := loPrices[j]!
+    if !affineBoundCheckCore n m sysA sysBox gLo pLo zeroPay then false
+    else if !rle (lo[j]!) (affineBoundValueCore n m sysRhs pLo zeroPay) then false
+    else
+      let gHi := ordinaryRowPointBounds n freq (j * n) true 0 (Array.emptyWithCapacity n)
+      let pHi := hiPrices[j]!
+      if !affineBoundCheckCore n m sysA sysBox gHi pHi zeroPay then false
+      else if !rle (Rat.neg (hi[j]!)) (affineBoundValueCore n m sysRhs pHi zeroPay) then false
+      else ordinaryPhaseBoundsLoop n m e sysA sysRhs sysBox freq lo hi loPrices hiPrices (j + 1)
+  else true
+termination_by e - j
+
+def ordinaryAddGradPair (n : Nat) (piSin : RBounds) (w4 : Rat) (freq : Array Rat)
+    (base i : Nat) (grad : Array RBounds) : Array RBounds :=
+  if i < n then
+    let fji := freq[base + i]!
+    let grad' :=
+      if fji == 0 then grad
+      else grad.set! i (rbAdd (grad[i]!) (rbScale piSin (Rat.mul w4 fji)))
+    ordinaryAddGradPair n piSin w4 freq base (i + 1) grad'
+  else grad
+termination_by n - i
+
+def ordinaryLeafCosLoop (n e : Nat) (freq weight lo hi pt : Array Rat)
+    (j : Nat) (energyLo : Rat) (grad : Array RBounds) : Option (Rat × Array RBounds) :=
+  if j < e then
+    let ph := ordinaryDot n freq (j * n) pt 0 0
+    if !(rle (lo[j]!) ph && rle ph (hi[j]!)) then none
+    else
+      let cosB := cosTurnBound18Native ph
+      let sinB := sinTurnBound18Native ph
+      if !(checkCosTurn ph cosB.lo cosB.hi && checkSinTurn ph sinB.lo sinB.hi) then none
+      else
+        let w := weight[j]!
+        let eTerm := (rbScale (rbSub (rbPoint 1) cosB) (Rat.mul (rnat 2) w)).lo
+        let piSin := rbMul piBoundsNative sinB
+        let grad' := ordinaryAddGradPair n piSin (Rat.mul (rnat 4) w) freq (j * n) 0 grad
+        ordinaryLeafCosLoop n e freq weight lo hi pt (j + 1) (Rat.add energyLo eTerm) grad'
+  else some (energyLo, grad)
+termination_by e - j
+
+def ordinaryAddShiftRow (n : Nat) (coef : Rat) (vec : Array Rat) (base i : Nat)
+    (shift : Array Rat) : Array Rat :=
+  if i < n then
+    let vji := vec[base + i]!
+    let shift' :=
+      if vji == 0 then shift
+      else shift.set! i (Rat.add (shift[i]!) (Rat.mul coef vji))
+    ordinaryAddShiftRow n coef vec base (i + 1) shift'
+  else shift
+termination_by n - i
+
+def ordinaryLeafCorrLoop (n q : Nat) (vec beta pt : Array Rat) (box : Array RBounds)
+    (j : Nat) (ptVal pen : Rat) (shift : Array Rat) : Option (Rat × Rat × Array Rat) :=
+  if j < q then
+    let bj := box[j]!
+    if !rle bj.lo bj.hi then none
+    else
+      let b := beta[j]!
+      let mid := Rat.div (Rat.add bj.lo bj.hi) (rnat 2)
+      let diff := Rat.sub (ordinaryDot n vec (j * n) pt 0 0) mid
+      let ptVal' := Rat.add ptVal (Rat.mul (Rat.div b (rnat 2)) (rpow diff 2))
+      let width := Rat.sub bj.hi bj.lo
+      let pen' := Rat.add pen (Rat.div (Rat.mul b (rpow width 2)) (rnat 8))
+      let coef := Rat.mul b diff
+      let shift' := if coef == 0 then shift else ordinaryAddShiftRow n coef vec (j * n) 0 shift
+      ordinaryLeafCorrLoop n q vec beta pt box (j + 1) ptVal' pen' shift'
+  else some (ptVal, pen, shift)
+termination_by q - j
+
+def ordinaryCombineGrad (n : Nat) (grad : Array RBounds) (shift : Array Rat)
+    (i : Nat) (acc : Array RBounds) : Array RBounds :=
+  if i < n then
+    ordinaryCombineGrad n grad shift (i + 1) (acc.push (rbAdd (grad[i]!) (rbPoint (shift[i]!))))
+  else acc
+termination_by n - i
+
+def ordinaryGradPtHi (n : Nat) (corrGrad : Array RBounds) (pt : Array Rat)
+    (i : Nat) (acc : Rat) : Rat :=
+  if i < n then
+    let term := (rbScale (corrGrad[i]!) (pt[i]!)).hi
+    ordinaryGradPtHi n corrGrad pt (i + 1) (Rat.add acc term)
+  else acc
+termination_by n - i
+
+inductive NativeTree where
+  | empty (code : NativePriceCode)
+  | tangent (point : Array Rat) (code : NativePriceCode)
+  | split (coord : Nat) (cut : Rat) (left right : NativeTree)
+
+def ordinaryTangentLeafCheckCore (n e q m : Nat) (target : Rat)
+    (freq weight lo hi vec beta sysRhs extA : Array Rat) (sysBox : Array RBounds)
+    (box : Array RBounds) (pt : Array Rat) (code : NativePriceCode) : Bool :=
+  match ordinaryLeafCosLoop n e freq weight lo hi pt 0 0 (Array.replicate n (rbPoint 0)) with
+  | none => false
+  | some (energyLo, gradBase) =>
+      match ordinaryLeafCorrLoop n q vec beta pt box 0 0 0 (Array.replicate n 0) with
+      | none => false
+      | some (ptVal, pen, shift) =>
+          let corrGrad := ordinaryCombineGrad n gradBase shift 0 (Array.emptyWithCapacity n)
+          let extRhs := ordinaryBuildExtRhs q sysRhs box
+          let mExt := m + q * 2
+          let (price, payment) := affineProposeCore n mExt extA sysBox corrGrad code
+          if !affineBoundCheckCore n mExt extA sysBox corrGrad price payment then false
+          else
+            let gradPtHi := ordinaryGradPtHi n corrGrad pt 0 0
+            let dualVal := affineBoundValueCore n mExt extRhs price payment
+            let lowerVal := Rat.sub (Rat.add (Rat.sub (Rat.add energyLo ptVal) gradPtHi) dualVal) pen
+            rlt target lowerVal
+
+def ordinaryEmptyLeafCheckCore (n q m : Nat) (sysRhs extA : Array Rat) (sysBox : Array RBounds)
+    (box : Array RBounds) (code : NativePriceCode) : Bool :=
+  let extRhs := ordinaryBuildExtRhs q sysRhs box
+  let mExt := m + q * 2
+  let zeroGrad := Array.replicate n (rbPoint 0)
+  let (price, payment) := affineProposeCore n mExt extA sysBox zeroGrad code
+  affineBoundCheckCore n mExt extA sysBox zeroGrad price payment &&
+  rlt 0 (affineBoundValueCore n mExt extRhs price payment)
+
+def ordinaryTreeCheckCore (n e q m : Nat) (target : Rat)
+    (freq weight lo hi vec beta sysRhs extA : Array Rat) (sysBox : Array RBounds)
+    (box : Array RBounds) : NativeTree → Bool
+  | .empty code => ordinaryEmptyLeafCheckCore n q m sysRhs extA sysBox box code
+  | .tangent pt code =>
+      ordinaryTangentLeafCheckCore n e q m target freq weight lo hi vec beta sysRhs extA sysBox box pt code
+  | .split coord cut left right =>
+      if coord < q then
+        let bj := box[coord]!
+        if rle bj.lo cut && rle cut bj.hi then
+          let leftB := box.set! coord ⟨bj.lo, cut⟩
+          let rightB := box.set! coord ⟨cut, bj.hi⟩
+          ordinaryTreeCheckCore n e q m target freq weight lo hi vec beta sysRhs extA sysBox leftB left &&
+          ordinaryTreeCheckCore n e q m target freq weight lo hi vec beta sysRhs extA sysBox rightB right
+        else false
+      else false
+
 end DiskCovering.N27.Lower.NativeKernel

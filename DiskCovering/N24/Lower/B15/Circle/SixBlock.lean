@@ -165,4 +165,3 @@ theorem short_price (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) (two : 
 
 end
 end DiskCovering.N24.Lower.B15.Circle.SixBlock
-

@@ -138,4 +138,3 @@ theorem unselected_cap_low_degree_root_neighbor_impossible (S : OriginStar D)
 end B15Ear
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
-

@@ -186,8 +186,5 @@ theorem Family.actual_entry_reframed {k m : ℕ} (f : Family k m) (hc : f.check=
   simpa only [mapped_site C D shift reverse] using hh
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.OneDeepCoreFrames

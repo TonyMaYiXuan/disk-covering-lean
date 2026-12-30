@@ -3,13 +3,11 @@ module
 public import DiskCovering.Geometry.Rod.MeshCertificate
 
 
-
 @[expose] public section
 
 namespace DiskCovering.N16.Upper.Input
 
 open Geometry.Rod.MeshCertificate
-
 
 
 /-! Exact index binding for the original twelve quarter-disk regions. -/
@@ -36,4 +34,3 @@ theorem final_faces : final = List.ofFn faces := by decide +kernel
 
 
 end DiskCovering.N16.Upper.Input
-

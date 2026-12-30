@@ -133,6 +133,4 @@ theorem source_leaf_excluded {n : Nat} (owners : Fin (n+1) → Fin 27)
   DiskCovering.N27.Lower.Residual.PhaseClosure.FiniteDispatch.mono (DiskCovering.N27.Lower.Residual.PhaseClosure.FiniteDispatch.included_trans hit (lower_included owners hq)) excluded
 
 
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ProductGraphBounds

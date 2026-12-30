@@ -109,7 +109,7 @@ theorem remainder_bound (p : Polynomial) (c x y : Vector) (r d : ℝ)
     rw [abs_mul]
     calc
       _ ≤ |(a.2.2 : ℝ)| *
-          (|x a.1-y a.1| * |x a.2.1-c a.2.1| + 
+          (|x a.1-y a.1| * |x a.2.1-c a.2.1| +
           |y a.1-c a.1| * |x a.2.1-y a.2.1|) := by
         gcongr
         simpa only [abs_mul] using abs_add_le

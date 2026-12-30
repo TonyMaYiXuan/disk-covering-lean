@@ -6,7 +6,7 @@ public import DiskCovering.N19.Lower.Classification.FaceTable
 @[expose] public section
 
 /-!
-Actual construction of the G1 object.  All data belong to the one prepared,
+Actual construction of the `RawCircle` object.  All data belong to the one prepared,
 bijectively relabeled and commonly rotated cover.  Neither a filled disk nor
 owner contiguity is used to extract the positively winding supported circle.
 -/

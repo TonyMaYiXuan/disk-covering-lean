@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B15.Core.Index
 meta import DiskCovering.N26.Lower.B15.Core.Index
 
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block000","import DiskCovering.N26.Residual.B15Core.Index\n",30568]
 
 @[expose] public section
 
@@ -20,7 +19,6 @@ theorem checked : packedCheck 9 0 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block001","import DiskCovering.N26.Residual.B15Core.Index\n",12787]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block001
@@ -34,7 +32,6 @@ theorem checked : packedCheck 9 1 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block002","import DiskCovering.N26.Residual.B15Core.Index\n",7605]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block002
@@ -48,7 +45,6 @@ theorem checked : packedCheck 9 2 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block003","import DiskCovering.N26.Residual.B15Core.Index\n",3037]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block003
@@ -62,7 +58,6 @@ theorem checked : packedCheck 9 3 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block004","import DiskCovering.N26.Residual.B15Core.Index\n",5161]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block004
@@ -76,7 +71,6 @@ theorem checked : packedCheck 9 4 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block005","import DiskCovering.N26.Residual.B15Core.Index\n",11158]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block005
@@ -90,7 +84,6 @@ theorem checked : packedCheck 9 5 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block006","import DiskCovering.N26.Residual.B15Core.Index\n",30568]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block006
@@ -104,7 +97,6 @@ theorem checked : packedCheck 9 6 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block007","import DiskCovering.N26.Residual.B15Core.Index\n",23892]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block007
@@ -118,7 +110,6 @@ theorem checked : packedCheck 9 7 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block008","import DiskCovering.N26.Residual.B15Core.Index\n",23781]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block008
@@ -132,7 +123,6 @@ theorem checked : packedCheck 9 8 code=true := by rw [packedCheck_eq_cached]; na
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block009","import DiskCovering.N26.Residual.B15Core.Index\n",15171]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block009
@@ -146,7 +136,6 @@ theorem checked : packedCheck 10 0 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block010","import DiskCovering.N26.Residual.B15Core.Index\n",7539]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block010
@@ -160,7 +149,6 @@ theorem checked : packedCheck 10 1 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block011","import DiskCovering.N26.Residual.B15Core.Index\n",4205]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block011
@@ -174,7 +162,6 @@ theorem checked : packedCheck 10 2 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block012","import DiskCovering.N26.Residual.B15Core.Index\n",1670]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block012
@@ -188,7 +175,6 @@ theorem checked : packedCheck 10 3 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block013","import DiskCovering.N26.Residual.B15Core.Index\n",1578]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block013
@@ -202,7 +188,6 @@ theorem checked : packedCheck 10 4 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block014","import DiskCovering.N26.Residual.B15Core.Index\n",3236]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block014
@@ -216,7 +201,6 @@ theorem checked : packedCheck 10 5 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block015","import DiskCovering.N26.Residual.B15Core.Index\n",6510]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block015
@@ -230,7 +214,6 @@ theorem checked : packedCheck 10 6 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block016","import DiskCovering.N26.Residual.B15Core.Index\n",15171]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block016
@@ -244,7 +227,6 @@ theorem checked : packedCheck 10 7 code=true := by rw [packedCheck_eq_cached]; n
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Core.Block017","import DiskCovering.N26.Residual.B15Core.Index\n",11732]
 section
 
 namespace DiskCovering.N26.Lower.B15.Core.Residual.B15Core.Block017

@@ -24,7 +24,7 @@ private theorem rebase (g : Run→ℕ) (total : before g 11=17) (m : Run) (u : S
     u-(g 0:Slot)+(startAt g (pos m.val):Slot)=u+(before g m.val:Slot) := by
   have wrap := congrArg (fun n : ℕ => (n:Slot)) total
   fin_cases m <;> norm_num [before,startAt,pos,Finset.sum_range_succ] at wrap ⊢ <;>
-    push_cast at * <;> abel
+    push_cast at * <;> abel_nf
   have w := congrArg (fun a : Slot => a + u - (g 0:Slot)) wrap
   convert w.symm using 1 <;> abel
 

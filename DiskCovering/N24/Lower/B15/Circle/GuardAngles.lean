@@ -100,7 +100,7 @@ theorem bounded (hu : D.rho≤comparisonRadius) (i : Fin C.rim.size) :
   have cert : Exact.Interval.RationalTrig.checkSinTurn (2260001/20000000) (490603302/754698349) 1=true := by native_decide
   have hs : q≤Real.sin (Real.pi*(cap:ℝ)) := by
     convert (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ cert).1 using 1 <;>
-      norm_num [q,comparisonRadius,comparisonQ,cap]; ring
+      norm_num [q,comparisonRadius,comparisonQ,cap]; ring_nf
   have as := Real.arcsin_le_arcsin hs
   rw [Real.arcsin_sin (by norm_num [cap]; linarith [Real.pi_pos])
     (by norm_num [cap]; linarith [Real.pi_pos])] at as

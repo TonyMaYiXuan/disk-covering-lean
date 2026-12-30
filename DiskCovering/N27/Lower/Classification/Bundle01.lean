@@ -20,7 +20,7 @@ open DiskCovering.N27.Root (upperRadiusQ upperRadius_pos upperRadius_lt_quarter 
 section
 /-!
 Compatibility entry for the actual competitor.  All geometry below uses the
-single prepared cover and the physical labels from `Competitor.lean`.
+single prepared cover and the physical labels from `Bundle00.lean`.
 The owner cycle and root block are the already established baseline objects.
 -/
 namespace DiskCovering.N27.Lower.Classification.ActualCompetitor
@@ -796,9 +796,6 @@ end
 end ActualCompetitor
 
 
-
-
-
 end DiskCovering.N27.Lower.Classification
 end
 
@@ -944,8 +941,6 @@ theorem zero_at_untouched_owner (o : Fin C.siteCount) (ho : o ∈ C.owners)
   exact (F.edge_equation (C := C) e).trans (hz e hoe)
 
 end FaceFilling
-
-
 
 
 end
@@ -1552,11 +1547,6 @@ theorem eq_univ_of_card_bound (S : Finset C.Face)
   exact Finset.eq_of_subset_of_card_le (Finset.subset_univ S) hle
 
 
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualFaceBound
 end
@@ -1842,8 +1832,6 @@ theorem shell_chord_no_shared_owner (D : Data C.centers C.block)
     (by simpa only [site_shell] using hbo)
     (by simpa only [site_shell] using hao.symm)
   exact (mem_interiorSites.mp (C.block_subset_nonowners hoB)) ho
-
-
 
 
 end

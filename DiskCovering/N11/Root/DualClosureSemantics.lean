@@ -137,13 +137,13 @@ theorem atomSemanticRepresents (z : DiskCovering.N11.Root.RootJet11.Chart) (hz :
       have h := RootQuadraticScale11.Chart.q0_horizontal_atom z hz
       convert h using 1; simp [Lower.Exact.QuadraticTraceCore.Represents,atomJetValue,
         recipeAtomTriple,evalTripleJet,evalMPolyOfTerms_eq_evalPolyK,
-        evalPolyK,termValueK,atomPoly,addPoly,negPoly,subPoly]; ring
+        evalPolyK,termValueK,atomPoly,addPoly,negPoly,subPoly]; ring_nf
   | fOverY =>
       have h := RootQuadraticScale11.Chart.q0_vertical_atom z hz
       convert h using 1; simp [Lower.Exact.QuadraticTraceCore.Represents,atomJetValue,
         recipeAtomTriple,evalTripleJet,evalMPolyOfTerms_eq_evalPolyK,
         evalPolyK,termValueK,atomPoly,mulPoly,addPoly,negPoly,subPoly,
-        DiskCovering.N11.Root.RootQuadraticScale11.toScaled,RootJet11.Chart.q0]; ring
+        DiskCovering.N11.Root.RootQuadraticScale11.toScaled,RootJet11.Chart.q0]; ring_nf
 
 def PrefixRepresents (z : DiskCovering.N11.Root.RootJet11.Chart) (w : Jet)
     (env : List (Row × Jet)) : Prop :=

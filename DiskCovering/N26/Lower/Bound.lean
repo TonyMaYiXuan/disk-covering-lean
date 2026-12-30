@@ -2,7 +2,7 @@ module
 
 import DiskCovering.N26.Lower.Classification.ResidualBounds
 import DiskCovering.N26.Lower.Minimality.TwentyFive
-import DiskCovering.N26.Root.Isolation
+import DiskCovering.N26.Root.Refined
 public import DiskCovering.Proof.StrictCompetitor
 public import DiskCovering.N26.Configuration
 

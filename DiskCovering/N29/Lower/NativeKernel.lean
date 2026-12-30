@@ -1476,7 +1476,7 @@ def updateActiveRows (rowAk rowBk : Array Int) (active : Array Nat)
   else (A, B)
 termination_by active.size - u
 
-/-- Compiled exact mirror of `DiskCovering.Exact.HermitianSchur.runSchur` using
+/-- Compiled exact mirror of `DiskCovering.Energy.Schur.Exact.HermitianSchur.runSchur` using
     sparse upper-triangular in-place updates. -/
 @[noinline] def runSchur (n k : Nat) (A B : Array (Array Int)) : Bool :=
   if k < n then
@@ -1510,7 +1510,7 @@ termination_by n - k
     else t
   else t
 
-/-- Compiled exact mirror of `DiskCovering.Exact.HermitianSchur.buildTablesAux` taking
+/-- Compiled exact mirror of `DiskCovering.Energy.Schur.Exact.HermitianSchur.buildTablesAux` taking
     flattened `(num, den, tag, a, b)` tuples (`tag`: 0=norm, 1=rod, 2=cross). -/
 def buildTablesAux (M : Nat) :
     List (Int × Nat × Nat × Nat × Nat) → Array (Array Int) × Array (Array Int) →
@@ -1535,7 +1535,7 @@ def commonDen : List (Int × Nat × Nat × Nat × Nat) → Nat
   | [] => 1
   | (_, den, _, _, _) :: rest => Nat.lcm den (commonDen rest)
 
-/-- Compiled exact mirror of `DiskCovering.Exact.HermitianSchur.check`. -/
+/-- Compiled exact mirror of `DiskCovering.Energy.Schur.Exact.HermitianSchur.check`. -/
 @[noinline] def checkTerms (n : Nat) (ts : List (Int × Nat × Nat × Nat × Nat)) : Bool :=
   let M := commonDen ts * (2 ^ 32)
   let zero := Array.replicate n (Array.replicate n (0 : Int))
@@ -1836,7 +1836,6 @@ end Orbit
 
 /-!
 ### Pure-`Init` `N29Native` additions for `B15/K11/CensusBlocks` and `B16/Ear/ElevenChecks`
-(Paste inside `namespace DiskCovering.N29.Lower.NativeKernel` in `W/DiskCovering/N29/Lower/NativeKernel.lean`.)
 - `K11`: 64-bit bitset DFS + canonical atlas leaf check (`166` faces, `69` edges, `132` poses, `1296` codes).
 - `TrigFast`: certified `bisectAngleFast`, 80-bit interval `cosLoGeFast`/`cosHiLeFast`, dyadic `sinCache512`, `matrixRunFast`.
 -/
@@ -5588,5 +5587,1209 @@ def searchSplitU64 (evalFn : UInt64 → UInt64 → Option UInt64 → Option (Int
       ⟨⟨sLoN, sLoD⟩, ⟨sHiN, sHiD⟩⟩ ampMul remRhs fuel 1000
 
 end CertOracle
+
+/-! ### 16. Compiled `OuterGate` (`SingleOuter.ranges`) interval bisection kernel -/
+
+namespace OuterGate
+
+@[inline] def mulBoundsRaw (a b : Bounds) : Bounds :=
+  let p1 := Q.mulRaw a.lo b.lo
+  let p2 := Q.mulRaw a.lo b.hi
+  let p3 := Q.mulRaw a.hi b.lo
+  let p4 := Q.mulRaw a.hi b.hi
+  ⟨Q.min (Q.min p1 p2) (Q.min p3 p4), Q.max (Q.max p1 p2) (Q.max p3 p4)⟩
+
+@[inline] def addBoundsRaw (a b : Bounds) : Bounds :=
+  ⟨Q.addRaw a.lo b.lo, Q.addRaw a.hi b.hi⟩
+
+@[inline] def peakQ (I : Bounds) : Q :=
+  let three : Q := ⟨3, 1⟩
+  let four : Q := ⟨4, 1⟩
+  if Q.le I.hi three then Q.max Q.zero I.hi
+  else if Q.le three I.lo then Q.min four I.lo
+  else three
+
+@[inline] def upperRootQ (q : Q) : Q :=
+  Q.add (Trig.lowerRoot q) Interval.invRootScale
+
+@[inline] def leafQ (cost : Q) (ticks : Array Q) (pts : Array (Q × Q × Q))
+    (jump : Bool) (abDiff ab2 : Bounds) (abHalf : Q) (baseSafe : Bool)
+    (angSum needQ : Q) (l h : Nat) : Bool :=
+  let tl := ticks.getD l Q.zero
+  if !jump && Q.lt angSum tl then true
+  else
+    let pl := pts.getD l (Q.zero, Q.zero, Q.zero)
+    let ph := pts.getD h (Q.zero, Q.zero, Q.zero)
+    let z := addBoundsRaw abDiff (mulBoundsRaw ab2 ⟨Q.subRaw Q.one pl.2.1, Q.subRaw Q.one ph.2.2⟩)
+    if Q.lt ⟨4, 1⟩ z.lo then true
+    else if !baseSafe then false
+    else
+      let pk := peakQ z
+      let u1 := upperRootQ pk
+      if !(Q.le Q.zero u1 && Q.le pk (Q.sqRaw u1)) then false
+      else
+        let q2 := Q.subRaw (Q.mulRaw ⟨4, 1⟩ pk) (Q.sqRaw pk)
+        let u2 := upperRootQ q2
+        if !(Q.le Q.zero u2 && Q.le q2 (Q.sqRaw u2)) then false
+        else
+          let th := ticks.getD h Q.zero
+          let roof := Q.addRaw (Q.half u1) (Q.div4Raw u2)
+          let net := Q.subRaw (Q.subRaw (Q.mulRaw abHalf ph.1) (Q.mulRaw cost th)) roof
+          Q.le needQ net
+
+@[noinline] def rangesAuxQ (cost : Q) (ticks : Array Q) (pts : Array (Q × Q × Q))
+    (jump : Bool) (abDiff ab2 : Bounds) (abHalf : Q) (baseSafe : Bool)
+    (angSum needQ : Q) (l h : Nat) : Nat → Bool
+  | 0 => leafQ cost ticks pts jump abDiff ab2 abHalf baseSafe angSum needQ l h
+  | d + 1 =>
+    leafQ cost ticks pts jump abDiff ab2 abHalf baseSafe angSum needQ l h ||
+      (rangesAuxQ cost ticks pts jump abDiff ab2 abHalf baseSafe angSum needQ l ((l + h) / 2) d &&
+       rangesAuxQ cost ticks pts jump abDiff ab2 abHalf baseSafe angSum needQ ((l + h) / 2) h d)
+
+end OuterGate
+
+/-! ### 17. Compiled `DomainCycles` bitmask rod-graph & reachability kernel (`FinalDomainBlocks`) -/
+
+namespace DomainCycles
+
+/-- Direct 11-element octal prefix-sum decoder for `FinalGates.Domain.wire`. -/
+@[noinline] def wireCuts (word : Nat) : Array Int :=
+  let d0 := word &&& 7
+  let d1 := (word >>> 3) &&& 7
+  let d2 := (word >>> 6) &&& 7
+  let d3 := (word >>> 9) &&& 7
+  let d4 := (word >>> 12) &&& 7
+  let d5 := (word >>> 15) &&& 7
+  let d6 := (word >>> 18) &&& 7
+  let d7 := (word >>> 21) &&& 7
+  let d8 := (word >>> 24) &&& 7
+  let d9 := (word >>> 27) &&& 7
+  let s1 := d0
+  let s2 := s1 + d1
+  let s3 := s2 + d2
+  let s4 := s3 + d3
+  let s5 := s4 + d4
+  let s6 := s5 + d5
+  let s7 := s6 + d6
+  let s8 := s7 + d7
+  let s9 := s8 + d8
+  let s10 := s9 + d9
+  #[0, (s1 : Int), (s2 : Int), (s3 : Int), (s4 : Int), (s5 : Int),
+    (s6 : Int), (s7 : Int), (s8 : Int), (s9 : Int), (s10 : Int)]
+
+/-- Build the 85-node symmetric adjacency bitmask array for `WordPatches.rods ⟨k, false, 0, cuts⟩`. -/
+@[noinline] def buildAdj (coreFaces : Array Nat) (cuts : Array Int) : Array Nat := Id.run do
+  let mut adj : Array Nat := Array.replicate 85 0
+  for i in [0:17] do
+    let o1 := 17 + i
+    let o2 := 17 + (i + 1) % 17
+    adj := adj.set! i ((adj.getD i 0) ||| ((1 : Nat) <<< o1) ||| ((1 : Nat) <<< o2))
+    adj := adj.set! o1 ((adj.getD o1 0) ||| ((1 : Nat) <<< i))
+    adj := adj.set! o2 ((adj.getD o2 0) ||| ((1 : Nat) <<< i))
+  let faces := Orbit.faceRowsArr false 0 cuts coreFaces
+  for j in [0:39] do
+    let m := faces.getD j 0
+    let fv := 46 + j
+    let mut fMask := adj.getD fv 0
+    for u in [0:29] do
+      if ((m >>> u) &&& 1) != 0 then
+        let uv := 17 + u
+        fMask := fMask ||| ((1 : Nat) <<< uv)
+        adj := adj.set! uv ((adj.getD uv 0) ||| ((1 : Nat) <<< fv))
+    adj := adj.set! fv fMask
+  return adj
+
+@[inline] def hasEdge (adj : Array Nat) (u v : Nat) : Bool :=
+  u < 85 && v < 85 && (((adj.getD u 0) >>> v) &&& 1) != 0
+
+def checkPathList (adj : Array Nat) : List Nat → Bool
+  | [] => true
+  | [_] => true
+  | u :: v :: rest => hasEdge adj u v && checkPathList adj (v :: rest)
+
+def checkPath (adj : Array Nat) (s t : Nat) (p : List Nat) : Bool :=
+  match p with
+  | [] => false
+  | h :: _ => (h == s) && (p.getLast? == some t) && checkPathList adj p
+
+def checkPaths (adj : Array Nat) (ps : Array (Nat × Nat × List Nat)) : Bool := Id.run do
+  for (s, t, p) in ps do
+    if !checkPath adj s t p then return false
+  return true
+
+/-- One step of undirected BFS expansion on the 85-node rod graph bitmask. -/
+def spreadMask (adj : Array Nat) (seen : Nat) : Nat := Id.run do
+  let mut out := seen
+  for u in [0:85] do
+    if ((seen >>> u) &&& 1) != 0 then
+      out := out ||| adj.getD u 0
+  return out
+
+def reachMask (adj : Array Nat) (start : Nat) : Nat → Nat
+  | 0 => (1 : Nat) <<< start
+  | n + 1 => spreadMask adj (reachMask adj start n)
+
+def checkRawEdge (caps : Array Bool) (adj : Array Nat) (src dst : Nat) (bound : Int) : Bool :=
+  if src < 17 && dst < 17 then
+    let span := (dst + 17 - src) % 17
+    if 1 ≤ span && span ≤ 8 then
+      let wrap : Int := if src + span ≥ 17 then 1000000000 else 0
+      if span == 1 && 71151000 - wrap ≤ bound then true
+      else
+        let ok4 := caps.getD (9 * span + 4) false && decide (146205000 - wrap ≤ bound)
+        let ok6 := caps.getD (9 * span + 6) false && decide (231570000 - wrap ≤ bound)
+        let ok8 := caps.getD (9 * span + 8) false && decide (346988000 - wrap ≤ bound)
+        if !ok4 && !ok6 && !ok8 then false
+        else
+          let r4 := reachMask adj src 4
+          if ok4 && (((r4 >>> dst) &&& 1) != 0) then true
+          else if !ok6 && !ok8 then false
+          else
+            let r6 := spreadMask adj (spreadMask adj r4)
+            if ok6 && (((r6 >>> dst) &&& 1) != 0) then true
+            else if !ok8 then false
+            else
+              let r8 := spreadMask adj (spreadMask adj r6)
+              (((r8 >>> dst) &&& 1) != 0)
+    else false
+  else false
+
+def checkRadialEdge (radialOk : Array Bool) (adj : Array Nat) (src dst : Nat) (bound : Int) : Bool :=
+  if src < 17 && dst < 17 then
+    let span := (dst + 17 - src) % 17
+    let wrap : Int := if dst < src then 1000000000 else 0
+    if radialOk.getD span false && 344117000 - wrap ≤ bound then
+      let ab := reachMask adj src 4 &&& reachMask adj dst 4
+      if ab == 0 then false
+      else Id.run do
+        for i in [0:17] do
+          if (reachMask adj i 2 &&& ab) != 0 then return true
+        return false
+    else false
+  else false
+
+def checkAnchorFast (caps radialOk : Array Bool) (adj : Array Nat) (src dst : Nat) (bound : Int) : Bool :=
+  if src < 17 && dst < 17 then
+    let baseOk := ((src + 1) % 17 == dst) &&
+      decide (71150021 - (if src == 16 then 1000000000 else 0) ≤ bound)
+    if baseOk then true
+    else
+      let backOk := ((dst + 1) % 17 == src) &&
+        decide ((if dst == 16 then 1000000000 else 0) ≤ bound)
+      if backOk then true
+      else checkRawEdge caps adj src dst bound || checkRadialEdge radialOk adj src dst bound
+  else false
+
+/-- Returns `2` if all paths and anchor hops pass via fast checks;
+    `1` if all paths pass and only remaining anchor hops need `placements` fallback;
+    `0` if any path check fails. -/
+@[noinline] def checkRecipeCore (caps radialOk : Array Bool) (coreFaces : Array Nat)
+    (cuts : Array Int) (paths : Array (Nat × Nat × List Nat))
+    (anchors : Array (Nat × Nat × Int)) : Nat := Id.run do
+  let adj := buildAdj coreFaces cuts
+  if !checkPaths adj paths then return 0
+  for (src, dst, bound) in anchors do
+    if !checkAnchorFast caps radialOk adj src dst bound then return 1
+  return 2
+
+end DomainCycles
+
+/-! ### 18. Compiled `K11Fast` cert verifiers, `fitFast48`, and `witnessRunIntAux` -/
+
+namespace K11Fast
+
+def scale20Z : Int := (2 ^ 20 : Int)
+def scale30Z : Int := (2 ^ 30 : Int)
+def scale40Z : Int := (2 ^ 40 : Int)
+def scale48Z : Int := (2 ^ 48 : Int)
+def scale60Z : Int := (2 ^ 60 : Int)
+
+@[inline] def isub (a b : Int × Int) : Int × Int := (a.1 - b.2, a.2 - b.1)
+@[inline] def iadd (a b : Int × Int) : Int × Int := (a.1 + b.1, a.2 + b.2)
+
+@[inline] def isq (a : Int × Int) : Int × Int :=
+  if 0 ≤ a.1 then (a.1 * a.1, a.2 * a.2)
+  else if a.2 ≤ 0 then (a.2 * a.2, a.1 * a.1)
+  else (0, max (a.1 * a.1) (a.2 * a.2))
+
+@[inline] def imul (a b : Int × Int) : Int × Int :=
+  let p1 := a.1 * b.1
+  let p2 := a.1 * b.2
+  let p3 := a.2 * b.1
+  let p4 := a.2 * b.2
+  (min (min p1 p2) (min p3 p4), max (max p1 p2) (max p3 p4))
+
+@[inline] def isep (a b : Int × Int) : Bool := decide (a.2 < b.1 ∨ b.2 < a.1)
+
+@[inline] def witnessLeafInt (oldB newB : (Int × Int) × (Int × Int))
+    (W : (Int × Int) × (Int × Int)) (K : Int × Int) : Bool :=
+  if isep (iadd (isq W.1) (isq W.2)) K then true
+  else
+    let x := iadd (isq (isub W.1 oldB.1)) (isq (isub W.2 oldB.2))
+    let y := iadd (isq (isub W.1 newB.1)) (isq (isub W.2 newB.2))
+    isep x y || decide (scale40Z < x.1)
+
+@[noinline] def witnessRunIntAux (oldB newB : (Int × Int) × (Int × Int))
+    (K : Int × Int) (W : (Int × Int) × (Int × Int)) : Nat → Bool
+  | 0 => witnessLeafInt oldB newB W K
+  | k + 1 =>
+    witnessLeafInt oldB newB W K ||
+      if W.1.2 - W.1.1 ≥ W.2.2 - W.2.1 then
+        let m := (W.1.1 + W.1.2) / 2
+        witnessRunIntAux oldB newB K ((W.1.1, m), W.2) k &&
+        witnessRunIntAux oldB newB K ((m, W.1.2), W.2) k
+      else
+        let m := (W.2.1 + W.2.2) / 2
+        witnessRunIntAux oldB newB K (W.1, (W.2.1, m)) k &&
+        witnessRunIntAux oldB newB K (W.1, (m, W.2.2)) k
+
+@[noinline] def impossibleTriangleCheck (h : Int × Int)
+    (x y : (Int × Int) × (Int × Int)) : Bool :=
+  let dx1 := isub x.1 h
+  let dy1 := isub y.1 h
+  let dhx := iadd (isq dx1) (isq x.2)
+  let dhy := iadd (isq dy1) (isq y.2)
+  let dxy := iadd (isq (isub x.1 y.1)) (isq (isub x.2 y.2))
+  let d := isub (imul dx1 y.2) (imul x.2 dy1)
+  let dhx1 := dhx.1
+  let dhy1 := dhy.1
+  let dxy1 := dxy.1
+  let d2 := d.2
+  let dsq2 := (isq d).2
+  decide (4 * scale40Z < dhx1 ∨ 4 * scale40Z < dhy1 ∨ 4 * scale40Z < dxy1 ∨ d2 < 0 ∨
+    dsq2 * (4 * scale40Z) < (dhx1 * dhy1) * dxy1)
+
+@[inline] def cosHi60FromKD (trig256 : Array (Int × Int)) (k : Nat) (d0 : Int) : Int :=
+  let S := scale60Z
+  let d2 := d0 * d0 / S
+  let d3 := d2 * d0 / S
+  let d4 := d2 * d2 / S
+  let d5 := d4 * d0 / S
+  let c4 := S - d2 / 2 + d4 / 24
+  let s5 := d0 - d3 / 6 + d5 / 120
+  let (cK, sK) := trig256.getD k (0, 0)
+  cK * c4 - sK * s5 + 16 * S
+
+@[inline] def acosCheck40Num (trig256 : Array (Int × Int)) (cNum cDen u40 : Int) : Bool :=
+  if cDen ≤ cNum then decide (0 ≤ u40)
+  else if u40 < 0 || 8 * scale40Z / 5 < u40 then false
+  else
+    let k := min 405 (((u40 + (2 ^ 31 : Int)) / (2 ^ 32 : Int)).toNat)
+    let rem := u40 - (k : Int) * (2 ^ 32 : Int)
+    decide (-(2 ^ 31 : Int) ≤ rem ∧ rem ≤ (2 ^ 31 : Int)) &&
+    decide (cosHi60FromKD trig256 k (rem * scale20Z) * cDen ≤ cNum * (scale60Z * scale60Z))
+
+inductive BoundCert where
+  | leaf (u40 : Int)
+  | split (l r : BoundCert)
+  deriving Inhabited
+
+def decodeAux (arr : Array Int) (pos : Nat) : Nat → Option (BoundCert × Nat)
+  | 0 => none
+  | fuel + 1 =>
+    if h : pos < arr.size then
+      let v := arr[pos]
+      if v == -1 then
+        match decodeAux arr (pos + 1) fuel with
+        | some (l, p1) =>
+          match decodeAux arr p1 fuel with
+          | some (r, p2) => some (.split l r, p2)
+          | none => none
+        | none => none
+      else some (.leaf v, pos + 1)
+    else none
+
+@[noinline] def decodeBoundCert (arr : Array Int) : Option BoundCert :=
+  if arr.isEmpty then none
+  else match decodeAux arr 0 (arr.size + 1) with
+    | some (c, p) => if p == arr.size then some c else none
+    | none => none
+
+@[inline] def coverLeaf48Core (tI t2MinusEcc2 linI quadI eccI : Int × Int)
+    (e1Lo ampMul remRhs : Int) (S : Bounds) (u40 : Int) : Bool :=
+  if 0 < S.lo.num && S.hi.num ≤ 2 * (S.hi.den : Int) then
+    let sI := CertOracle.toIBounds48 S
+    let s2I := CertOracle.isq48 sI
+    let radI := CertOracle.sqrtPair48 (CertOracle.isub (scale48Z, scale48Z) (CertOracle.idivS 4 s2I))
+    let invSI := CertOracle.invRange48 S
+    let w0I := (max (-eccI.2) (tI.1 - sI.2), min eccI.2 (tI.2 - sI.1))
+    let w1I := CertOracle.isub (CertOracle.idivS 2 (CertOracle.imul48 t2MinusEcc2 invSI)) (CertOracle.idivS 2 sI)
+    let pk48 := max (CertOracle.corners48 linI quadI true 0 sI w0I) (CertOracle.corners48 linI quadI false e1Lo sI w1I)
+    let m48 := (if 0 ≤ pk48 then radI.2 * pk48 else radI.1 * pk48) / scale48Z + 1
+    decide ((u40 * 256 + m48) * ampMul ≤ remRhs)
+  else false
+
+@[inline] def momentLeaf48Core (tI t2I linI quadI ecc2I : Int × Int)
+    (ampMul capRhs : Int) (S : Bounds) (u40 : Int) : Bool :=
+  if 0 < S.lo.num && S.hi.num ≤ 2 * (S.hi.den : Int) then
+    let sI := CertOracle.toIBounds48 S
+    let s2I := CertOracle.isq48 sI
+    let radI := CertOracle.sqrtPair48 (CertOracle.isub (scale48Z, scale48Z) (CertOracle.idivS 4 s2I))
+    let invSI := CertOracle.invRange48 S
+    let yLowI := CertOracle.isq48 (CertOracle.isub tI sI)
+    let br1 := CertOracle.momentBr48 linI quadI t2I sI s2I invSI yLowI
+    let m1 := (CertOracle.imul48 radI br1).2
+    let u48 := u40 * 256
+    if (u48 + m1) * ampMul ≤ capRhs then
+      let br2 := CertOracle.momentBr48 linI quadI t2I sI s2I invSI ecc2I
+      let m2 := (CertOracle.imul48 radI br2).2
+      decide ((u48 + m2) * ampMul ≤ capRhs)
+    else false
+  else false
+
+@[noinline] def checkCovCert (trig256 : Array (Int × Int))
+    (tI t2MinusEcc2 linI quadI eccI : Int × Int) (e1Lo ampMul remRhs : Int)
+    (S : Bounds) : BoundCert → Bool
+  | .leaf u40 =>
+    0 < S.lo.num && S.hi.num ≤ 2 * (S.hi.den : Int) &&
+    acosCheck40Num trig256 S.lo.num (2 * (S.lo.den : Int)) u40 &&
+    coverLeaf48Core tI t2MinusEcc2 linI quadI eccI e1Lo ampMul remRhs S u40
+  | .split l r =>
+    checkCovCert trig256 tI t2MinusEcc2 linI quadI eccI e1Lo ampMul remRhs S.leftHalf l &&
+    checkCovCert trig256 tI t2MinusEcc2 linI quadI eccI e1Lo ampMul remRhs S.rightHalf r
+
+@[noinline] def checkMomCert (trig256 : Array (Int × Int))
+    (tI t2I linI quadI ecc2I : Int × Int) (ampMul capRhs : Int)
+    (S : Bounds) : BoundCert → Bool
+  | .leaf u40 =>
+    0 < S.lo.num && S.hi.num ≤ 2 * (S.hi.den : Int) &&
+    acosCheck40Num trig256 S.lo.num (2 * (S.lo.den : Int)) u40 &&
+    momentLeaf48Core tI t2I linI quadI ecc2I ampMul capRhs S u40
+  | .split l r =>
+    checkMomCert trig256 tI t2I linI quadI ecc2I ampMul capRhs S.leftHalf l &&
+    checkMomCert trig256 tI t2I linI quadI ecc2I ampMul capRhs S.rightHalf r
+
+structure Form48Raw where
+  c : Int
+  g0 : Int
+  g1 : Int
+  g2 : Int
+  g3 : Int
+  g4 : Int
+  e : Int
+  deriving Inhabited
+
+@[inline] def Form48Raw.absI (x : Int) : Int := if x < 0 then -x else x
+
+@[inline] def Form48Raw.lowerNum (a : Form48Raw) : Int :=
+  a.c - Form48Raw.absI a.g0 - Form48Raw.absI a.g1 - Form48Raw.absI a.g2 -
+    Form48Raw.absI a.g3 - Form48Raw.absI a.g4 - a.e
+
+@[inline] def Form48Raw.g (a : Form48Raw) (j : Nat) : Int :=
+  match j with
+  | 0 => a.g0
+  | 1 => a.g1
+  | 2 => a.g2
+  | 3 => a.g3
+  | _ => a.g4
+
+@[inline] def Form48Raw.subComb30 (base f0 f1 f2 f3 f4 : Form48Raw)
+    (v0 v1 v2 v3 v4 : Int) : Form48Raw :=
+  let S := scale30Z
+  let sc := (v0 * f0.c + v1 * f1.c + v2 * f2.c + v3 * f3.c + v4 * f4.c) / S
+  let sg0 := (v0 * f0.g0 + v1 * f1.g0 + v2 * f2.g0 + v3 * f3.g0 + v4 * f4.g0) / S
+  let sg1 := (v0 * f0.g1 + v1 * f1.g1 + v2 * f2.g1 + v3 * f3.g1 + v4 * f4.g1) / S
+  let sg2 := (v0 * f0.g2 + v1 * f1.g2 + v2 * f2.g2 + v3 * f3.g2 + v4 * f4.g2) / S
+  let sg3 := (v0 * f0.g3 + v1 * f1.g3 + v2 * f2.g3 + v3 * f3.g3 + v4 * f4.g3) / S
+  let sg4 := (v0 * f0.g4 + v1 * f1.g4 + v2 * f2.g4 + v3 * f3.g4 + v4 * f4.g4) / S
+  let se := (v0 * f0.e + v1 * f1.e + v2 * f2.e + v3 * f3.e + v4 * f4.e) / S + 1
+  ⟨base.c - sc, base.g0 - sg0, base.g1 - sg1, base.g2 - sg2, base.g3 - sg3, base.g4 - sg4, base.e + se + 6⟩
+
+@[inline] def Form48Raw.subSingle30 (a r : Form48Raw) (d : Int) : Form48Raw :=
+  let S := scale30Z
+  ⟨a.c - (d * r.c) / S, a.g0 - (d * r.g0) / S, a.g1 - (d * r.g1) / S,
+   a.g2 - (d * r.g2) / S, a.g3 - (d * r.g3) / S, a.g4 - (d * r.g4) / S,
+   a.e + (d * r.e) / S + 7⟩
+
+@[noinline] def fitFast48 (income f0 f1 f2 f3 f4 : Form48Raw) :
+    Nat → Int × Int × Int × Int × Int
+  | 0 => (0, 0, 0, 0, 0)
+  | n + 1 => Id.run do
+    let (v0, v1, v2, v3, v4) := fitFast48 income f0 f1 f2 f3 f4 n
+    let base := Form48Raw.subComb30 income f0 f1 f2 f3 f4 v0 v1 v2 v3 v4
+    let mut bestScore := base.lowerNum
+    let mut bv0 := v0
+    let mut bv1 := v1
+    let mut bv2 := v2
+    let mut bv3 := v3
+    let mut bv4 := v4
+    let fs : Array Form48Raw := #[f0, f1, f2, f3, f4]
+    for i in [0:5] do
+      let ri := fs.getD i default
+      for j in [0:5] do
+        let g := ri.g j
+        let bg := base.g j
+        let delta : Int :=
+          if 0 < g && 0 < bg then (bg * scale30Z) / g
+          else if g < 0 && bg < 0 then ((-bg) * scale30Z) / (-g)
+          else 0
+        if 0 < delta then
+          let candScore := (base.subSingle30 ri delta).lowerNum
+          if bestScore < candScore then
+            bestScore := candScore
+            bv0 := if i == 0 then v0 + delta else v0
+            bv1 := if i == 1 then v1 + delta else v1
+            bv2 := if i == 2 then v2 + delta else v2
+            bv3 := if i == 3 then v3 + delta else v3
+            bv4 := if i == 4 then v4 + delta else v4
+    return (bv0, bv1, bv2, bv3, bv4)
+
+end K11Fast
+
+
+namespace K11FastExt
+
+open K11Fast
+
+/-! ### Part A: Overflow-checked `UInt64`/`Int64` cert verifiers -/
+
+def s48I : Int64 := (1 : Int64) <<< 48
+def s48U : UInt64 := (1 : UInt64) <<< 48
+def s54U : UInt64 := (1 : UInt64) <<< 54
+def lim54U : UInt64 := (1 : UInt64) <<< 54
+def lim55I : Int64 := (1 : Int64) <<< 55
+def lim55U : UInt64 := (1 : UInt64) <<< 55
+def maxU40U : UInt64 := 1759218604441
+def lim31I : Int64 := (1 : Int64) <<< 31
+def lim58Z : Int := 288230376151711744
+
+@[inline] def ok55 (x : Int64) : Bool :=
+  (-lim55I) < x && x < lim55I
+
+@[inline] def okI55 (a : Int64 × Int64) : Bool :=
+  ok55 a.1 && ok55 a.2
+
+@[inline] def absU64 (x : Int64) : UInt64 :=
+  if x < 0 then (0 - x).toUInt64 else x.toUInt64
+
+@[inline] def mulU48Lo (a b : UInt64) : UInt64 :=
+  let aHi := a >>> 24
+  let aLo := a &&& 0xffffff
+  let bHi := b >>> 24
+  let bLo := b &&& 0xffffff
+  let mid := aHi * bLo + aLo * bHi + ((aLo * bLo) >>> 24)
+  aHi * bHi + (mid >>> 24)
+
+@[inline] def mulU54Lo (a b : UInt64) : UInt64 :=
+  let aHi := a >>> 27
+  let aLo := a &&& 0x7ffffff
+  let bHi := b >>> 27
+  let bLo := b &&& 0x7ffffff
+  let mid := aHi * bLo + aLo * bHi + ((aLo * bLo) >>> 27)
+  aHi * bHi + (mid >>> 27)
+
+@[inline] def mul48Lo64 (x y : Int64) : Int64 :=
+  let p := mulU48Lo (absU64 x) (absU64 y)
+  if (x < 0) != (y < 0) then -(p + 1).toInt64 else p.toInt64
+
+@[inline] def mul48Hi64 (x y : Int64) : Int64 :=
+  let p := mulU48Lo (absU64 x) (absU64 y)
+  if (x < 0) != (y < 0) then -(p.toInt64) else (p + 1).toInt64
+
+@[inline] def mul54Lo64 (x y : Int64) : Int64 :=
+  let p := mulU54Lo (absU64 x) (absU64 y)
+  if (x < 0) != (y < 0) then -(p + 1).toInt64 else p.toInt64
+
+@[inline] def mul54Hi64 (x y : Int64) : Int64 :=
+  let p := mulU54Lo (absU64 x) (absU64 y)
+  if (x < 0) != (y < 0) then -(p.toInt64) else (p + 1).toInt64
+
+@[inline] def iadd64 (a b : Int64 × Int64) : Int64 × Int64 := (a.1 + b.1, a.2 + b.2)
+@[inline] def isub64 (a b : Int64 × Int64) : Int64 × Int64 := (a.1 - b.2, a.2 - b.1)
+
+@[inline] def idiv2_64 (a : Int64 × Int64) : Int64 × Int64 :=
+  let lo := if a.1 < 0 then (a.1 - 1) / 2 else a.1 / 2
+  let hi := if a.2 < 0 then a.2 / 2 else (a.2 + 1) / 2
+  (lo, hi)
+
+@[inline] def idiv4_64 (a : Int64 × Int64) : Int64 × Int64 :=
+  let lo := if a.1 < 0 then (a.1 - 3) / 4 else a.1 / 4
+  let hi := if a.2 < 0 then a.2 / 4 else (a.2 + 3) / 4
+  (lo, hi)
+
+@[inline] def imul48_64 (a b : Int64 × Int64) : Int64 × Int64 :=
+  let lo := min (min (mul48Lo64 a.1 b.1) (mul48Lo64 a.1 b.2))
+                (min (mul48Lo64 a.2 b.1) (mul48Lo64 a.2 b.2))
+  let hi := max (max (mul48Hi64 a.1 b.1) (mul48Hi64 a.1 b.2))
+                (max (mul48Hi64 a.2 b.1) (mul48Hi64 a.2 b.2))
+  (lo, hi)
+
+@[inline] def isq48_64 (a : Int64 × Int64) : Int64 × Int64 :=
+  if 0 ≤ a.1 then (mul48Lo64 a.1 a.1, mul48Hi64 a.2 a.2)
+  else if a.2 ≤ 0 then (mul48Lo64 a.2 a.2, mul48Hi64 a.1 a.1)
+  else (0, max (mul48Hi64 a.1 a.1) (mul48Hi64 a.2 a.2))
+
+/-- Pure `UInt64`/`Int64` verifier for `Real.arccos (s / 2) ≤ u40 / 2^40`,
+given `lo54 / 2^54 ≤ s` and `trig256I54[k] = (cK60 / 64, sK60 / 64)`. -/
+@[inline] def acosCheck40U64 (trig256I54 : Array (Int64 × Int64))
+    (lo54 u40 : UInt64) : Bool :=
+  if 2 * s54U ≤ lo54 then true
+  else if maxU40U < u40 then false
+  else
+    let k := min 405 (((u40 + ((1 : UInt64) <<< 31)) >>> 32).toNat)
+    let rem : Int64 := u40.toInt64 - (k.toUInt64.toInt64 <<< 32)
+    if (-lim31I) ≤ rem && rem ≤ lim31I then
+      let r := absU64 rem
+      let r2 := (r * r) >>> 26
+      let r3 := ((r2 >>> 4) * r) >>> 36
+      let r4 := ((r2 >>> 18) * (r2 >>> 18)) >>> 18
+      let c4 : Int64 := (s54U - (r2 >>> 1) + r4 / 24).toInt64
+      let s5Mag : UInt64 := (r <<< 14) - r3 / 6
+      let s5 : Int64 := if rem < 0 then -s5Mag.toInt64 else s5Mag.toInt64
+      let (cK, sK) := trig256I54.getD k (0, 0)
+      if ok55 cK && ok55 sK then
+        let cosHi : Int64 := mul54Hi64 cK c4 - mul54Lo64 sK s5 + 12
+        cosHi ≤ (lo54 >>> 1).toInt64
+      else false
+    else false
+
+/-- Overflow-checked `momentBr48` upper bound multiplied by `radI`, checked against `u48 + m ≤ thresh`. -/
+@[inline] def momentBrCheckU64 (linI quadI t2I sI s2I invSI radI yI : Int64 × Int64)
+    (u48 thresh : Int64) : Bool :=
+  let num1 := isub64 t2I s2I
+  if !okI55 num1 then false else
+  let num := isub64 num1 yI
+  if !okI55 num then false else
+  let prod := imul48_64 num invSI
+  if !okI55 prod then false else
+  let z := idiv2_64 prod
+  if !okI55 z then false else
+  let z2 := isq48_64 z
+  if !okI55 z2 then false else
+  let yHalf := idiv2_64 yI
+  let diff := isub64 z2 yHalf
+  if !okI55 diff then false else
+  let sDiff := imul48_64 sI diff
+  if !okI55 sDiff then false else
+  let t1 := imul48_64 z linI
+  let t2 := imul48_64 sDiff quadI
+  if !okI55 t1 || !okI55 t2 then false else
+  let br := iadd64 t1 t2
+  if !okI55 br then false else
+  let m := (imul48_64 radI br).2
+  if !ok55 m then false else
+  u48 + m ≤ thresh
+
+/-- Overflow-checked `momentLeaf48U64` with verified-oracle `sqrt` and `inv`. -/
+@[inline] def momentLeaf48U64 (tI t2I linI quadI ecc2I : Int64 × Int64)
+    (thresh : Int64) (lo54 hi54 u40 : UInt64) : Bool :=
+  if !(0 < lo54 && lo54 ≤ hi54 && hi54 ≤ 2 * s54U) then false else
+  let sI : Int64 × Int64 := ((lo54 >>> 6).toInt64, ((hi54 >>> 6) + 1).toInt64)
+  let s2I := isq48_64 sI
+  let radIn := isub64 (s48I, s48I) (idiv4_64 s2I)
+  -- Verified-oracle sqrt bounds
+  let radLoU : UInt64 :=
+    if radIn.1 ≤ 0 then 0
+    else if s48I ≤ radIn.1 then s48U
+    else
+      let g := (CertOracle.sqrt48U64 radIn.1).1
+      if g ≤ 0 then 0 else g.toUInt64
+  let radHiU : UInt64 :=
+    if radIn.2 ≤ 0 then 0
+    else if s48I ≤ radIn.2 then s48U
+    else
+      let g := (CertOracle.sqrt48U64 radIn.2).2
+      if g ≤ 0 then 0 else g.toUInt64
+  let radLoOk : Bool :=
+    radLoU == 0 ||
+    (radLoU ≤ s48U && 0 < radIn.1 &&
+      (if radLoU == s48U then s48I ≤ radIn.1 else mulU48Lo radLoU radLoU + 1 ≤ radIn.1.toUInt64))
+  let radHiOk : Bool :=
+    if radIn.2 ≤ 0 then radHiU == 0
+    else if s48I ≤ radIn.2 then radHiU == s48U
+    else radHiU ≤ s48U + 4 && radIn.2.toUInt64 ≤ mulU48Lo radHiU radHiU
+  if !(radLoOk && radHiOk) then false else
+  -- Verified-oracle inverse bounds
+  let invLoRaw := CertOracle.inv48FromS54 hi54
+  let invLoU : UInt64 := if 0 < invLoRaw then invLoRaw - 1 else 0
+  let invHiU : UInt64 := CertOracle.inv48FromS54 lo54 + 1
+  let invOk : Bool :=
+    invLoU < lim54U && invHiU < lim54U &&
+    (invLoU == 0 || mulU48Lo invLoU hi54 + 1 ≤ s54U) &&
+    s54U ≤ mulU48Lo invHiU lo54
+  if !invOk then false else
+  let radI : Int64 × Int64 := (radLoU.toInt64, radHiU.toInt64)
+  let invSI : Int64 × Int64 := (invLoU.toInt64, invHiU.toInt64)
+  let ts := isub64 tI sI
+  if !okI55 ts then false else
+  let yLowI := isq48_64 ts
+  if !okI55 yLowI then false else
+  let u48 : Int64 := (u40 <<< 8).toInt64
+  momentBrCheckU64 linI quadI t2I sI s2I invSI radI yLowI u48 thresh &&
+  momentBrCheckU64 linI quadI t2I sI s2I invSI radI ecc2I u48 thresh
+
+/-- Overflow-checked single corner bound `polyCorner48`, returning `(ok, val)`. -/
+@[inline] def polyCorner48U64 (linI quadI : Int64 × Int64) (kHalf : Bool)
+    (eLo sPt wPt : Int64) : Bool × Int64 :=
+  if !ok55 wPt then (false, 0) else
+  let tLin := if 0 ≤ wPt then mul48Hi64 linI.2 wPt else mul48Hi64 linI.1 wPt
+  let w2 := mul48Hi64 wPt wPt
+  if !ok55 tLin || !ok55 w2 then (false, 0) else
+  let w2Hi := if kHalf then (if w2 < 0 then w2 / 2 else (w2 + 1) / 2) else w2
+  let f := w2Hi - eLo
+  if !ok55 f then (false, 0) else
+  let qs := if 0 ≤ f then mul48Hi64 quadI.2 sPt else mul48Lo64 quadI.1 sPt
+  if !ok55 qs then (false, 0) else
+  let tQuad := mul48Hi64 qs f
+  if !ok55 tQuad then (false, 0) else
+  let res := tLin + tQuad
+  (ok55 res, res)
+
+/-- Overflow-checked 4-corner maximum, returning `(ok, maxVal)`. -/
+@[inline] def corners48U64 (linI quadI : Int64 × Int64) (kHalf : Bool)
+    (eLo : Int64) (sI wI : Int64 × Int64) : Bool × Int64 :=
+  let (ok1, v1) := polyCorner48U64 linI quadI kHalf eLo sI.1 wI.1
+  let (ok2, v2) := polyCorner48U64 linI quadI kHalf eLo sI.2 wI.1
+  let (ok3, v3) := polyCorner48U64 linI quadI kHalf eLo sI.1 wI.2
+  let (ok4, v4) := polyCorner48U64 linI quadI kHalf eLo sI.2 wI.2
+  (ok1 && ok2 && ok3 && ok4, max (max v1 v2) (max v3 v4))
+
+/-- Overflow-checked `coverLeaf48U64` with verified-oracle `sqrt` and `inv`. -/
+@[inline] def coverLeaf48U64 (tI t2me linI quadI eccI : Int64 × Int64)
+    (e1Lo thresh : Int64) (lo54 hi54 u40 : UInt64) : Bool :=
+  if !(0 < lo54 && lo54 ≤ hi54 && hi54 ≤ 2 * s54U) then false else
+  let sI : Int64 × Int64 := ((lo54 >>> 6).toInt64, ((hi54 >>> 6) + 1).toInt64)
+  let s2I := isq48_64 sI
+  let radIn := isub64 (s48I, s48I) (idiv4_64 s2I)
+  let radLoU : UInt64 :=
+    if radIn.1 ≤ 0 then 0
+    else if s48I ≤ radIn.1 then s48U
+    else
+      let g := (CertOracle.sqrt48U64 radIn.1).1
+      if g ≤ 0 then 0 else g.toUInt64
+  let radHiU : UInt64 :=
+    if radIn.2 ≤ 0 then 0
+    else if s48I ≤ radIn.2 then s48U
+    else
+      let g := (CertOracle.sqrt48U64 radIn.2).2
+      if g ≤ 0 then 0 else g.toUInt64
+  let radLoOk : Bool :=
+    radLoU == 0 ||
+    (radLoU ≤ s48U && 0 < radIn.1 &&
+      (if radLoU == s48U then s48I ≤ radIn.1 else mulU48Lo radLoU radLoU + 1 ≤ radIn.1.toUInt64))
+  let radHiOk : Bool :=
+    if radIn.2 ≤ 0 then radHiU == 0
+    else if s48I ≤ radIn.2 then radHiU == s48U
+    else radHiU ≤ s48U + 4 && radIn.2.toUInt64 ≤ mulU48Lo radHiU radHiU
+  if !(radLoOk && radHiOk) then false else
+  let invLoRaw := CertOracle.inv48FromS54 hi54
+  let invLoU : UInt64 := if 0 < invLoRaw then invLoRaw - 1 else 0
+  let invHiU : UInt64 := CertOracle.inv48FromS54 lo54 + 1
+  let invOk : Bool :=
+    invLoU < lim54U && invHiU < lim54U &&
+    (invLoU == 0 || mulU48Lo invLoU hi54 + 1 ≤ s54U) &&
+    s54U ≤ mulU48Lo invHiU lo54
+  if !invOk then false else
+  let radI : Int64 × Int64 := (radLoU.toInt64, radHiU.toInt64)
+  let invSI : Int64 × Int64 := (invLoU.toInt64, invHiU.toInt64)
+  let w0I : Int64 × Int64 := (max (-eccI.2) (tI.1 - sI.2), min eccI.2 (tI.2 - sI.1))
+  if !okI55 w0I then false else
+  let t2meInv := imul48_64 t2me invSI
+  if !okI55 t2meInv then false else
+  let w1I := isub64 (idiv2_64 t2meInv) (idiv2_64 sI)
+  if !okI55 w1I then false else
+  let (okC0, c0) := corners48U64 linI quadI true 0 sI w0I
+  let (okC1, c1) := corners48U64 linI quadI false e1Lo sI w1I
+  if !(okC0 && okC1) then false else
+  let pk48 := max c0 c1
+  if !ok55 pk48 then false else
+  let m48 := if 0 ≤ pk48 then mul48Hi64 radI.2 pk48 else mul48Hi64 radI.1 pk48
+  if !ok55 m48 then false else
+  let u48 : Int64 := (u40 <<< 8).toInt64
+  u48 + m48 ≤ thresh
+
+@[noinline] def checkMomCertU64Aux (trig256I54 : Array (Int64 × Int64))
+    (tI t2I linI quadI ecc2I : Int64 × Int64) (thresh : Int64)
+    (lo54 hi54 : UInt64) : BoundCert → Bool
+  | .leaf u40Z =>
+    if 0 ≤ u40Z && u40Z ≤ (maxU40U.toNat : Int) then
+      let u40 := UInt64.ofNat u40Z.toNat
+      acosCheck40U64 trig256I54 lo54 u40 &&
+      momentLeaf48U64 tI t2I linI quadI ecc2I thresh lo54 hi54 u40
+    else false
+  | .split l r =>
+    let mid := (lo54 + hi54) >>> 1
+    let lHi := if mid < hi54 then mid + 1 else hi54
+    checkMomCertU64Aux trig256I54 tI t2I linI quadI ecc2I thresh lo54 lHi l &&
+    checkMomCertU64Aux trig256I54 tI t2I linI quadI ecc2I thresh mid hi54 r
+
+/-- Top-level overflow-checked `UInt64`/`Int64` moment cert verifier. -/
+@[noinline] def checkMomCertU64 (trig256I54 : Array (Int64 × Int64))
+    (tI t2I linI quadI ecc2I : Int × Int) (ampMul capRhs : Int)
+    (sLoN : Int) (sLoD : Nat) (sHiN : Int) (sHiD : Nat) (cert : BoundCert) : Bool :=
+  if !(0 < sLoN && 0 < sLoD && 0 < sHiD && sHiN ≤ 2 * (sHiD : Int) && 0 < ampMul) then false
+  else
+    let threshZ := Int.fdiv capRhs ampMul
+    let lim55Z : Int := (lim55I.toInt)
+    let fitsI (p : Int × Int) : Bool :=
+      (-lim55Z) < p.1 && p.1 < lim55Z && (-lim55Z) < p.2 && p.2 < lim55Z
+    if !(fitsI tI && fitsI t2I && fitsI linI && fitsI quadI && fitsI ecc2I &&
+         (-lim58Z) ≤ threshZ && threshZ ≤ lim58Z) then false
+    else
+      let sLo54N := (sLoN.toNat * TrigFast.S54N) / sLoD
+      let sHi54N := min (2 * TrigFast.S54N) ((sHiN.toNat * TrigFast.S54N + sHiD - 1) / sHiD)
+      if !(0 < sLo54N && sLo54N ≤ sHi54N && sHi54N ≤ 2 * TrigFast.S54N) then false
+      else
+        checkMomCertU64Aux trig256I54
+          (Int64.ofInt tI.1, Int64.ofInt tI.2)
+          (Int64.ofInt t2I.1, Int64.ofInt t2I.2)
+          (Int64.ofInt linI.1, Int64.ofInt linI.2)
+          (Int64.ofInt quadI.1, Int64.ofInt quadI.2)
+          (Int64.ofInt ecc2I.1, Int64.ofInt ecc2I.2)
+          (Int64.ofInt threshZ)
+          (UInt64.ofNat sLo54N) (UInt64.ofNat sHi54N) cert
+
+@[noinline] def checkCovCertU64Aux (trig256I54 : Array (Int64 × Int64))
+    (tI t2me linI quadI eccI : Int64 × Int64) (e1Lo thresh : Int64)
+    (lo54 hi54 : UInt64) : BoundCert → Bool
+  | .leaf u40Z =>
+    if 0 ≤ u40Z && u40Z ≤ (maxU40U.toNat : Int) then
+      let u40 := UInt64.ofNat u40Z.toNat
+      acosCheck40U64 trig256I54 lo54 u40 &&
+      coverLeaf48U64 tI t2me linI quadI eccI e1Lo thresh lo54 hi54 u40
+    else false
+  | .split l r =>
+    let mid := (lo54 + hi54) >>> 1
+    let lHi := if mid < hi54 then mid + 1 else hi54
+    checkCovCertU64Aux trig256I54 tI t2me linI quadI eccI e1Lo thresh lo54 lHi l &&
+    checkCovCertU64Aux trig256I54 tI t2me linI quadI eccI e1Lo thresh mid hi54 r
+
+/-- Top-level overflow-checked `UInt64`/`Int64` cover cert verifier. -/
+@[noinline] def checkCovCertU64 (trig256I54 : Array (Int64 × Int64))
+    (tI t2me linI quadI eccI : Int × Int) (e1Lo ampMul remRhs : Int)
+    (sLoN : Int) (sLoD : Nat) (sHiN : Int) (sHiD : Nat) (cert : BoundCert) : Bool :=
+  if !(0 < sLoN && 0 < sLoD && 0 < sHiD && sHiN ≤ 2 * (sHiD : Int) && 0 < ampMul && 0 ≤ quadI.1) then false
+  else
+    let threshZ := Int.fdiv remRhs ampMul
+    let lim55Z : Int := (lim55I.toInt)
+    let fitsI (p : Int × Int) : Bool :=
+      (-lim55Z) < p.1 && p.1 < lim55Z && (-lim55Z) < p.2 && p.2 < lim55Z
+    if !(fitsI tI && fitsI t2me && fitsI linI && fitsI quadI && fitsI eccI &&
+         (-lim55Z) < e1Lo && e1Lo < lim55Z &&
+         (-lim58Z) ≤ threshZ && threshZ ≤ lim58Z) then false
+    else
+      let sLo54N := (sLoN.toNat * TrigFast.S54N) / sLoD
+      let sHi54N := min (2 * TrigFast.S54N) ((sHiN.toNat * TrigFast.S54N + sHiD - 1) / sHiD)
+      if !(0 < sLo54N && sLo54N ≤ sHi54N && sHi54N ≤ 2 * TrigFast.S54N) then false
+      else
+        checkCovCertU64Aux trig256I54
+          (Int64.ofInt tI.1, Int64.ofInt tI.2)
+          (Int64.ofInt t2me.1, Int64.ofInt t2me.2)
+          (Int64.ofInt linI.1, Int64.ofInt linI.2)
+          (Int64.ofInt quadI.1, Int64.ofInt quadI.2)
+          (Int64.ofInt eccI.1, Int64.ofInt eccI.2)
+          (Int64.ofInt e1Lo)
+          (Int64.ofInt threshZ)
+          (UInt64.ofNat sLo54N) (UInt64.ofNat sHi54N) cert
+
+/-! ### Part B: Compiled pure-`Init` versions of the 6 IR-interpreted `FastEval` hot functions -/
+
+/-! #### B1. `passes15` (`Region15Raw`, `clip15`, `projectRows15`, `passes15`) -/
+
+def scale15Z : Int := 32768
+
+structure Region15Raw where
+  lo0 : Int
+  lo1 : Int
+  lo2 : Int
+  lo3 : Int
+  lo4 : Int
+  hi0 : Int
+  hi1 : Int
+  hi2 : Int
+  hi3 : Int
+  hi4 : Int
+  deriving BEq, DecidableEq, Inhabited
+
+@[inline] def termMax15 (g lo hi : Int) : Int :=
+  if 0 ≤ g then g * hi else g * lo
+
+@[inline] def clip15 (f : Form48Raw) (b : Region15Raw) : Region15Raw :=
+  let t0 := termMax15 f.g0 b.lo0 b.hi0
+  let t1 := termMax15 f.g1 b.lo1 b.hi1
+  let t2 := termMax15 f.g2 b.lo2 b.hi2
+  let t3 := termMax15 f.g3 b.lo3 b.hi3
+  let t4 := termMax15 f.g4 b.lo4 b.hi4
+  let ce := (f.c + f.e) * scale15Z
+  let rhs0 := -(ce + t1 + t2 + t3 + t4)
+  let rhs1 := -(ce + t0 + t2 + t3 + t4)
+  let rhs2 := -(ce + t0 + t1 + t3 + t4)
+  let rhs3 := -(ce + t0 + t1 + t2 + t4)
+  let rhs4 := -(ce + t0 + t1 + t2 + t3)
+  let lo0 := if 0 < f.g0 then max b.lo0 (rhs0 / f.g0) else b.lo0
+  let lo1 := if 0 < f.g1 then max b.lo1 (rhs1 / f.g1) else b.lo1
+  let lo2 := if 0 < f.g2 then max b.lo2 (rhs2 / f.g2) else b.lo2
+  let lo3 := if 0 < f.g3 then max b.lo3 (rhs3 / f.g3) else b.lo3
+  let lo4 := if 0 < f.g4 then max b.lo4 (rhs4 / f.g4) else b.lo4
+  let hi0 := if f.g0 < 0 then min b.hi0 (-(rhs0 / (-f.g0))) else b.hi0
+  let hi1 := if f.g1 < 0 then min b.hi1 (-(rhs1 / (-f.g1))) else b.hi1
+  let hi2 := if f.g2 < 0 then min b.hi2 (-(rhs2 / (-f.g2))) else b.hi2
+  let hi3 := if f.g3 < 0 then min b.hi3 (-(rhs3 / (-f.g3))) else b.hi3
+  let hi4 := if f.g4 < 0 then min b.hi4 (-(rhs4 / (-f.g4))) else b.hi4
+  ⟨lo0, lo1, lo2, lo3, lo4, hi0, hi1, hi2, hi3, hi4⟩
+
+def projectRows15 (cs : List Form48Raw) (b : Region15Raw) : Region15Raw :=
+  cs.foldl (fun acc f => clip15 f acc) b
+
+@[noinline] def passes15 (cs : List Form48Raw) (b : Region15Raw) : Nat → Region15Raw
+  | 0 => b
+  | n + 1 => passes15 cs (projectRows15 cs b) n
+
+/-! #### B2. `cosSin48FastQ`, `trigPair48Q`, and `polar20Int` -/
+
+def scale48Nat : Nat := 2 ^ 48
+def scale60Nat : Nat := 2 ^ 60
+def d72Z : Int := (2 ^ 72 : Int)
+
+@[inline] def lineQ (B : Bounds) : Q :=
+  Q.half (Q.addRaw B.lo B.hi)
+
+@[inline] def widthQ (B : Bounds) : Q :=
+  Q.half (Q.subRaw B.hi B.lo)
+
+@[inline] def toIBoundsQ (S : Int) (B : Bounds) : Int × Int :=
+  (B.lo.num * S / (B.lo.den : Int), B.hi.num * S / (B.hi.den : Int) + 1)
+
+@[inline] def ptIBounds48Q (q : Q) : Int × Int :=
+  let v := q.num * scale48Z / (q.den : Int)
+  (v, v + 1)
+
+@[inline] def chord60Q (cosine : Bool) (x : Q) : Bounds :=
+  if Q.le (Q.abs x) ⟨7, 1⟩ then
+    let (_, s, d) := Trig.integerTaylor (!cosine) x.num x.den 24
+    let q := s * scale60Z / d
+    ⟨⟨q - 1, scale60Nat⟩, ⟨q + 2, scale60Nat⟩⟩
+  else ⟨⟨-1, 1⟩, ⟨1, 1⟩⟩
+
+@[noinline] def cosSin48FastQ (trig256 : Array (Int × Int)) (x : Q) : Bounds × Bounds :=
+  let u := Q.abs x
+  if Q.le u ⟨8, 5⟩ then
+    let S := scale60Z
+    let k := min 405 (((2 * u.num * 256 + (u.den : Int)) / (2 * (u.den : Int))).toNat)
+    let δ := Q.subRaw u ⟨(k : Int), 256⟩
+    if Q.le ⟨-1, 512⟩ δ && Q.le δ ⟨1, 512⟩ then
+      let d0 : Int := δ.num * S / (δ.den : Int)
+      let d2 := d0 * d0 / S
+      let d3 := d2 * d0 / S
+      let d4 := d2 * d2 / S
+      let d5 := d4 * d0 / S
+      let c4 := S - d2 / 2 + d4 / 24
+      let s5 := d0 - d3 / 6 + d5 / 120
+      let (cK, sK) := trig256.getD k (0, 0)
+      let qc : Int := (cK * c4 - sK * s5) / d72Z
+      let qs : Int := (sK * c4 + cK * s5) / d72Z
+      let cosB : Bounds := ⟨⟨qc - 1, scale48Nat⟩, ⟨qc + 2, scale48Nat⟩⟩
+      let sinPos : Bounds := ⟨⟨qs - 1, scale48Nat⟩, ⟨qs + 2, scale48Nat⟩⟩
+      let sinB : Bounds := if x.num < 0 then ⟨Q.neg sinPos.hi, Q.neg sinPos.lo⟩ else sinPos
+      (cosB, sinB)
+    else (chord60Q true x, chord60Q false x)
+  else (chord60Q true x, chord60Q false x)
+
+@[inline] def trigPair48Q (trig256 : Array (Int × Int)) (B : Bounds) : Bounds × Bounds :=
+  let (c, s) := cosSin48FastQ trig256 (lineQ B)
+  let w := widthQ B
+  (⟨Q.subRaw c.lo w, Q.addRaw c.hi w⟩, ⟨Q.subRaw s.lo w, Q.addRaw s.hi w⟩)
+
+@[noinline] def polar20Int (trig256 : Array (Int × Int)) (R A : Bounds) : (Int × Int) × (Int × Int) :=
+  let rI := toIBoundsQ scale20Z R
+  let cs := trigPair48Q trig256 A
+  (CertOracle.idivS scale20Z (imul rI (toIBoundsQ scale20Z cs.1)),
+   CertOracle.idivS scale20Z (imul rI (toIBoundsQ scale20Z cs.2)))
+
+/-! #### B3. `bisectorRejectFast` -/
+
+@[inline] def addBoundsRaw (a b : Bounds) : Bounds :=
+  ⟨Q.addRaw a.lo b.lo, Q.addRaw a.hi b.hi⟩
+
+@[inline] def subBoundsRaw (a b : Bounds) : Bounds :=
+  ⟨Q.subRaw a.lo b.hi, Q.subRaw a.hi b.lo⟩
+
+@[inline] def mulBoundsRaw (a b : Bounds) : Bounds :=
+  let p1 := Q.mulRaw a.lo b.lo
+  let p2 := Q.mulRaw a.lo b.hi
+  let p3 := Q.mulRaw a.hi b.lo
+  let p4 := Q.mulRaw a.hi b.hi
+  ⟨Q.min (Q.min p1 p2) (Q.min p3 p4), Q.max (Q.max p1 p2) (Q.max p3 p4)⟩
+
+@[inline] def scaleBoundsRaw (a : Bounds) (q : Q) : Bounds :=
+  mulBoundsRaw a ⟨q, q⟩
+
+@[inline] def squareBoundsRaw (a : Bounds) : Bounds :=
+  let s := mulBoundsRaw a a
+  ⟨Q.max Q.zero s.lo, s.hi⟩
+
+@[noinline] def bisectorRejectFast (trig256 : Array (Int × Int))
+    (oldB newB angleOldB angleNewB K : Bounds) : Bool :=
+  let ag := subBoundsRaw angleNewB angleOldB
+  let prod := mulBoundsRaw oldB newB
+  let cs := trigPair48Q trig256 ag
+  let c := cs.1
+  let s := cs.2
+  let d := addBoundsRaw (squareBoundsRaw (subBoundsRaw oldB newB))
+    (scaleBoundsRaw (mulBoundsRaw prod (subBoundsRaw ⟨Q.one, Q.one⟩ c)) ⟨2, 1⟩)
+  let l := Q.max Q.zero d.lo
+  let h := Q.min ⟨4, 1⟩ d.hi
+  let j := squareBoundsRaw (mulBoundsRaw prod s)
+  let q := mulBoundsRaw prod c
+  let g := Q.subRaw (Q.subRaw K.lo Q.one) q.hi
+  let u := Q.subRaw (Q.addRaw Q.one q.lo) K.hi
+  let fourMinusL := Q.subRaw ⟨4, 1⟩ l
+  let diffSq := squareBoundsRaw (subBoundsRaw (squareBoundsRaw oldB) (squareBoundsRaw newB))
+  (Q.lt Q.zero g && Q.lt (Q.mulRaw fourMinusL j.hi) (Q.mulRaw l (Q.sqRaw g))) ||
+  Q.lt (Q.mulRaw (Q.mulRaw ⟨4, 1⟩ K.hi) h) diffSq.lo ||
+  (Q.le (Q.mulRaw h fourMinusL) (Q.mulRaw ⟨4, 1⟩ j.lo) &&
+   Q.lt Q.zero u &&
+   Q.lt (Q.mulRaw fourMinusL j.hi) (Q.mulRaw l (Q.sqRaw u)))
+
+/-! #### B4 & B5. `potBoxFast30` and `incomeFormFast48` -/
+
+def normalPriceArr : Array Int :=
+  #[0, 0, 0, 145862375, 0, 0, 7899401, -16751595, 106263460, 92131091]
+
+def markPriceArr : Array Int :=
+  #[-118579940, 451068677, -33401187, -98568717, -308973040, -4180744, -3548400, 81467953, 282277167, 53506432]
+
+def coeff48F : Array (Int × Int) :=
+  Array.ofFn fun i : Fin 10 =>
+    let v := normalPriceArr[i.val]! * scale48Z / 100000000
+    (v, v + 1)
+
+def coeff48T : Array (Int × Int) :=
+  Array.ofFn fun i : Fin 10 =>
+    let v := (normalPriceArr[i.val]! + markPriceArr[i.val]!) * scale48Z / 100000000
+    (v, v + 1)
+
+@[inline] def coeff48 (b : Bool) (i : Nat) : Int × Int :=
+  if b then coeff48T.getD i (0, 0) else coeff48F.getD i (0, 0)
+
+@[inline] def ineg (a : Int × Int) : Int × Int := (-a.2, -a.1)
+@[inline] def idbl (a : Int × Int) : Int × Int := (2 * a.1, 2 * a.2)
+
+@[inline] def curve48 (b : Bool) (x y z : Int × Int) : Int × Int :=
+  iadd (iadd (iadd (iadd (iadd
+    (CertOracle.imul48 (CertOracle.isq48 x) (coeff48 b 4))
+    (CertOracle.imul48 (CertOracle.isq48 y) (coeff48 b 5)))
+    (CertOracle.imul48 (CertOracle.isq48 z) (coeff48 b 6)))
+    (CertOracle.imul48 (CertOracle.imul48 x y) (coeff48 b 7)))
+    (CertOracle.imul48 (CertOracle.imul48 x z) (coeff48 b 8)))
+    (CertOracle.imul48 (CertOracle.imul48 y z) (coeff48 b 9))
+
+@[inline] def poly48 (b : Bool) (x y z : Int × Int) : Int × Int :=
+  iadd (iadd (iadd (iadd (coeff48 b 0)
+    (CertOracle.imul48 x (coeff48 b 1)))
+    (CertOracle.imul48 y (coeff48 b 2)))
+    (CertOracle.imul48 z (coeff48 b 3)))
+    (curve48 b x y z)
+
+@[inline] def gx48 (b : Bool) (x y z : Int × Int) : Int × Int :=
+  iadd (iadd (iadd (coeff48 b 1) (CertOracle.imul48 (idbl x) (coeff48 b 4)))
+    (CertOracle.imul48 y (coeff48 b 7))) (CertOracle.imul48 z (coeff48 b 8))
+
+@[inline] def gy48 (b : Bool) (x y z : Int × Int) : Int × Int :=
+  iadd (iadd (iadd (coeff48 b 2) (CertOracle.imul48 (idbl y) (coeff48 b 5)))
+    (CertOracle.imul48 x (coeff48 b 7))) (CertOracle.imul48 z (coeff48 b 9))
+
+@[inline] def gz48 (b : Bool) (x y z : Int × Int) : Int × Int :=
+  iadd (iadd (iadd (coeff48 b 3) (CertOracle.imul48 (idbl z) (coeff48 b 6)))
+    (CertOracle.imul48 x (coeff48 b 8))) (CertOracle.imul48 y (coeff48 b 9))
+
+def qMinus3 : Q := ⟨1209, 800⟩
+def qMinus1 : Q := ⟨2809, 800⟩
+def oneThird : Q := ⟨1, 3⟩
+def scaleZ : Q := ⟨100, 61⟩
+def costQ (tag : Nat) : Q :=
+  match tag with
+  | 0 => ⟨257556279, 100000000⟩
+  | 1 => ⟨364569130, 100000000⟩
+  | _ => ⟨380533087, 100000000⟩
+def advQ : Q := ⟨8, 1⟩
+
+/-- Returns `(lo30, hi30)` such that `potBoxFast b S V A = ⟨lo30 / 2^30, hi30 / 2^30⟩`. -/
+@[noinline] def potBoxFast30 (b : Bool) (S V A : Bounds) : Int × Int :=
+  let xI := toIBoundsQ scale48Z (scaleBoundsRaw (subBoundsRaw S ⟨qMinus3, qMinus3⟩) oneThird)
+  let yI := toIBoundsQ scale48Z (subBoundsRaw V ⟨qMinus1, qMinus1⟩)
+  let zI := toIBoundsQ scale48Z (scaleBoundsRaw A scaleZ)
+  CertOracle.idivS (2 ^ 18 : Int) (poly48 b xI yI zI)
+
+@[inline] def expand48 (b : Bool) (S V A : Bounds) :
+    (Int × Int) × (Int × Int) × (Int × Int) × (Int × Int) × (Int × Int) :=
+  let x := ptIBounds48Q (Q.mulRaw (Q.subRaw (lineQ S) qMinus3) oneThird)
+  let y := ptIBounds48Q (Q.subRaw (lineQ V) qMinus1)
+  let z := ptIBounds48Q (Q.mulRaw (lineQ A) scaleZ)
+  let wx := ptIBounds48Q (Q.mulRaw (widthQ S) oneThird)
+  let wy := ptIBounds48Q (widthQ V)
+  let wz := ptIBounds48Q (Q.mulRaw (widthQ A) scaleZ)
+  let c0 := poly48 b x y z
+  let cx := CertOracle.imul48 (gx48 b x y z) wx
+  let cy := CertOracle.imul48 (gy48 b x y z) wy
+  let cz := CertOracle.imul48 (gz48 b x y z) wz
+  let err := curve48 b (-wx.2, wx.2) (-wy.2, wy.2) (-wz.2, wz.2)
+  (c0, cx, cy, cz, err)
+
+@[inline] def packForm48Int (cI g0I g1I g2I g3I g4I : Int × Int) : Form48Raw :=
+  let cMid := (cI.1 + cI.2) / 2
+  let g0 := (g0I.1 + g0I.2) / 2
+  let g1 := (g1I.1 + g1I.2) / 2
+  let g2 := (g2I.1 + g2I.2) / 2
+  let g3 := (g3I.1 + g3I.2) / 2
+  let g4 := (g4I.1 + g4I.2) / 2
+  let errZ := (cI.2 - cMid) + (g0I.2 - g0) + (g1I.2 - g1) + (g2I.2 - g2) + (g3I.2 - g3) + (g4I.2 - g4)
+  ⟨cMid, g0, g1, g2, g3, g4, errZ⟩
+
+/-- `kindTag`: `0 = ordinary`, `1 = shell`, `2 = jump`. -/
+@[noinline] def incomeFormFast48 (kindTag : Nat) (p q : Bool)
+    (holdB oldB newB angleOldB angleNewB : Bounds) : Form48Raw :=
+  if kindTag == 1 then
+    let L := expand48 p oldB holdB angleOldB
+    let R := expand48 q newB holdB angleNewB
+    let cI := iadd (iadd (ptIBounds48Q (costQ 1)) (isub R.1 L.1)) (isub R.2.2.2.2 L.2.2.2.2)
+    packForm48Int cI (isub R.2.2.1 L.2.2.1) (ineg L.2.1) R.2.1 (ineg L.2.2.2.1) R.2.2.2.1
+  else
+    let L := expand48 p holdB oldB angleOldB
+    let R := expand48 p holdB newB angleNewB
+    let adj := ptIBounds48Q (Q.subRaw (costQ kindTag) (Q.mulRaw advQ (Q.subRaw (lineQ angleNewB) (lineQ angleOldB))))
+    let advU := ptIBounds48Q (Q.mulRaw advQ (widthQ angleOldB))
+    let advV := ptIBounds48Q (Q.mulRaw advQ (widthQ angleNewB))
+    let cI := iadd (iadd adj (isub R.1 L.1)) (isub R.2.2.2.2 L.2.2.2.2)
+    packForm48Int cI (isub R.2.1 L.2.1) (ineg L.2.2.1) R.2.2.1 (isub advU L.2.2.2.1) (isub R.2.2.2.1 advV)
+
+/-! #### B6. `formsFast48` -/
+
+@[inline] def f48AbsG (a : Form48Raw) : Int :=
+  (a.g0.natAbs : Int) + (a.g1.natAbs : Int) + (a.g2.natAbs : Int) + (a.g3.natAbs : Int) + (a.g4.natAbs : Int)
+
+@[inline] def f48Rad48 (a : Form48Raw) : Int := f48AbsG a + a.e
+
+@[inline] def f48ValZ (n : Int) : Form48Raw := ⟨n * scale48Z, 0, 0, 0, 0, 0, 0⟩
+
+@[inline] def f48Add (a b : Form48Raw) : Form48Raw :=
+  ⟨a.c + b.c, a.g0 + b.g0, a.g1 + b.g1, a.g2 + b.g2, a.g3 + b.g3, a.g4 + b.g4, a.e + b.e⟩
+
+@[inline] def f48Sub (a b : Form48Raw) : Form48Raw :=
+  ⟨a.c - b.c, a.g0 - b.g0, a.g1 - b.g1, a.g2 - b.g2, a.g3 - b.g3, a.g4 - b.g4, a.e + b.e⟩
+
+@[inline] def f48TimesZ (k : Int) (a : Form48Raw) : Form48Raw :=
+  ⟨k * a.c, k * a.g0, k * a.g1, k * a.g2, k * a.g3, k * a.g4, (k.natAbs : Int) * a.e⟩
+
+@[inline] def f48Prod (a b : Form48Raw) : Form48Raw :=
+  let S := scale48Z
+  let rem := ((a.c.natAbs : Int) * b.e + (b.c.natAbs : Int) * a.e + f48Rad48 a * f48Rad48 b) / S + 7
+  ⟨(a.c * b.c) / S,
+   (a.c * b.g0 + b.c * a.g0) / S,
+   (a.c * b.g1 + b.c * a.g1) / S,
+   (a.c * b.g2 + b.c * a.g2) / S,
+   (a.c * b.g3 + b.c * a.g3) / S,
+   (a.c * b.g4 + b.c * a.g4) / S,
+   rem⟩
+
+@[inline] def input48 (A : Bounds) (idx : Nat) : Form48Raw :=
+  let cI := ptIBounds48Q (lineQ A)
+  let wI := ptIBounds48Q (widthQ A)
+  let cM := (cI.1 + cI.2) / 2
+  let wM := (wI.1 + wI.2) / 2
+  let err := (cI.2 - cM) + (wI.2 - wM)
+  match idx with
+  | 0 => ⟨cM, wM, 0, 0, 0, 0, err⟩
+  | 1 => ⟨cM, 0, wM, 0, 0, 0, err⟩
+  | 2 => ⟨cM, 0, 0, wM, 0, 0, err⟩
+  | 3 => ⟨cM, 0, 0, 0, wM, 0, err⟩
+  | _ => ⟨cM, 0, 0, 0, 0, wM, err⟩
+
+@[inline] def cosSin48TaylorVals (trig256 : Array (Int × Int)) (k : Nat) (δ48 : Int) : Int × Int :=
+  let S := scale60Z
+  let d0 := δ48 * (2 ^ 12 : Int)
+  let d2 := d0 * d0 / S
+  let d3 := d2 * d0 / S
+  let d4 := d2 * d2 / S
+  let d5 := d4 * d0 / S
+  let c4 := S - d2 / 2 + d4 / 24
+  let s5 := d0 - d3 / 6 + d5 / 120
+  let (cK, sK) := trig256.getD k (0, 0)
+  ((cK * c4 - sK * s5) / d72Z, (sK * c4 + cK * s5) / d72Z)
+
+@[inline] def cosSin48Int (trig256 : Array (Int × Int)) (x48 : Int) : (Int × Int) × (Int × Int) :=
+  let u48 : Int := (x48.natAbs : Int)
+  let k := min 405 ((u48 + (2 ^ 39 : Int)) / (2 ^ 40 : Int)).toNat
+  let δ48 := u48 - (k : Int) * (2 ^ 40 : Int)
+  if -(2 ^ 39 : Int) ≤ δ48 && δ48 ≤ (2 ^ 39 : Int) then
+    let q := cosSin48TaylorVals trig256 k δ48
+    let cosB := (q.1 - 1, q.1 + 2)
+    let sinPos := (q.2 - 1, q.2 + 2)
+    let sinB := if x48 < 0 then ineg sinPos else sinPos
+    (cosB, sinB)
+  else
+    let (cB, sB) := cosSin48FastQ trig256 ⟨x48, scale48Nat⟩
+    (toIBoundsQ scale48Z cB, toIBoundsQ scale48Z sB)
+
+@[inline] def mkAngleForm (cMid cw gMid gw : Int) (a : Form48Raw) : Form48Raw :=
+  let r48 := f48Rad48 a
+  let err := cw + (2 * gw * r48 + 2 * (gMid.natAbs : Int) * a.e + r48 * r48) / (2 * scale48Z) + 6
+  ⟨cMid, (gMid * a.g0) / scale48Z, (gMid * a.g1) / scale48Z, (gMid * a.g2) / scale48Z,
+    (gMid * a.g3) / scale48Z, (gMid * a.g4) / scale48Z, err⟩
+
+@[inline] def anglePair48Int (trig256 : Array (Int × Int)) (a : Form48Raw) : Form48Raw × Form48Raw :=
+  let cs := cosSin48Int trig256 a.c
+  let cMid := (cs.1.1 + cs.1.2) / 2
+  let cw := cs.1.2 - cMid
+  let sMid := (cs.2.1 + cs.2.2) / 2
+  let sw := cs.2.2 - sMid
+  (mkAngleForm cMid cw (-sMid) sw a, mkAngleForm sMid sw cMid cw a)
+
+@[inline] def sideF48 (x y c : Form48Raw) : Form48Raw :=
+  let d := f48Sub x y
+  f48Add (f48Prod d d) (f48Prod (f48TimesZ 2 (f48Prod x y)) (f48Sub (f48ValZ 1) c))
+
+@[inline] def crossF48 (h a b U S V T : Form48Raw) : Form48Raw :=
+  f48Sub (f48Prod (f48Sub (f48Prod a U) h) (f48Prod b T))
+         (f48Prod (f48Sub (f48Prod b V) h) (f48Prod a S))
+
+/-- Compiled `formsFast48` with deduplicated `(U, S)` and `(V, T)` `anglePair48Int` calls. -/
+@[noinline] def formsFast48 (trig256 : Array (Int × Int))
+    (holdB oldB newB angleOldB angleNewB : Bounds) :
+    Form48Raw × Form48Raw × Form48Raw × Form48Raw × Form48Raw :=
+  let h := input48 holdB 0
+  let a := input48 oldB 1
+  let b := input48 newB 2
+  let u := input48 angleOldB 3
+  let v := input48 angleNewB 4
+  let (U, S) := anglePair48Int trig256 u
+  let (V, T) := anglePair48Int trig256 v
+  let X := sideF48 h a U
+  let Y := sideF48 h b V
+  let Z := sideF48 a b (anglePair48Int trig256 (f48Sub v u)).1
+  let cr := crossF48 h a b U S V T
+  (f48Sub (f48ValZ 4) X, f48Sub (f48ValZ 4) Y, f48Sub (f48ValZ 4) Z,
+   cr, f48Sub (f48TimesZ 4 (f48Prod cr cr)) (f48Prod (f48Prod X Y) Z))
+
+end K11FastExt
+
+/-! ### Optional companion for `OrbitFanQuotesBank` (`290.7s`) + `OrbitFanQuotesSeamBank` (`316.8s`):
+    Compiled 64×64 min-plus matrix composition & charge over `Array Int` (or overflow-checked `Int64`).
+    (`FanProduct.compose` and `composeArr` are both 87 ms/call in IR; compiling cuts 939 joins
+    from ~82s to < 0.5s!) -/
+namespace FanQuotesFast
+
+@[noinline] def compose64Int (A B : Array Int) : Array Int := Id.run do
+  let mut out := Array.emptyWithCapacity 4096
+  for i in [0:64] do
+    let rowA := i * 64
+    for k in [0:64] do
+      let mut best := A.getD rowA 0 + B.getD k 0
+      for j in [1:64] do
+        let v := A.getD (rowA + j) 0 + B.getD (j * 64 + k) 0
+        if v < best then best := v
+      out := out.push best
+  return out
+
+@[noinline] def charge64Int (A B : Array Int) : Int := Id.run do
+  let mut best := A.getD 0 0 + B.getD 0 0
+  for i in [0:64] do
+    let rowA := i * 64
+    for j in [0:64] do
+      let v := A.getD (rowA + j) 0 + B.getD (j * 64 + i) 0
+      if v < best then best := v
+  return best
+
+end FanQuotesFast
 
 end DiskCovering.N29.Lower.NativeKernel

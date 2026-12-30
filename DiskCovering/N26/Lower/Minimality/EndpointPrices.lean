@@ -364,7 +364,7 @@ theorem extended_raw_prices {y z : ℝ} (hy : y∈Set.Icc (0:ℝ) (3/2)) (hz : z
   have hz' : z ∈ Set.Icc (0:ℝ) (((3/2:ℚ):ℝ)) := by
     simpa only [Rat.cast_div,Rat.cast_ofNat] using hz
   have a := combined_on_domain (by norm_num) extended_raw_checks.1 extended_raw_checks.2.1 hy' hz'
-  have b := combined_on_domain (by norm_num) extended_raw_checks.2.2.1 extended_raw_checks.2.2.2 hy' hz' 
+  have b := combined_on_domain (by norm_num) extended_raw_checks.2.2.1 extended_raw_checks.2.2.2 hy' hz'
   push_cast at a b
   constructor <;> linarith
 

@@ -127,8 +127,4 @@ theorem actual_admissible (mask : ℕ)
 end
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualFiniteDispatch

@@ -284,4 +284,3 @@ end SixChargeAdjacentCycle
 
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
-

@@ -262,7 +262,5 @@ theorem owner_shell_adj_iff (color : Fin (activeSet D).card → Fin k)
     exact (active_owner_shell_adj_iff D hb hused ha color hc i j).mpr hij
 
 
-
-
 end
 end DiskCovering.N27.Lower.Residual.ActiveDiagram

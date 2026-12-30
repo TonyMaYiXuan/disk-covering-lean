@@ -1,6 +1,6 @@
 module
 
-public import DiskCovering.N11.Root.Finish
+public import DiskCovering.N11.Root.Assembly
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -18,7 +18,7 @@ open Geometry.Basic (vsmul vsub)
 open Energy.Graph (divergence scalarDivergence weightedForce)
 
 open scoped BigOperators
-open Lower.Candidate DiskCovering.N11.Root.RootJet11 DiskCovering.N11.Root.RootStress23 DiskCovering.N11.Root.RootFinish11 DiskCovering.N11.Root.RootAdapter11 DiskCovering.N11.Root.RootBalance11
+open Lower.Candidate DiskCovering.N11.Root.RootJet11 DiskCovering.N11.Root.RootStress23 DiskCovering.N11.Root.Assembly11 DiskCovering.N11.Root.RootAdapter11 DiskCovering.N11.Root.RootBalance11
 
 noncomputable section
 
@@ -58,7 +58,7 @@ theorem sourceNodes_vertexMirror (v : Node) :
   fin_cases v <;>
     simp [DiskCovering.N11.Root.RootJet11.scalarSourceNodes, DiskCovering.N11.Root.RootStress23.vertexMirror,
       Geometry.Circle.mirror, Geometry.Basic.vsmul, DiskCovering.N11.Root.Parameters.nodes,
-      
+
       DiskCovering.N11.Root.Parameters.c0, DiskCovering.N11.Root.Parameters.c1, DiskCovering.N11.Root.Parameters.c2, DiskCovering.N11.Root.Parameters.p8]
 
 theorem stressWeights_edgeMirror (u : Fin 23 → ℝ) (e : Edge) :
@@ -711,14 +711,13 @@ private theorem selected_free_force_rows (u : Fin 23 → ℝ)
   fin_cases v <;>
     simp_all [Lower.Candidate.anchorSet]
 
-theorem matrixRows : DiskCovering.N11.Root.RootFinish11.MatrixRowsGoal := by
+theorem matrixRows : DiskCovering.N11.Root.Assembly11.MatrixRowsGoal := by
   intro u hsolve
   refine ⟨normalization_row u hsolve, ?_, anchor_tangent_rows u hsolve,
     ?_, ?_⟩
   · exact (selected_free_force_rows u hsolve).1
   · exact (selected_free_force_rows u hsolve).2.1
   · exact (selected_free_force_rows u hsolve).2.2
-
 
 
 end

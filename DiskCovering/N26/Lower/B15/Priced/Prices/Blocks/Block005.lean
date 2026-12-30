@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B15.Priced.Decode
 meta import DiskCovering.N26.Lower.B15.Priced.Decode
 
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block087","import DiskCovering.N26.Residual.B15Priced.Decode\n",27128]
 
 @[expose] public section
 
@@ -21,7 +20,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block087
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block088","import DiskCovering.N26.Residual.B15Priced.Decode\n",27108]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block088
@@ -36,7 +34,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block088
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block089","import DiskCovering.N26.Residual.B15Priced.Decode\n",26914]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block089
@@ -51,7 +48,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block089
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block090","import DiskCovering.N26.Residual.B15Priced.Decode\n",25582]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block090
@@ -66,7 +62,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block090
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block091","import DiskCovering.N26.Residual.B15Priced.Decode\n",27568]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block091
@@ -81,7 +76,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block091
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block092","import DiskCovering.N26.Residual.B15Priced.Decode\n",26285]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block092
@@ -96,7 +90,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block092
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block093","import DiskCovering.N26.Residual.B15Priced.Decode\n",26829]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block093
@@ -111,7 +104,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block093
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block094","import DiskCovering.N26.Residual.B15Priced.Decode\n",27982]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block094
@@ -126,7 +118,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block094
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block095","import DiskCovering.N26.Residual.B15Priced.Decode\n",26504]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block095
@@ -141,7 +132,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block095
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block096","import DiskCovering.N26.Residual.B15Priced.Decode\n",25507]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block096
@@ -156,7 +146,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block096
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block097","import DiskCovering.N26.Residual.B15Priced.Decode\n",26264]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block097
@@ -171,7 +160,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block097
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block098","import DiskCovering.N26.Residual.B15Priced.Decode\n",27219]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block098
@@ -186,7 +174,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block098
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block099","import DiskCovering.N26.Residual.B15Priced.Decode\n",25536]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block099
@@ -201,7 +188,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block099
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block100","import DiskCovering.N26.Residual.B15Priced.Decode\n",23373]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block100
@@ -216,7 +202,6 @@ theorem checked : dataCheck code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block100
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Prices.Block101","import DiskCovering.N26.Residual.B15Priced.Decode\n",25676]
 section
 
 namespace DiskCovering.N26.Lower.B15.Priced.Prices.Blocks.Residual.B15Priced.Block101

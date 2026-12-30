@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B15.Physical.Packets
 meta import DiskCovering.N26.Lower.B15.Physical.Packets
 
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block056","import DiskCovering.N26.Residual.B15Physical.Packets\n",27464]
 
 @[expose] public section
 
@@ -21,7 +20,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block056
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block057","import DiskCovering.N26.Residual.B15Physical.Packets\n",27371]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block057
@@ -36,7 +34,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block057
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block058","import DiskCovering.N26.Residual.B15Physical.Packets\n",27318]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block058
@@ -51,7 +48,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block058
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block059","import DiskCovering.N26.Residual.B15Physical.Packets\n",27340]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block059
@@ -66,7 +62,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block059
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block060","import DiskCovering.N26.Residual.B15Physical.Packets\n",27364]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block060
@@ -81,7 +76,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block060
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block061","import DiskCovering.N26.Residual.B15Physical.Packets\n",27578]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block061
@@ -96,7 +90,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block061
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block062","import DiskCovering.N26.Residual.B15Physical.Packets\n",30617]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block062
@@ -111,7 +104,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block062
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block063","import DiskCovering.N26.Residual.B15Physical.Packets\n",29589]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block063
@@ -126,7 +118,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block063
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block064","import DiskCovering.N26.Residual.B15Physical.Packets\n",31004]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block064
@@ -141,7 +132,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block064
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block065","import DiskCovering.N26.Residual.B15Physical.Packets\n",30343]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block065
@@ -156,7 +146,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block065
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block066","import DiskCovering.N26.Residual.B15Physical.Packets\n",29993]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block066
@@ -171,7 +160,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block066
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block067","import DiskCovering.N26.Residual.B15Physical.Packets\n",30310]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block067
@@ -186,7 +174,6 @@ theorem checked : accepted code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block067
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Physical.Block068","import DiskCovering.N26.Residual.B15Physical.Packets\n",30985]
 section
 
 namespace DiskCovering.N26.Lower.B15.Physical.Blocks.Residual.B15Physical.Block068

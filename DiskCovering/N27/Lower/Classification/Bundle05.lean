@@ -22,7 +22,7 @@ namespace DiskCovering.N27.Lower.Classification.ActualOuterData
 open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount
 open DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree DiskCovering.N27.Lower.Classification.OwnerBoundaryCoefficients
 open DiskCovering.N27.Lower.Classification.AnnularCutFilling DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualOuterArc DiskCovering.N27.Lower.Classification.ActualSectorFilling
-open DiskCovering.N27.Lower.Classification.ActualSectorFaceData DiskCovering.N27.Lower.Classification.ActualSectorIncidence
+open DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence DiskCovering.N27.Lower.Classification.ActualSectorIncidence
 open scoped Classical
 noncomputable section
 
@@ -204,12 +204,6 @@ theorem actual_outer_data
     original_face_witness C D L⟩
 
 
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualOuterData
 end
@@ -329,7 +323,6 @@ theorem blockFaces_reachable_of_shared_vertex (f g : ↥C.blockFaces)
     (C.face_adjacency f.val hvf haf hav.symm)
     (C.face_adjacency g.val hvg hbg hbv.symm)
   exact C.blockFaces_reachable_of_link hav.symm hbv.symm hlink f g hvf haf hvg hbg
-
 
 
 end
@@ -584,7 +577,6 @@ theorem blockFaceGraph_connected : C.blockFaceGraph.Connected := by
   let vi : InteriorVertex C.centers := ⟨v,C.block_subset_nonowners hvB⟩
   obtain ⟨p,_hp,hinside⟩ := C.block_walk_to_root vi hvB
   exact (C.blockFaces_reachable_along_walk p hinside g anchor hvg hrootf).symm
-
 
 
 end

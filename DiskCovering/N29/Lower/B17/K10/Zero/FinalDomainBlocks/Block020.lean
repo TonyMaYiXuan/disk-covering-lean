@@ -2,14 +2,6 @@ module
 
 public import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainWords
 meta import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainWords
-public import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block105
-public import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block106
-public import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block107
-public import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block108
-meta import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block105
-meta import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block106
-meta import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block107
-meta import DiskCovering.N29.Lower.B17.K10.Zero.FinalDomainBlocks.Block108
 
 @[expose] public section
 

@@ -72,7 +72,5 @@ theorem siteCount_of_parent (p : ParentDomain)
   rcases hp with rfl | rfl | rfl | rfl <;> exact htotal.symm
 
 
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualPhaseTarget

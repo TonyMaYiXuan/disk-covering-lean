@@ -1117,8 +1117,6 @@ theorem compareFace_le_total (a b : Face) :
   exact Or.inl (by simp [compareFace])
 
 
-
-
 def lexFaceLE (a b : Face) : Prop :=
   a.1 < b.1 ∨ a.1 = b.1 ∧
     (a.2.1 < b.2.1 ∨ a.2.1 = b.2.1 ∧ a.2.2 ≤ b.2.2)
@@ -2569,8 +2567,6 @@ theorem searchFuel_compatible11 {ρ : ℝ} {Goal : Prop}
     terminal_sound
     (fun fuel s hc _ _ hfrontierNe => compatible_progress11 input hc hfrontierNe)
   exact hsound _ _ (initial_compatible11 input) hcheck
-
-
 
 
 end DiskCovering.N11.Lower.Classification.Frontier11

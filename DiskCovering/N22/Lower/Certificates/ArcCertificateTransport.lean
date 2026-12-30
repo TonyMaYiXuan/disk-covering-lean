@@ -19,7 +19,7 @@ input contains no real phase, simplex, facet or energy assumption.
 
 The only real case condition is membership in a stated closed angle cell.
 The seven cells are covered separately by `AngleCells.twoFanCells_cover`.
-All empty-cell cases have no such additional condition. Source uncompiled.
+All empty-cell cases have no such additional condition.
 -/
 
 namespace DiskCovering.N22.Lower.Certificates.ArcCertificateTransport

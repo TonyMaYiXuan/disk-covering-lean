@@ -37,7 +37,7 @@ theorem rod_cancel (t : FeeModel) (cost : Node×Node→ℝ) :
         have equality:=congrArg (fun q : ℚ => (q : ℝ)) ((ok t).2.2.2 e)
         simpa only [Rat.cast_sum,apply_ite (fun q : ℚ => (q : ℝ)),Rat.cast_zero,Rat.cast_neg] using equality
       simp only [z,ite_mul,zero_mul,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
-      
+
 variable {n : Nat} {sites : Fin n→Point} {r:ℝ} {mark:Fin n→Rim} {D:PhysicalDiagram sites mark r}
 variable {Q:Finset (Fin n)} {hb:(positiveOwners sites).card=17} {cover:covers n sites r}
 

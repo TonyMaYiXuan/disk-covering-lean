@@ -45,7 +45,7 @@ theorem oriented {S : Finset Slot} {F : Frame} (T : LocalReplay S F) (s : Slot) 
     simp only [id,T.count]
     calc
       _ = ∑ i : Slot,if F.port j=i+(s+1) then 1 else 0:=by
-        apply Finset.sum_congr rfl;intro i _;congr 1;abel
+        apply Finset.sum_congr rfl;intro i _;congr 1;abel_nf
       _ = ∑ i : Slot,if F.port j=i then 1 else 0:=Equiv.sum_comp (Equiv.addRight (s+1)) (fun i=>if F.port j=i then (1:Nat) else 0)
       _ = _:=by simp
   have sumCount (v : List ShellSlot) : (∑ j : ShellSlot,v.count j)=v.length := by

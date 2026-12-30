@@ -10,7 +10,7 @@ public import DiskCovering.Energy.Analytic.CosineCurvature
 @[expose] public section
 
 /-! Soundness bridges connecting the pure `Init`-only precompiled checkers in
-`DiskCovering.N27.DiskCovering.N27.Lower.NativeKernel` to the shared exact rational,
+`DiskCovering.N27.Lower.NativeKernel` to the shared exact rational,
 trigonometric, interval, Gram, affine-dual, and harmonic-cap specifications. -/
 namespace DiskCovering.N27.Lower.Classification.NativeKernelBridge
 

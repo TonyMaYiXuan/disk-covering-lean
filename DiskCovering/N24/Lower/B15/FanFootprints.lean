@@ -161,7 +161,7 @@ structure Facts : Prop where
   union_bound : ∀ s t,(block D C s∪block D C t).card≤8
   single_four : ∀ s t,span D C s=4 → span D C t=4 → s=t
   neighboring_three : ∀ s t,span D C s=4 → span D C t=3 → Adjacent D C s t
- 
+
 include H in
 theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : Facts D C := by
   obtain ⟨V⟩:=DiskCovering.N24.Lower.B15.GuardRuns.cut D C H hr hb
@@ -226,4 +226,3 @@ theorem actual (hr : R≤comparisonRadius) (hb : D.B=15) : Facts D C := by
 
 end
 end DiskCovering.N24.Lower.B15.FanFootprints
-

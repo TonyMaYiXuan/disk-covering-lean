@@ -151,12 +151,5 @@ theorem one_phase (hB : B = 16 ∨ B = 17) (shift : Fin B) (reverse : Bool)
     g hperiod phi i
 
 
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.OwnerFrames

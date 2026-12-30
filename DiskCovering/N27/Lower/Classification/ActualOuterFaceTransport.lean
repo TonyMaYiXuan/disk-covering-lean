@@ -267,11 +267,5 @@ theorem actual_triangle_count_le_two {n : ℕ} (φ : Fin n → Fin C.siteCount)
   exact hcard.trans htwo
 
 
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualOuterFaceTransport

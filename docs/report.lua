@@ -9,6 +9,10 @@ DC.cfg = {}            -- map n -> configurations/nXX.json (verified only)
 DC.verified = {}       -- sorted list of verified n
 DC.stats = nil         -- decoded repo_stats.json
 DC.times = nil         -- optional decoded data/build_times.json
+DC.stale_timings = false
+DC.stale_cases = {}
+DC.stale_case_list = {}
+DC.stale_baseline_date = nil
 DC.max_n = 0
 DC.rounding_mismatch = 0
 
@@ -113,6 +117,65 @@ function DC.load(root, stats_path)
     DC.times = decode(ts)
   else
     DC.times = nil
+  end
+
+  -- Guard against silently mixing live module counts with stale build_times.json.
+  DC.stale_timings = false
+  DC.stale_cases = {}
+  DC.stale_case_list = {}
+  DC.stale_baseline_date = DC.times and DC.times.date or nil
+  if DC.times then
+    local issues = {}
+    local meta = DC.stats and DC.stats.meta or {}
+    local groups = DC.stats and DC.stats.groups or {}
+    local shared_live = ((groups.Shared and groups.Shared.files) or 0) + ((groups.Top and groups.Top.files) or 0)
+    local shared_rec = DC.times.shared and DC.times.shared.modules
+    if shared_rec ~= shared_live then
+      issues[#issues + 1] = string.format("Shared+Top: live=%s build_times=%s", tostring(shared_live), tostring(shared_rec))
+    end
+    local verified_set = {}
+    local bt_cases = DC.times.cases or {}
+    for _, n in ipairs(DC.verified) do
+      verified_set[tostring(n)] = true
+      local g = groups["N" .. n]
+      local live = g and g.files or 0
+      local ct = bt_cases[tostring(n)]
+      local rec = ct and ct.modules
+      if rec ~= live then
+        DC.stale_cases[n] = true
+        DC.stale_case_list[#DC.stale_case_list + 1] = n
+        issues[#issues + 1] = string.format("N%d: live=%s build_times=%s", n, tostring(live), tostring(rec))
+      end
+    end
+    local extras = {}
+    for k, _ in pairs(bt_cases) do
+      if not verified_set[k] then extras[#extras + 1] = k end
+    end
+    table.sort(extras, function(a, b) return (tonumber(a) or 0) < (tonumber(b) or 0) end)
+    if #extras > 0 then
+      issues[#issues + 1] = "extra build_times cases: " .. table.concat(extras, ",")
+    end
+    if meta.build_times_stale then
+      for _, n in ipairs(meta.build_times_mismatched_cases or {}) do
+        if not DC.stale_cases[n] then
+          DC.stale_cases[n] = true
+          DC.stale_case_list[#DC.stale_case_list + 1] = n
+        end
+      end
+      table.sort(DC.stale_case_list)
+      DC.stale_timings = true
+      if meta.build_times_baseline_date and meta.build_times_baseline_date ~= "" then
+        DC.stale_baseline_date = meta.build_times_baseline_date
+      end
+    elseif #issues > 0 then
+      if os.getenv("DC_ALLOW_STALE_TIMINGS") == "1" then
+        DC.stale_timings = true
+      else
+        tex.error("report.lua: build_times.json does not match live module counts (" ..
+          table.concat(issues, "; ") ..
+          "); re-benchmark or pass --allow-stale-timings")
+      end
+    end
   end
 end
 
@@ -511,7 +574,7 @@ function DC.summary_table()
       thousands(g.files),
       thousands(g.proof_code_lines),
       human_mb_short(g.bytes),
-      human_sec_num(ct and ct.cpu_sec)
+      (DC.stale_cases[n] and "{\\color{Muted}--}") or human_sec_num(ct and ct.cpu_sec)
     )
   end
   tex.print(o)
@@ -672,7 +735,8 @@ end
 
 function DC.benchmark_summary()
   if not DC.times then return end
-  local max_mod = DC.times.shared and DC.times.shared.max_module_sec or 0
+  local sh = DC.times.shared
+  local max_mod = sh and sh.max_module_sec or 0
   local cases = {}
   for _, n in ipairs(DC.verified) do
     local ct = case_time(n)
@@ -681,18 +745,38 @@ function DC.benchmark_summary()
       max_mod = math.max(max_mod, ct.max_module_sec or 0)
     end
   end
-  local peak = DC.times.peak_used_mib or 0
-  local memory = peak > 0 and fmt(", peak memory %.1f\\,GiB (whole machine)", peak / 1024) or ""
   local rec = (DC.times.date and DC.times.date ~= "") and (", recorded " .. texesc(DC.times.date)) or ""
-  tex.sprint(fmt(
-    "One full build of $n = %s$ on %s%s, cases built one after another (each shared module is built by the first case that imports it), \\texttt{LEAN\\_NUM\\_THREADS=%d}, Mathlib cache pre-fetched: \\textbf{%s} wall-clock (\\textbf{%s} CPU)%s, longest single module %s CPU (per-module data in \\texttt{data/build\\_profile/}, totals in \\texttt{data/build\\_times.json}).",
+  local prefix = ""
+  if DC.stale_timings then
+    local bdate = (DC.stale_baseline_date and DC.stale_baseline_date ~= "") and texesc(DC.stale_baseline_date) or "prior"
+    if #DC.stale_case_list > 0 then
+      prefix = fmt(
+        "\\textbf{Preview baseline (%s; live module counts differ for $n = %s$, pending re-benchmark).}\\; ",
+        bdate, ranges_tex(DC.stale_case_list)
+      )
+    else
+      prefix = fmt("\\textbf{Preview baseline (%s; build profile differs from live tree, pending re-benchmark).}\\; ", bdate)
+    end
+  end
+  local shared_note = ""
+  if sh and (sh.wall_sec or sh.cpu_sec) then
+    if sh.wall_sec and sh.cpu_sec then
+      shared_note = fmt(" (shared layer: %s wall, %s CPU)", human_sec(sh.wall_sec), human_sec(sh.cpu_sec))
+    elseif sh.wall_sec then
+      shared_note = fmt(" (shared layer: %s wall)", human_sec(sh.wall_sec))
+    else
+      shared_note = fmt(" (shared layer: %s CPU)", human_sec(sh.cpu_sec))
+    end
+  end
+  tex.sprint(prefix .. fmt(
+    "One clean build of $n = %s$ on %s%s, with shared modules built once first, then each case built independently on top of the prebuilt shared layer, followed by the library entry points%s, \\texttt{LEAN\\_NUM\\_THREADS=%d}, Mathlib cache pre-fetched: \\textbf{%s} wall-clock (\\textbf{%s} CPU), longest single module %s CPU (per-module data in \\texttt{data/build\\_profile/}, totals in \\texttt{data/build\\_times.json}).",
     ranges_tex(cases),
     texesc(DC.times.machine or "unknown machine"),
     rec,
+    shared_note,
     DC.times.threads or 0,
     human_sec(DC.times.wall_sec),
     human_sec(DC.times.cpu_sec),
-    memory,
     human_sec(max_mod)
   ))
 end
@@ -719,8 +803,29 @@ end
 
 function DC.build_footnote()
   if not DC.times then return end
+  local sh = DC.times.shared
+  local sh_note = ""
+  if sh and (sh.wall_sec or sh.cpu_sec) then
+    if sh.cpu_sec then
+      sh_note = fmt(" (shared layer: %s CPU)", human_sec(sh.cpu_sec))
+    elseif sh.wall_sec then
+      sh_note = fmt(" (shared layer: %s wall)", human_sec(sh.wall_sec))
+    end
+  end
+  if DC.stale_timings then
+    local bdate = (DC.stale_baseline_date and DC.stale_baseline_date ~= "") and texesc(DC.stale_baseline_date) or "prior"
+    local omitted = (#DC.stale_case_list > 0)
+      and fmt("omitted ({\\color{Muted}--}) for modified cases ($n = %s$)", ranges_tex(DC.stale_case_list))
+      or "from a mismatched baseline pending re-benchmark"
+    tex.sprint(fmt(
+      " \\textit{CPU (s)} is from the %s baseline build (all processes; shared modules built once first, then each case built independently on top of the prebuilt shared layer, followed by the library entry points%s) and is %s. Section~6 gives wall-clock time and hardware.",
+      bdate, sh_note, omitted
+    ))
+    return
+  end
   tex.sprint(fmt(
-    " \\textit{CPU (s)} is the CPU time of a case\'s build, all processes; a shared module is built by the first case that imports it. Section~6 gives wall-clock time, peak memory, and hardware."
+    " \\textit{CPU (s)} is the CPU time of each case's independent build on top of the prebuilt shared layer, all processes (shared modules built once first%s, followed by the library entry points). Section~6 gives wall-clock time and hardware.",
+    sh_note
   ))
 end
 
@@ -823,14 +928,23 @@ function DC.plates()
     ))
     tex.sprint(fmt("{\\sffamily\\fontsize{7.4}{10}\\selectfont\\color{Muted}%s\\par}", check_str))
     local ct = case_time(n)
-    if ct then
-      local peak = ct.peak_tree_mib or 0
-      local memory = peak > 0 and fmt("\\enspace$\\cdot$\\enspace %.1f\\,GiB peak", peak / 1024) or ""
+    if DC.stale_cases[n] then
+      local bdate = (DC.stale_baseline_date and DC.stale_baseline_date ~= "") and texesc(DC.stale_baseline_date) or "prior"
+      tex.sprint(fmt(
+        "{\\sffamily\\fontsize{7.4}{10}\\selectfont\\color{Muted}Timing pending re-benchmark (%s baseline)\\par}",
+        bdate
+      ))
+    elseif ct then
+      local tag = ""
+      if DC.stale_timings then
+        local bdate = (DC.stale_baseline_date and DC.stale_baseline_date ~= "") and texesc(DC.stale_baseline_date) or "prior"
+        tag = fmt("\\enspace (%s)", bdate)
+      end
       tex.sprint(fmt(
         "{\\sffamily\\fontsize{7.4}{10}\\selectfont\\color{Muted}%s wall\\enspace$\\cdot$\\enspace %s CPU%s\\par}",
         human_sec(ct.wall_sec),
         human_sec(ct.cpu_sec),
-        memory
+        tag
       ))
     end
     tex.sprint("\\end{minipage}\\hfill%")
@@ -864,7 +978,8 @@ function DC.plates()
     tex.sprint("\\begin{platefacts} " .. table.concat(facts, " ") .. " \\end{platefacts}\\par")
 
     -- Seamless left-aligned single-column 20-decimal coordinate table directly below facts!
-    tex.sprint("\\vspace{4.5mm}")
+    tex.sprint("\\vspace{4.0mm}")
+    tex.sprint("{\\sffamily\\fontsize{7.2}{9.0}\\selectfont\\color{Muted}Center coordinates (rounded to 20 decimal places)\\par}\\vspace{1.2mm}")
     tex.sprint(center_table_single(cfg.centers))
 
     tex.sprint("\\end{minipage}\\par")

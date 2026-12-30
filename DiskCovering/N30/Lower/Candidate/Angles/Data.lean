@@ -5,10 +5,6 @@ public import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard00
 meta import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard00
 public import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard01
 meta import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard01
-public import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard00
-meta import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard00
-public import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard01
-meta import DiskCovering.N30.Lower.Candidate.Angles.DataShards.Shard01
 public import DiskCovering.Exact.Certificate.CompactStream
 meta import DiskCovering.Exact.Certificate.CompactStream
 

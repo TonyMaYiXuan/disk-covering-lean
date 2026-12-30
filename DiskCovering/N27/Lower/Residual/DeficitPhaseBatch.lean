@@ -139,7 +139,5 @@ theorem framed_normalized {n : ℕ} (hn : 0 < n) (cap H : ℚ)
     (CompetitorGeometry.FramedIncidence.normalizedDomain (C:=C) (hcount:=hcount) checkedFrame)
 
 
-
-
 end
 end DiskCovering.N27.Lower.Residual.DeficitPhaseBatch

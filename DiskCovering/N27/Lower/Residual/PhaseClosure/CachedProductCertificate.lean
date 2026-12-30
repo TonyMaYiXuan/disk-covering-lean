@@ -168,6 +168,4 @@ theorem familyCheck_sound {B : Nat} (exits : Array Nat) (contexts : Nat → Cont
     (List.all_eq_true.mp hc f hf)
 
 
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.CachedProductCertificate

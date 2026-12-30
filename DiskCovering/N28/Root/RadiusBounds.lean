@@ -1,7 +1,7 @@
 module
 
 public import DiskCovering.N28.Configuration
-import DiskCovering.N28.Root.Isolation
+public import DiskCovering.N28.Root.Isolation
 
 namespace DiskCovering.N28
 

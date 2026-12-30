@@ -598,8 +598,9 @@ theorem adjacency_realized (d : DiskCovering.Exact.Certificate.TwoDeepGraph.Data
   · exact D.annulus_adjacency hab
   · exact D.annulus_adjacency hab
 
-/-- The legacy, full-domain ordinary, and path sources all consume this
-same physical center map. Positive-scope arms are never strengthened. -/
+/-- The base ordinary (`B15Ordinary`), general two-deep ordinary, and path
+sources all consume this same physical center map. Positive-scope arms are
+never strengthened. -/
 theorem source_excluded (i : Fin 14767) (d : DiskCovering.Exact.Certificate.TwoDeepGraph.Data 10)
     (hd : ∀ a b,d.adj a b=true → VoronoiAdjacent C.centers (D.core.site a) (D.core.site b))
     (hs : (table.source i).supported D.word D.ear d=true) : False := by

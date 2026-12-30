@@ -8,7 +8,7 @@ public import Mathlib.Tactic
 /-!
 # Anchor-only stress isolation
 
-The argument in PROOF20_zh.md, §8.3, with every nonlinear estimate proved.
+Quantitative anchor-only stress isolation, with every nonlinear estimate proved.
 The positive augmented form is an explicit hypothesis of the general theorem;
 it must be supplied by a matrix certificate for the actual root.  In
 particular, this file does not assert that the N20 certificate has been checked.

@@ -87,9 +87,6 @@ theorem strict_cover_enters_parent {c : Fin 27 → Point} {r R : ℝ}
   exact ⟨C,hslack,C.actual_parent_membership⟩
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.Classification
 end

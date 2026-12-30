@@ -339,7 +339,7 @@ theorem threshold_bounds {n p : Nat} (c : Certificate n p)
   simp only [DiskCovering.Energy.Simplex.CappedLinearBudget.linear,neg_mul,Finset.sum_neg_distrib] at hn
   constructor
   · simp only [thresholdLower,Rat.cast_sub,Rat.cast_mul,Rat.cast_sum,
-      Rat.cast_max,Rat.cast_zero] 
+      Rat.cast_max,Rat.cast_zero]
     dsimp [DiskCovering.Energy.Simplex.CappedLinearBudget.thresholdUpper] at hn
     have hh : (∑ i, max (-(v i : ℝ)-(-(b : ℝ))) 0)=
         ∑ i, max ((b : ℝ)-(v i : ℝ)) 0 := by

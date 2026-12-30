@@ -7,8 +7,9 @@ public import DiskCovering.N11.Root.Balance
 
 /-! Semantic assembly from an exact 110-variable KKT root to the public 11C
 root contract.  `RootSemanticOutput11` is an intermediate theorem output, not
-the finite certificate; connecting `checkRoot11` to this type remains part of
-the unfinished certificate layer.  The assembled contract derives balance,
+the finite certificate; the connection from the finite root checks to this
+type is discharged in `DiskCovering.N11.Root.Completion` and
+`DiskCovering.N11.Root.Assembly`.  The assembled contract derives balance,
 contacts, and tangency from the KKT equations rather than taking those
 conclusions as fields.
 -/

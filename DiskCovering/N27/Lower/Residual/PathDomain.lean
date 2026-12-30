@@ -551,11 +551,4 @@ theorem ballRow_of_actual_paths {d : Data} {n B k : ℕ}
   linarith
 
 
-
-
-
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PathDomain

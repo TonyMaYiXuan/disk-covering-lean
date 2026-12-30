@@ -349,4 +349,3 @@ theorem complete {n k : ℕ} {extra : Bool} (t : Tree n)
   check_sound t _ _ G (initial_extends hG) hG hc
 
 end DiskCovering.N21.Lower.Classification.SmallInnerGraph
-

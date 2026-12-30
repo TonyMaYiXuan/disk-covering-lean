@@ -53,7 +53,7 @@ theorem ptVal_seam (p q : EP) (z : State) :
   have hs (a : JetExpr) : a.sqrt.val z=Real.sqrt (a.val z) := rfl
   apply Prod.ext <;> dsimp [ptVal,seamPoint,Upper.outerPoint] <;>
     simp [difference,norm,val_add,val_sub,val_div,val_mul,val_nat,hs,vsub,sqDist,sqNorm,pow_two] <;>
-    congr 1 <;> ring
+    congr 1 <;> ring_nf
 
 def witnessAt (p : Sites) : Root.Contact → Point
   | .triangle a b c => Geometry.Basic.circumcenter (p a) (p b) (p c)

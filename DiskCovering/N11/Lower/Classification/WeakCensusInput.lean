@@ -95,14 +95,14 @@ structure WeakCensusRodInput11 (ρ : ℝ) where
   nodePoint : ℕ → Point
   realization : Residual.ResidualGeometry.Realization data angles nodePoint ρ
 
-/-- G1: any strict covering counterexample supplies the shared weak record,
+/-- Geometry exit: any strict covering counterexample supplies the shared weak record,
 using its strict slack for a possibly perturbed realization. -/
 def GeometryGoal : Prop :=
   ∀ {centers : Fin 11 → Point} {r : ℝ},
     covers 11 centers r → r < radius →
     ∃ ρ : ℝ, r < ρ ∧ Nonempty (WeakCensusRodInput11 ρ)
 
-/-- G2: classify the complete weak face record and transport the actual rods.
+/-- Census exit: classify the complete weak face record and transport the actual rods.
 Orbit numbers, hashes and a subset of the faces do not satisfy this exit. -/
 def CensusGoal : Prop :=
   ∀ {ρ : ℝ} (_input : WeakCensusRodInput11 ρ),

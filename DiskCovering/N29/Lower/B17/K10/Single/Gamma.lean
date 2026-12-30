@@ -42,7 +42,7 @@ theorem support (i:Mode) {θ R L A:ℝ} (dom:θ∈Set.Icc 0 Real.pi) (r0:0≤R) 
     dsimp only [coeff,val];push_cast;rw [co];field_simp [pos.ne']; ring
   rw [id] at paid
   let f:=Real.sin (2*θ)/2+Real.sin θ
-  have f0:0≤f:=by dsimp [f];rw [Real.sin_two_mul];nlinarith only [mul_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi dom.1 dom.2) (by linarith only [Real.neg_one_le_cos θ]:0≤1+Real.cos θ)] 
+  have f0:0≤f:=by dsimp [f];rw [Real.sin_two_mul];nlinarith only [mul_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi dom.1 dom.2) (by linarith only [Real.neg_one_le_cos θ]:0≤1+Real.cos θ)]
   have r2:R^2≤1:=by simpa using pow_le_pow_left₀ r0 r1 2
   have wfi:=mul_le_mul_of_nonneg_right above f0
   have rfi:=mul_le_mul_of_nonneg_right r2 f0

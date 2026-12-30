@@ -76,4 +76,3 @@ theorem exclude_resources (a u : Fin 8 → ℝ)
   nlinarith
 
 end DiskCovering.N21.Lower.Classification.B12WheelScalar
-

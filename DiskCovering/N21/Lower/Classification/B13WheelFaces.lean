@@ -15,7 +15,7 @@ as finite identities, then transported to the same physical sites. -/
 namespace DiskCovering.N21.Lower.Classification.B13WheelFaces
 
 open scoped BigOperators
-open DiskCovering.N21.Lower.Residual Residual.B13WheelData Residual.B13WheelActual.B13WheelData DiskCovering.N21.Lower.Classification.B13WheelTransport
+open DiskCovering.N21.Lower.Residual Residual.B13WheelData Residual.B13WheelExclusion.B13WheelData DiskCovering.N21.Lower.Classification.B13WheelTransport
 
 def innerLabel (i : Fin 8) : Fin 21 := ⟨i.val,by omega⟩
 def outerLabel (i : Fin 13) : Fin 21 := ⟨8+i.val,by omega⟩
@@ -48,7 +48,7 @@ def faceLabels {f v e : ℕ} (d : DiskCovering.N21.Lower.Classification.OwnerFac
 
 private def BigfanFaceSpec (j : Fin 396) (q : Fin 17) : Prop :=
   (∃ i, faceLabels (bigfanLayout j) q=starLabels i) ∨
-  (∃ i, faceLabels (bigfanLayout j) q=supportLabels (Residual.B13WheelActual.bigSteps j) i) ∨
+  (∃ i, faceLabels (bigfanLayout j) q=supportLabels (Residual.B13WheelExclusion.bigSteps j) i) ∨
   (∃ t, faceLabels (bigfanLayout j) q=bigfanLabels t)
 
 private instance (j : Fin 396) (q : Fin 17) : Decidable (BigfanFaceSpec j q) := by
@@ -57,7 +57,7 @@ private instance (j : Fin 396) (q : Fin 17) : Decidable (BigfanFaceSpec j q) := 
 
 private def OuterearFaceSpec (j : Fin 3) (q : Fin 16) : Prop :=
   (∃ i, faceLabels (outerearLayout j) q=starLabels i) ∨
-  (∃ i, faceLabels (outerearLayout j) q=supportLabels (Residual.B13WheelActual.earSteps j) i) ∨
+  (∃ i, faceLabels (outerearLayout j) q=supportLabels (Residual.B13WheelExclusion.earSteps j) i) ∨
   faceLabels (outerearLayout j) q=rootLabels j ∨
   faceLabels (outerearLayout j) q=capLabels j
 
@@ -165,7 +165,7 @@ theorem bigfan_of_physical_faces (j : Fin 396)
     (hstar : ∀ i, ∃ f : D.Face,f.val={deep,ring i,ring (i+1)})
     (hsupport : ∀ i, ∃ f : D.Face,f.val=
       {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed
-        (mark (Residual.B13WheelActual.bigSteps j) i),ring i,ring (i+1)})
+        (mark (Residual.B13WheelExclusion.bigSteps j) i),ring i,ring (i+1)})
     (hfan : ∀ t : Fin 3, ∃ f : D.Face,f.val=
       {ring 0,DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed ⟨10+t.val,by omega⟩,
         DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed (⟨10+t.val,by omega⟩+1)}) :
@@ -183,7 +183,7 @@ theorem outerear_of_physical_faces (j : Fin 3)
     (hstar : ∀ i, ∃ f : D.Face,f.val={deep,ring i,ring (i+1)})
     (hsupport : ∀ i, ∃ f : D.Face,f.val=
       {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed
-        (mark (Residual.B13WheelActual.earSteps j) i),ring i,ring (i+1)})
+        (mark (Residual.B13WheelExclusion.earSteps j) i),ring i,ring (i+1)})
     (hroot : ∃ f : D.Face,f.val=
       {ring (ear j),DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed (earStart j),
         DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed (earStart j+2)})

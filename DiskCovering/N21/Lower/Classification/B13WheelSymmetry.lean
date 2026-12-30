@@ -35,7 +35,7 @@ def check : Bool := decide (
     12-(start (-e)+1)=start e+1 ∧
     12-(start (-e)+2)=start e) ∧
   (∀ (j : Fin 3) (i : Fin 7),
-    mark (Residual.B13WheelActual.earSteps j) i=guard i) ∧
+    mark (Residual.B13WheelExclusion.earSteps j) i=guard i) ∧
   (∀ e : Fin 7,e≠0 → ∃ j : Fin 3,ear j=e ∨ ear j=-e))
 
 theorem actual_check : check=true := by native_decide

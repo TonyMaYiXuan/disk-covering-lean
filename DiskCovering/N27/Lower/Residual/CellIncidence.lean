@@ -143,7 +143,5 @@ theorem normalizedAnchor (I : FramedIncidence C hcount d frame)
 end FramedIncidence
 
 
-
-
 end
 end DiskCovering.N27.Lower.Residual.CompetitorGeometry

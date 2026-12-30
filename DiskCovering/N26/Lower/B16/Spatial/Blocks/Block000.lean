@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B16.Spatial.Decode
 meta import DiskCovering.N26.Lower.B16.Spatial.Decode
 
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block000","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7196]
 
 @[expose] public section
 
@@ -22,7 +21,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block001","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7210]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block001
@@ -38,7 +36,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block002","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7201]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block002
@@ -54,7 +51,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block003","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7226]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block003
@@ -70,7 +66,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block004","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7817]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block004
@@ -86,7 +81,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block005","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7773]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block005
@@ -102,7 +96,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block006","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7863]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block006
@@ -118,7 +111,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block007","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7722]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block007
@@ -134,7 +126,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block008","import DiskCovering.N26.Residual.B16Spatial.Decode\n",8229]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block008
@@ -150,7 +141,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block009","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7609]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block009
@@ -166,7 +156,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block010","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7111]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block010
@@ -182,7 +171,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block011","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7263]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block011
@@ -198,7 +186,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block012","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7265]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block012
@@ -214,7 +201,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block013","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7118]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block013
@@ -230,7 +216,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block014","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7347]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block014
@@ -246,7 +231,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block015","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7264]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block015
@@ -262,7 +246,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block016","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7320]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block016
@@ -278,7 +261,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block017","import DiskCovering.N26.Residual.B16Spatial.Decode\n",6944]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block017
@@ -294,7 +276,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block018","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7637]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block018
@@ -310,7 +291,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block019","import DiskCovering.N26.Residual.B16Spatial.Decode\n",8213]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block019
@@ -326,7 +306,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block020","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7297]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block020
@@ -342,7 +321,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block021","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7659]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block021
@@ -358,7 +336,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block022","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7579]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block022
@@ -374,7 +351,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block023","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7417]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block023
@@ -390,7 +366,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block024","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7532]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block024
@@ -406,7 +381,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block025","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7504]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block025
@@ -422,7 +396,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block025
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block026","import DiskCovering.N26.Residual.B16Spatial.Decode\n",8001]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block026
@@ -438,7 +411,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block026
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block027","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7993]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block027
@@ -454,7 +426,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block027
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block028","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7529]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block028
@@ -470,7 +441,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block028
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block029","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7864]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block029
@@ -486,7 +456,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block029
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block030","import DiskCovering.N26.Residual.B16Spatial.Decode\n",8312]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block030
@@ -502,7 +471,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block030
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block031","import DiskCovering.N26.Residual.B16Spatial.Decode\n",8546]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block031
@@ -518,7 +486,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block031
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block032","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7608]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block032
@@ -534,7 +501,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block033","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7295]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block033
@@ -550,7 +516,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block034","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7395]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block034
@@ -566,7 +531,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block035","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7117]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block035
@@ -582,7 +546,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block036","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7060]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block036
@@ -598,7 +561,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block037","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7044]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block037
@@ -614,7 +576,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block038","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7560]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block038
@@ -630,7 +591,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block039","import DiskCovering.N26.Residual.B16Spatial.Decode\n",6786]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block039
@@ -646,7 +606,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block040","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7711]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block040
@@ -662,7 +621,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block041","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7473]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block041
@@ -678,7 +636,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block042","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7216]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block042
@@ -694,7 +651,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block043","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7354]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block043
@@ -710,7 +666,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block044","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7352]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block044
@@ -726,7 +681,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block045","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7198]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block045
@@ -742,7 +696,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block046","import DiskCovering.N26.Residual.B16Spatial.Decode\n",6772]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block046
@@ -758,7 +711,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block046
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block047","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7508]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block047
@@ -774,7 +726,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block047
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block048","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7242]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block048
@@ -790,7 +741,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block048
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block049","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7441]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block049
@@ -806,7 +756,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block049
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block050","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7061]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block050
@@ -822,7 +771,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block050
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block051","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7856]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block051
@@ -838,7 +786,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block051
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16Spatial.Block052","import DiskCovering.N26.Residual.B16Spatial.Decode\n",7363]
 section
 
 namespace DiskCovering.N26.Lower.B16.Spatial.Blocks.Residual.B16Spatial.Block052

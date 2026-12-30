@@ -576,6 +576,4 @@ theorem actualDirectedBoundary_sum {m : ℕ} {centers : Fin m → Point}
 end
 
 
-
-
 end DiskCovering.N27.Lower.Classification.ActualFaceGeometry

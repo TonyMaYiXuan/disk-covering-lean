@@ -405,9 +405,5 @@ theorem seventeen_nine_entry
     (Or.inl hn)
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.OneDeepGrammar

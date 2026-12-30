@@ -19,8 +19,8 @@ def decode_module_name(components):
     return ".".join(part if part is not None else str(num) for part, num in components)
 
 
-def audit_extra_case(case, command, checker, work, base_env):
-    print(f"Auditing extra private proof closure N{case}", flush=True)
+def audit_extra_case(case, command, checker, work, base_env, *, label="extra"):
+    print(f"Auditing {label} private proof closure N{case}", flush=True)
     extra_snapshot = work / f"audit_extra_{case}.json"
     extra_snapshot.write_text(
         json.dumps(dict(cases=[], modules=[], declarations=0, nativeAxioms=[])),
@@ -46,7 +46,7 @@ def audit_extra_case(case, command, checker, work, base_env):
     declarations = int(data["declarations"])
     native_axioms = len(data["nativeAxioms"])
     print(
-        f"Extra private audit passed for {facade}: {len(modules)} project modules "
+        f"{label.capitalize()} private audit passed for {facade}: {len(modules)} project modules "
         f"({case_modules} case modules, {shared_modules} shared modules), "
         f"{declarations} declarations, and {native_axioms} compiler-native decision axioms.",
         flush=True,
@@ -93,7 +93,7 @@ def main(argv=None):
             base_env = dict(os.environ)
             base_env.pop("DISK_COVERING_AUDIT_CASE", None)
             failed = [case for case in dict.fromkeys(args.cases)
-                      if audit_extra_case(case, command, checker, work, base_env)]
+                      if audit_extra_case(case, command, checker, work, base_env, label="selected")]
             return report_failures(failed)
 
         cases = sorted(verified_cases(ROOT / "DiskCovering" / "Results.lean"))
@@ -121,10 +121,23 @@ def main(argv=None):
         print("Auditing the combined public interface", flush=True)
         # A static import initializes the public environment and its exported axiom summaries.
         source = checker.read_text(encoding="utf-8")
-        header, body = source.split("\n\n", 2)[1:]
+        lines = source.splitlines(keepends=True)
+        if not lines or lines[0].strip() != "module":
+            raise ValueError("audit_axioms.lean must start with `module`")
+        idx = 1
+        while idx < len(lines) and not lines[idx].strip():
+            idx += 1
+        header_lines = []
+        while idx < len(lines) and lines[idx].lstrip().startswith(("import ", "meta import ", "public import ")):
+            header_lines.append(lines[idx])
+            idx += 1
+        if not header_lines:
+            raise ValueError("audit_axioms.lean is missing its import header")
+        body = "".join(lines[idx:]).lstrip("\r\n")
         public_checker = work / "PublicAudit.lean"
         public_checker.write_text(
-            f"module\n\n{header}\nimport DiskCovering\n\n{body}", encoding="utf-8"
+            "module\n\n" + "".join(header_lines) + "import DiskCovering\n\n" + body,
+            encoding="utf-8",
         )
         result = subprocess.run([*command, "-R", str(work), str(public_checker)], cwd=ROOT, env=env)
         if result.returncode:

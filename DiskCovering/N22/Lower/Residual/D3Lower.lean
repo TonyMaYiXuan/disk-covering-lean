@@ -14,8 +14,6 @@ The complete actual D3 lower branch.  The true inner-ear gate first forces
 a full seven-wheel.  Its actual annulus has zero or one exterior ear, and
 all core gaps lie in {0,1,2}.  The finite network alternatives below retain
 the same physical sites, face witnesses, owner arcs and boundary pins.
-
-This is a source-level complete proof, authored without running Lean.
 -/
 
 namespace DiskCovering.N22.Lower.Residual.D3Lower

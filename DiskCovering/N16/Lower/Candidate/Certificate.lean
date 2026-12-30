@@ -19,7 +19,8 @@ candidate verifier.  The checker below verifies the data identity, the
 candidate graph binding, the positive proposed weights, the inverse residual,
 the response rows, and the per-rod response bounds.  It does not contain a
 continuous lower-bound premise: the Bernstein/Taylor and strict-convexity
-semantic bridge remains a separate theorem to be proved.
+semantic bridge is proved separately in `DiskCovering.N16.Lower.Candidate.Semantics`
+and `DiskCovering.N16.Lower.Candidate.Completion`.
 -/
 
 structure Certificate where

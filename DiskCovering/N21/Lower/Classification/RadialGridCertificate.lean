@@ -339,4 +339,3 @@ theorem sound (c : Certificate) (hc : check c = true)
 
 
 end DiskCovering.N21.Lower.Classification.B14EarGrid
-

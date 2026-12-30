@@ -80,4 +80,3 @@ theorem exclude_K7_no_endpoint (a : Fin 7 → ℝ)
   linarith only [hs, hc, hcover, hb]
 
 end DiskCovering.N21.Lower.Classification.B13Outer
-

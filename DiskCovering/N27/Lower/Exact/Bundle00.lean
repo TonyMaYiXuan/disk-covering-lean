@@ -102,8 +102,6 @@ theorem empty_of_positive {n m : ℕ} (S : System n m) (code : PriceCode n m)
     (propose_check S (fun _ => DiskCovering.Exact.Interval.pointBounds 0) code) h
 
 
-
-
 @[noinline] def cachedVector {α : Type} {n : ℕ} (v : Fin n → α) : Vector α n :=
   Vector.ofFn v
 
@@ -927,9 +925,6 @@ theorem fastCheck_sound (arity : Array Nat) (leaf : Array Nat → Nat → Bool)
   intro i hi
   exact decide_eq_true (fastNodeCheck_sound arity leaf nodes i.val (node nodes i.val)
     (List.all_eq_true.mp hc i hi))
-
-
-
 
 
 end DiskCovering.N27.Lower.Exact.ProductDispatch

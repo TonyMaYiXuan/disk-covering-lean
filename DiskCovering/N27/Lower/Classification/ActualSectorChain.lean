@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N27.Lower.Classification.ActualSectorFaceData
-meta import DiskCovering.N27.Lower.Classification.ActualSectorFaceData
+public import DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence
+meta import DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence
 
 @[expose] public section
 
@@ -13,7 +13,7 @@ namespace DiskCovering.N27.Lower.Classification.ActualSectorChain
 
 open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.UnitDiskVoronoi.VoronoiCycleFilling DiskCovering.Geometry.UnitDiskVoronoi.VoronoiWalkChains
 open DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.N27.Lower.Classification.AnnularCutFilling DiskCovering.N27.Lower.Classification.SupportRunOrder
-open DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData
+open DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence
 open scoped Classical BigOperators
 set_option maxHeartbeats 0
 
@@ -210,9 +210,6 @@ theorem selected_fills
       have hT := selected_subset C D L j (Finset.mem_filter.mp ht).1
       exact hG (((Finset.mem_filter.mp hT).2).2.2 (Finset.mem_filter.mp ht).2)
     simp only [hz,hn,ite_false,Nat.zero_mod]
-
-
-
 
 
 end

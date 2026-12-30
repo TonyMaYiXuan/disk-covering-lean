@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N27.Configuration
 import DiskCovering.N27.Root.Radius
-import DiskCovering.N27.Root.Isolation
+public import DiskCovering.N27.Root.Isolation
 
 namespace DiskCovering.N27
 

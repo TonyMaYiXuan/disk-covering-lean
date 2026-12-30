@@ -69,8 +69,7 @@ theorem stepCheck_eq_positive {n : Nat} (W : Matrix n) (p : Fin n) :
   · simp [stepCheck, stepCheckFast, hp]
 
 /-- Installed before `run` is compiled; the original logical checker and
-all public soundness statements are unchanged. Runtime benefit still needs
-measurement in the fixed Lean environment. -/
+all public soundness statements are unchanged. -/
 @[csimp] theorem stepCheck_eq_stepCheckFast : @stepCheck = @stepCheckFast := by
   funext n W p
   exact stepCheck_eq_positive W p

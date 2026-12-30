@@ -55,7 +55,7 @@ theorem Face.local_edge_card {m : ℕ} {centers : Fin m → Point}
     rcases (f.mem_iff_labels v).mp hv with rfl | rfl | rfl
     all_goals right
     all_goals simp [DiskCovering.Geometry.UnitDiskVoronoi.VoronoiFace.linkTriangle, DiskCovering.Geometry.FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.filter_insert,
-      Finset.filter_singleton, Sym2.mem_iff, 
+      Finset.filter_singleton, Sym2.mem_iff,
       h01, h02, h12, Ne.symm h01, Ne.symm h02, Ne.symm h12]
   · left
     apply Finset.card_eq_zero.mpr
@@ -294,7 +294,6 @@ theorem blockCycle_unique_actual_filling :
     ∃! coeff : C.Face → ZMod 2,
       (∑ f, coeff f • actualEdgeFaceBoundary f) = C.blockCycleChain :=
   C.actualCycle_existsUnique_filling C.blockCycleChain C.blockCycleChain_closed
-
 
 
 end

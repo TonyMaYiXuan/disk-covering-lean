@@ -11,8 +11,6 @@ The input matrix and the facet matrix are arguments of the checker: a certificat
 cannot silently substitute its own geometric quadratic form.  All stored data
 are rational.  Symmetry of the multiplier matrix is unnecessary for soundness.
 The continuous conclusion includes boundary points and zero coordinates.
-
-This source was written without running Lean in the authoring environment.
 -/
 
 namespace DiskCovering.N22.Lower.Exact.PolyhedralGramCertificate

@@ -795,7 +795,7 @@ private theorem BoundaryCycle11.normalizedAnchor11_eq_rotate
   rw [Geometry.UnitDiskVoronoi.rotatePoint_boundaryPoint]
   simp [BoundaryCycle11.normalizedAnchor11,
     BoundaryCycle11.normalizedEntryTurn]
-  ring
+  ring_nf
 
 private noncomputable def BoundaryCycle11.normalizedFaceWitness11
     {centers : Fin 11 → Point} {ρ : ℝ}
@@ -3195,7 +3195,7 @@ private theorem geometricFace_boundary_or_higher11
       exact ⟨j, i, hj, hi, hij.symm,
         hfinish hj hi hk hij.symm hik hjk hcrossNeg2 h2⟩
 
-/-! ## G1 assembly
+/-! ## Geometry exit assembly
 
 The source-level route is now complete:
 

@@ -9,7 +9,7 @@ public import DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork
 
 namespace DiskCovering.N21.Lower.Classification.B13WheelCyclicTransport
 
-open DiskCovering.N21.Lower.Residual Residual.B13WheelData Residual.B13WheelActual.B13WheelData DiskCovering.N21.Lower.Classification.B13WheelTransport
+open DiskCovering.N21.Lower.Residual Residual.B13WheelData Residual.B13WheelExclusion.B13WheelData DiskCovering.N21.Lower.Classification.B13WheelTransport
 open scoped BigOperators
 noncomputable section
 variable {R : ℝ} {D : StrictVoronoiCover R} {hB : D.B=13}
@@ -33,7 +33,7 @@ theorem bigfan_impossible (j : Fin 396)
     L.anchor_distances hR (bigfan_layout_check j) (Bigfan.angles j) cap hc
       (Residual.B13WheelData.offset (sharedReferences.getD (Bigfan.witnessIndex j).val 0).val) hb hd (pairs k).1 (pairs k).2
   have he := DiskCovering.N21.Lower.Residual.sound_distances (Bigfan.actual j)
-    (Residual.B13WheelActual.actual_bigfan_check j) x
+    (Residual.B13WheelExclusion.actual_bigfan_check j) x
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_nonneg D hB hR cap hc offset reversed)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_sum D hB hR cap hc offset reversed)
     L.position (D.rho^2) ha (L.rods_from_cover (bigfan_layout_check j))
@@ -63,7 +63,7 @@ theorem outerear_impossible (j : Fin 3)
     L.anchor_distances hR (outerear_layout_check j) (OuterEar.angles j) cap hc
       (Residual.B13WheelData.offset (sharedReferences.getD (OuterEar.witnessIndex j).val 0).val) hb hd (pairs k).1 (pairs k).2
   have he := DiskCovering.N21.Lower.Residual.sound_distances (OuterEar.actual j)
-    (Residual.B13WheelActual.actual_ear_check j) x
+    (Residual.B13WheelExclusion.actual_ear_check j) x
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_nonneg D hB hR cap hc offset reversed)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_sum D hB hR cap hc offset reversed)
     L.position (D.rho^2) ha (L.rods_from_cover (outerear_layout_check j))

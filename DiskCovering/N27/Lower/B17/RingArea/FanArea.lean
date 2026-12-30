@@ -70,7 +70,7 @@ theorem polygon_bound {n : Nat} (hn : 3≤n ∧ n≤7) (g : Faces n) (hg : g∈c
       have p1 : (t.1,t.2.1) ≠ (t.2.1,t.2.2) := fun eq => h1 (congrArg Prod.fst eq)
       have p2 : (t.1,t.2.1) ≠ (t.2.2,t.1) := fun eq => h3 (congrArg Prod.fst eq).symm
       have p3 : (t.2.1,t.2.2) ≠ (t.2.2,t.1) := fun eq => h2 (congrArg Prod.fst eq)
-      simp [edges,p1,p2,p3,val] 
+      simp [edges,p1,p2,p3,val]
       dsimp [orient,cross,vsub] at triangle ⊢
       linarith only [triangle]
     have hsum := Finset.sum_le_sum prices

@@ -225,7 +225,5 @@ theorem checked_entry {count : ℕ} (rows : Fin count → Row)
   List.all_eq_true.mp hc i (List.mem_finRange i)
 
 
-
-
 end DiskCovering.N27.Lower.B16.PhaseClosure.B16SupportSourceMaps
 end

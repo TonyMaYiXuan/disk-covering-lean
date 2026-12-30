@@ -63,7 +63,7 @@ def ActualSolveGoal : Prop :=
     (∀ e, 0 < weights u e)
 
 /-- The two omitted force rows are recovered from the two proportional
-contact Jets. RootFinish11.balanceBridge_of_matrixRows supplies this bridge
+contact Jets. RootAssembly11.balanceBridge_of_matrixRows supplies this bridge
 from its explicit finite MatrixRowsGoal. -/
 def BalanceBridgeGoal : Prop :=
   DiskCovering.N11.Root.RootJet11.DualClosureGoal → ∀ u : Fin 23 → ℝ,

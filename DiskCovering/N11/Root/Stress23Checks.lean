@@ -11,7 +11,7 @@ real matrix; this record asserts no continuous geometric facts.
 -/
 set_option maxHeartbeats 800000
 namespace DiskCovering.N11.Root.RootStress23Actual11
-open Lower.Candidate DiskCovering.N11.Root.RootJet11 DiskCovering.N11.Root.RootStress23 DiskCovering.N11.Root.RootFinish11 DiskCovering.N11.Root.RootAdapter11 DiskCovering.N11.Root.RootBalance11
+open Lower.Candidate DiskCovering.N11.Root.RootJet11 DiskCovering.N11.Root.RootStress23 DiskCovering.N11.Root.Assembly11 DiskCovering.N11.Root.RootAdapter11 DiskCovering.N11.Root.RootBalance11
 
 structure Checks : Prop where
   ySqrtCheck : sqrtCheck yInputBox yBox

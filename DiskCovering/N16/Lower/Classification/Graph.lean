@@ -542,4 +542,3 @@ theorem voronoiDualGraph_edge_extrema_types {m : ℕ}
      (j := j) (hedge := hedge)
 
 end DiskCovering.N16.Lower.Classification
-

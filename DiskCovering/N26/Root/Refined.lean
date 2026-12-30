@@ -1,6 +1,8 @@
 module
 
 public import DiskCovering.N26.Root.Isolation
+public import DiskCovering.N26.Root.Accepted
+public import DiskCovering.N26.Lower.Exact.Threshold
 
 @[expose] public section
 
@@ -71,3 +73,18 @@ theorem coordinates_refined : coordinates ∈ Exact.Root.BoxContraction.box midp
 
 end
 end DiskCovering.N26.Root.Tape
+
+namespace DiskCovering.N26.Root
+open Lower.Exact (workingUpper workingUpper_pos)
+
+theorem radius_lt_workingUpper : radius < workingUpper := by
+  have hbox := abs_le.mp (coordinates_spec.1 (2 : Fin 3))
+  obtain ⟨hlo, hhi⟩ := hbox
+  norm_num [Root.midpoint, Root.halfWidth] at hlo hhi
+  apply (Real.sqrt_lt' workingUpper_pos).mpr
+  norm_num [workingUpper]
+  linarith
+
+theorem radius_le_workingUpper : radius ≤ workingUpper := radius_lt_workingUpper.le
+
+end DiskCovering.N26.Root

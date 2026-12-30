@@ -11,7 +11,7 @@ namespace DiskCovering.N27.Lower.Classification.ActualSectorIncidence
 
 open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi.VoronoiInteriorLink DiskCovering.Geometry.CentralPatch.CentralBarrier DiskCovering.Geometry.CentralPatch.CentralPatchBoundary
 open DiskCovering.N27.Lower.Classification.OwnerBoundaryCoefficients DiskCovering.N27.Lower.Classification.AnnularCutFilling DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualOuterArc
-open DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData DiskCovering.N27.Lower.Classification.ActualSectorChain
+open DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence DiskCovering.N27.Lower.Classification.ActualSectorChain
 open scoped Classical
 noncomputable section
 
@@ -258,10 +258,6 @@ theorem zero_width_owner_neighbor
       simp only [finish,sectorEnd,hr,Bool.false_eq_true,ite_false,C.supportCycleIndex_label]
     · simp only [start,sectorStart,hr,ite_true,C.supportCycleIndex_label]
   exact hi.symm.trans ((congrArg C.ownerCycle.owner his).symm.trans hl)
-
-
-
-
 
 
 end

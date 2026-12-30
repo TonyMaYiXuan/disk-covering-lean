@@ -110,4 +110,3 @@ theorem b14_seven (s : Fin 7 → ℕ) (hrange : ∀ i,s i<5)
   check_sound (by decide) b14_seven_check s hrange hsum o r
 
 end DiskCovering.N21.Lower.Classification.GuardWordReindex
-

@@ -1,9 +1,17 @@
 {
   "command": "lake --wfail build DiskCovering",
-  "date": "2026-12-12",
+  "mode": "clean",
+  "date": "2026-12-30",
   "exit": 0,
-  "machine": "Google Cloud c4d-standard-96 Spot, AMD EPYC 9B45, 96 vCPU, 366 GiB RAM",
-  "cpus": 96,
-  "lean_num_threads": "48",
-  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  "platform": "Darwin",
+  "mem_metric": "omitted",
+  "rss_metric": "macos_ps_sampled_rss",
+  "machine": "MacBook Pro (16-inch, Nov 2024), Apple M4 Pro, 14 cores, 48 GiB RAM",
+  "cpus": 14,
+  "lean_num_threads": "6",
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "lake_manifest_sha256": "0d441faade7ed29929a66d25b49a43bc22e9c500e35c5096398208e9cf92a288",
+  "source_sha256": "684cd49f90b1be46738ff41efb5085ece3258dfdbb8df908b02a4d9ad3e5a15e",
+  "shared_native_built": true
 }

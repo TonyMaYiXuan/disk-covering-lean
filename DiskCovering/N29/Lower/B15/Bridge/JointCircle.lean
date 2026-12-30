@@ -25,10 +25,11 @@ private theorem phase_id (k : Kind) (cosine : Bool) (w : ℚ) (x : ℝ) :
   · have h : (0:ℝ)≤w := by exact_mod_cast sign
     cases cosine <;> simp [channel,sign,Chords.base,Chords.offset,wave,Real.cos_add,abs_of_nonneg h]
   · have h : (w:ℝ)<0 := by exact_mod_cast lt_of_not_ge sign
-    cases cosine <;> simp [channel,sign,Chords.base,Chords.offset,wave,Real.cos_add,abs_of_neg h] <;> ring
-    rw [show Real.pi*(-1/2)= -(Real.pi/2) by ring,Real.sin_neg,Real.cos_neg,
-      Real.sin_pi_div_two,Real.cos_pi_div_two]
-    ring
+    cases cosine
+    · simp [channel,sign,Chords.base,Chords.offset,wave,Real.cos_add,abs_of_neg h]
+      rw [neg_div,Real.sin_neg,Real.cos_neg,Real.sin_pi_div_two,Real.cos_pi_div_two]
+      ring
+    · simp [channel,sign,Chords.base,Chords.offset,wave,Real.cos_add,abs_of_neg h]; ring
 
 private theorem scalar (k : Kind) (cosine : Bool) (w : ℚ) (m : Fin 14) (v : Slot→Bool)
     {y : Slot→ℝ} (hy : ∀ j,0≤y j) (ys : ∑ j,y j=1) :

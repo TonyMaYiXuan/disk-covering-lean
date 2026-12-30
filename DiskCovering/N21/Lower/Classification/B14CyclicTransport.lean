@@ -43,7 +43,7 @@ theorem impossible (L : Incidences (D := D) (hB := hB) (j := j) (frame := frame)
   have hsmall : D.rho ≤ (U : ℝ) := by
     have hu := D.rho_lt.trans_le hR
     simpa only [upperRadius, U] using hu.le
-  apply Residual.B14K7Actual.not_realizable j (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB cap frame reversed)
+  apply Residual.B14K7Exclusion.not_realizable j (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB cap frame reversed)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_nonneg D hB hR cap hc frame reversed) (actual_deficit_cap hR)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_sum D hB hR cap hc frame reversed) L.position D.rho D.radius_nonneg hsmall
   · intro k

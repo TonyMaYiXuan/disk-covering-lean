@@ -1000,14 +1000,4 @@ end
 end OriginalCores
 
 
-
-
-
-
-
-
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualFiniteNetwork

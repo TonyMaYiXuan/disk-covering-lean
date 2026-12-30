@@ -2,8 +2,8 @@ module
 
 public import DiskCovering.N21.Lower.Classification.CompleteWheel
 meta import DiskCovering.N21.Lower.Classification.CompleteWheel
-public import DiskCovering.N21.Lower.Residual.B13WheelActual
-meta import DiskCovering.N21.Lower.Residual.B13WheelActual
+public import DiskCovering.N21.Lower.Residual.B13WheelExclusion
+meta import DiskCovering.N21.Lower.Residual.B13WheelExclusion
 
 @[expose] public section
 
@@ -69,9 +69,9 @@ theorem rotate_admissible (s : Word) (hs : Admissible s) (o : Fin 7) :
 theorem bigfan_source (s : Word) (hs : Admissible s)
     (o : Fin 7) (ho : (s o).val=3) :
     ∃ j : Fin 396, ∀ i : Fin 7,
-      Residual.B13WheelActual.bigSteps j i = (s (o+i)).val := by
+      Residual.B13WheelExclusion.bigSteps j i = (s (o+i)).val := by
   have hr := rotate_admissible s hs o
-  apply Residual.B13WheelActual.bigfan_maps_complete (rotate s o)
+  apply Residual.B13WheelExclusion.bigfan_maps_complete (rotate s o)
   · simpa [rotate] using ho
   · exact hr.1
   · exact hr.2
@@ -96,7 +96,7 @@ theorem regular_ear_orbit (e : Fin 7) (he : e≠0) :
 
 /-- Exact step values in all three actual outer-ear certificates. -/
 theorem ear_source_regular : ∀ (j : Fin 3) (i : Fin 7),
-    Residual.B13WheelActual.earSteps j i = (regular i).val := by native_decide
+    Residual.B13WheelExclusion.earSteps j i = (regular i).val := by native_decide
 
 end B13WheelClassification
 end DiskCovering.N21.Lower.Classification

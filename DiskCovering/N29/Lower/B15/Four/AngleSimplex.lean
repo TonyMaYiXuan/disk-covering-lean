@@ -86,7 +86,7 @@ theorem simplex {N : ℕ} {h x y z U : ℝ} (p q r : ℝ) (hp : 0<h)
     have e:=triangle_term u ((n:ℝ)*h) h s s0 s1.le
     dsimp only [f]
     push_cast
-    convert e using 1; ring
+    convert e using 1; ring_nf
   have H:=simplex_of_lines (f p) (f q) (f r) (h^2/4) (h^2/4) (h^2/4) hp
     (by positivity) (by positivity) (by positivity) x0 y0 z0 total grid (bound p) (bound q) (bound r)
   linarith only [H]

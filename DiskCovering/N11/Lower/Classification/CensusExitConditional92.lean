@@ -6,7 +6,6 @@ public import DiskCovering.N11.Lower.Classification.CensusExitFarkas
 
 @[expose] public section
 
--- Folded from CensusExitTerminal92Prep.lean
 namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
 open DiskCovering
@@ -43,7 +42,6 @@ theorem terminal92_prepare11 {ρ : ℝ}
 
 end
 end DiskCovering.N11.Lower.Classification.ProofTasks
--- Folded from CensusExitTerminal92Classify.lean
 namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
 open DiskCovering
@@ -97,7 +95,6 @@ theorem terminal92_classify11 {ρ : ℝ}
 
 end
 end DiskCovering.N11.Lower.Classification.ProofTasks
--- Folded from CensusExitDispositionBridge92.lean
 namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
 open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101

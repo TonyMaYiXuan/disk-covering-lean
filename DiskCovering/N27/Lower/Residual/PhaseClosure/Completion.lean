@@ -20,7 +20,4 @@ theorem fourth : DiskCovering.N27.Lower.Residual.PhaseClosure.Goals.Excluded Dis
 theorem allFour : DiskCovering.N27.Lower.Residual.PhaseClosure.Goals.allFour := ⟨first,second,third,fourth⟩
 
 
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.Completion

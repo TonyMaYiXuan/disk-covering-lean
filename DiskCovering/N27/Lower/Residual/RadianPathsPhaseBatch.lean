@@ -256,8 +256,4 @@ theorem normalized_row {auxiliary : Data} (path : PricedPath auxiliary)
     (actual_radian_span path checked place centers radius hr hrU hrods turn hturn hanchor)
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.RadianPathsPhaseBatch

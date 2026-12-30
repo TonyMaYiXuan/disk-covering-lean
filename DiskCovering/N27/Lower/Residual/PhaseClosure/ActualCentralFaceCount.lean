@@ -411,14 +411,5 @@ theorem parent
     · exact Or.inr (Or.inr (Or.inr ⟨hsize.trans h.2.1,h.2.2.1⟩))
 
 
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualCentralFaceCount

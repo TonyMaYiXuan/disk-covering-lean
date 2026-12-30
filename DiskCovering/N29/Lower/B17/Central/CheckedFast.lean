@@ -879,10 +879,14 @@ private theorem located_of_fast {st : State} (h : locatedFast st = true) :
     obtain ⟨rf, _, rfl⟩ := hrmem
     dsimp only at hr1
     have hrf_eq : rf = jf := catalogueFP_inj rf jf (hr1.trans hfp_eq'.symm)
-    unfold located candidate
-    dsimp only
-    rw [← hcanon, hfind]
-    simp only [Option.map_some, decide_eq_true_eq]
+    have hcand : candidate (decode st.f0 st.f1) = some (rf.val, pos best.2) := by
+      unfold candidate
+      dsimp only
+      rw [← hcanon, hfind]
+      rfl
+    show locatedOf (decode st.f0 st.f1) (candidate (decode st.f0 st.f1)) = true
+    rw [hcand]
+    simp only [locatedOf, decide_eq_true_eq]
     refine ⟨by omega, ?_⟩
     have htbase : decode (templateBase[j]).1 (templateBase[j]).2 = template j := (templateBase_spec jf).2
     have htm_eq : permMask best.2 templateBase[j] = (st.f0, st.f1) := by

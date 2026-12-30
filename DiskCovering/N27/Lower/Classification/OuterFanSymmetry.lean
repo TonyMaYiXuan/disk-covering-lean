@@ -105,9 +105,4 @@ theorem transport_catalog {α β : Type*} [DecidableEq α] {n : ℕ}
     rw [he]
 
 
-
-
-
-
-
 end DiskCovering.N27.Lower.Classification.OuterFanSymmetry

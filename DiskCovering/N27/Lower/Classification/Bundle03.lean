@@ -280,8 +280,6 @@ theorem boundaryCycleOfBlock_segments_no_cross
 end ActualCompetitor
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification
 end

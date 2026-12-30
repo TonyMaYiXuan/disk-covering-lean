@@ -16,7 +16,7 @@ open Geometry.Basic (vadd vsmul vsub)
 open Geometry.Circle (circleDenominator)
 open Energy.Graph (divergence scalarDivergence weightedForce)
 open scoped BigOperators
-open Lower.Candidate DiskCovering.N11.Root.RootJet11 DiskCovering.N11.Root.RootStress23 DiskCovering.N11.Root.RootFinish11 DiskCovering.N11.Root.RootAdapter11 DiskCovering.N11.Root.RootBalance11
+open Lower.Candidate DiskCovering.N11.Root.RootJet11 DiskCovering.N11.Root.RootStress23 DiskCovering.N11.Root.Assembly11 DiskCovering.N11.Root.RootAdapter11 DiskCovering.N11.Root.RootBalance11
 noncomputable section
 
 private theorem ySqrtCheck (checks : Checks) : sqrtCheck yInputBox yBox := checks.ySqrtCheck

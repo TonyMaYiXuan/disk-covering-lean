@@ -169,9 +169,5 @@ theorem actual_mem_canonical_rawOuter {n : ℕ}
   exact (Classification.ActualOuterProduct.outer_vertices_eq C D L).symm
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualCanonicalOuter

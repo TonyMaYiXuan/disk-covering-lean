@@ -47,7 +47,7 @@ theorem anchor_matches (source base : Fin 14) (shift : Fin 9)
     angleAnchor (targetAnchor source base shift reverse 0) reverse i =
       targetAnchor source base shift reverse i := by
   cases reverse <;>
-    simp [angleAnchor, targetAnchor, targetOwner, sub_eq_add_neg, 
+    simp [angleAnchor, targetAnchor, targetOwner, sub_eq_add_neg,
       add_assoc, add_left_comm, add_comm]
 
 theorem transport_anchor (source base : Fin 14) (shift : Fin 9)

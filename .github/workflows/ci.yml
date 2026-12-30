@@ -15,6 +15,8 @@ jobs:
           python-version: "3.11"
       - name: Check results and JSON consistency
         run: python3 -B scripts/check_results_consistency.py
+      - name: Check README figures are up to date
+        run: python3 -B scripts/gen_readme_figures.py --check
       - name: Check public style and boundaries
         run: python3 -B scripts/check_public_style.py --all --enforce-namespaces
       - name: Check meta import headers (all staged cases)
@@ -23,3 +25,35 @@ jobs:
         run: python3 -B scripts/test_fix_meta_imports.py
       - name: Print repository statistics
         run: python3 -B scripts/repo_stats.py
+
+  lean-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cache Lean toolchain and Mathlib cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan/toolchains
+            ~/.cache/mathlib
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Show Lean toolchain version
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+      - name: Smoke build analytic cases (N1-N4, N7) and SharedNative consumer (N16 QuinticInputArray)
+        run: lake --wfail build DiskCovering.N1 DiskCovering.N2 DiskCovering.N3 DiskCovering.N4 DiskCovering.N7 DiskCovering.N16.Lower.Candidate.QuinticInputArray
+      - name: Audit axioms for smoke cases (N1-N4, N7)
+        run: python3 -B scripts/audit_axioms.py --cases 1 2 3 4 7

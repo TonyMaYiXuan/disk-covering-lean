@@ -393,7 +393,7 @@ theorem EdgeCert.sound {n : ℕ} (E : EdgeCert n) (P : Fin n→Point)
       unfold DiskCovering.N23.Lower.Geometry.SeamSupport.H1
       rw [DiskCovering.N23.Lower.Geometry.StarPrice.F_sine]
       norm_num
-      ring
+      ring_nf
     have hf' : Contains (addBounds (addBounds E.half.cos E.sum.cos) (pointBounds (1/2)))
         (DiskCovering.N23.Lower.Geometry.SeamSupport.H1First ((A.theta.angle+B.theta.angle)/2)) := by
       convert hf using 1

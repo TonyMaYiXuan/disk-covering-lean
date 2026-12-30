@@ -37,8 +37,9 @@ theorem actual_rounded_check : checkRounded symmetricActual actualFourier = true
 theorem actual_budget_check : checkBudget symmetricActual actualFourier = true :=
   actual_facts.1.2
 
-/-- The actual consumer obtains the all-index semantic lower bound from
-3,504 representative matrices, not from the legacy 54,264 LDL sweep. -/
+/-- Obtains the lower bound across all 54,264 sixth-order matrix indices from
+the 3,504 D8-representative matrices and gauge transport verified by
+`actual_gate`. -/
 theorem actual_matrix_lower : MatrixLower symmetricActual actualFourier :=
   matrix_lower_of_gate actual_gate
 

@@ -11,7 +11,7 @@ open Geometry.Basic (cross sqNorm vsmul vsub)
 open scoped BigOperators
 noncomputable section
 
-/-- Legacy shape parameters only inside this import adapter: (s,j,b,c,d,e,f,g,R). -/
+/-- Original shape parameters only inside this import adapter: (s,j,b,c,d,e,f,g,R). -/
 abbrev Parameters := Fin 9 → ℝ
 def parameters : Parameters :=
   ![s exactRoot.t,1+h exactRoot.t,b exactRoot.t exactRoot.R,c exactRoot.t exactRoot.R,

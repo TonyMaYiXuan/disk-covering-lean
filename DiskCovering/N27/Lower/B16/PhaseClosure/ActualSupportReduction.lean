@@ -153,10 +153,5 @@ theorem actual_in_original_remaining
   · exact (havoid i (hi.trans hw.symm)).elim
 
 
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.B16.PhaseClosure.B16ActualSupportReduction

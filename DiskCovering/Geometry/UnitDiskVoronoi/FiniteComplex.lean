@@ -122,7 +122,7 @@ theorem VoronoiFace.local_edge_card {m : ℕ} {centers : Fin m → Point}
     rcases (f.mem_iff_labels v).mp hv with rfl | rfl | rfl
     all_goals right
     all_goals simp [linkTriangle, FiniteComplex.FiniteLinkEuler.Triangle.edges, Finset.filter_insert,
-      Finset.filter_singleton, Sym2.mem_iff, 
+      Finset.filter_singleton, Sym2.mem_iff,
       h01, h02, h12, Ne.symm h01, Ne.symm h02, Ne.symm h12]
   · left
     apply Finset.card_eq_zero.mpr

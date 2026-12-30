@@ -69,7 +69,7 @@ private theorem inZ (D : Actual) {b : Cell} (mem : b.mem D.x D.y D.d)
       change Real.sin (D.d/2)≤((Minimality.ThreeChain.quarter (2*b.v.hi):ℚ):ℝ)
       push_cast [Minimality.ThreeChain.quarter]
       apply mon.trans
-      convert upper using 1; ring
+      convert upper using 1; ring_nf
   have df := subBounds_contains sx sy
   have enclosure := addBounds_contains (scaleBounds_contains (mulBounds_contains df df) (1/4))
     (mulBounds_contains (mulBounds_contains sx sy) (mulBounds_contains sin sin))

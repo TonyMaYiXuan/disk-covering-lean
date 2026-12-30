@@ -305,4 +305,3 @@ def sourceGeometry : Residual.DBM.Geometry s D.rho := (P.sourceBinding M).geomet
 end Data
 end
 end DiskCovering.N23.Lower.Candidate.ActualAnnulus
-

@@ -536,9 +536,5 @@ theorem no_linear_deep_neighbors_both_sides (hdeep : deepSites C.centers ⊆ C.b
   no_crossing_deep_neighbors C D hdeep a b v w (Or.inl ⟨hav,hvb,hbw⟩) hab hx hxv hxw
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ShellChordFilling

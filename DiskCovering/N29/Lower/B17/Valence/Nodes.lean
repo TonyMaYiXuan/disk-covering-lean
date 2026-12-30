@@ -20,6 +20,10 @@ def accepted (q r s : Coeff) (limit : Int) : Bool :=
   let c:=values s
   (List.range 129).all fun j=>(List.range (j+1)).all fun i=>decide (get a i+get b (j-i)+get c (128-j)≤limit)
 
+private theorem get_ofFn (f : Fin 129 → Int) {i : Nat} (h : i < 129) :
+    get (Array.ofFn f) i = f ⟨i, h⟩ := by
+  simp [get, h]
+
 private theorem witnessed (q : Coeff) {i : Nat} (valid : i≤128) :
     val q ((i:ℝ)*step)≤(get (values q) i:ℝ)/10000000 := by
   let m : ℚ := (i:ℚ)/128
@@ -31,7 +35,7 @@ private theorem witnessed (q : Coeff) {i : Nat} (valid : i≤128) :
   have scale : (10000000:ℝ)*((atMid q (read samples (m/2)) (read samples m) m).hi:ℝ)≤(node q i:ℝ) := by
     exact_mod_cast (Int.le_ceil (10000000*(atMid q (read samples (m/2)) (read samples m) m).hi))
   have h : i<129 := by omega
-  have eq : get (values q) i=node q i := by simp [get,values,h]
+  have eq : get (values q) i=node q i := get_ofFn (fun j => node q j.val) h
   rw [eq,show (i:ℝ)*step=Real.pi*(m:ℝ) by dsimp [step,m];push_cast;ring]
   linarith only [scale,support]
 

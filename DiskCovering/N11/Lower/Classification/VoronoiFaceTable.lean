@@ -1,13 +1,13 @@
 module
 
 public import DiskCovering.N11.Lower.Classification.WeakCensusInput
-public import DiskCovering.N11.Lower.Classification.Classification
+public import DiskCovering.N11.Lower.Classification.VoronoiReduction
 public import DiskCovering.Geometry.UnitDiskVoronoi.Faces
 
 @[expose] public section
 
 /-!
-The finite face table used by G1 is extracted from the actual clipped
+The finite face table used by the geometry exit is extracted from the actual clipped
 Voronoi diagram.  Rows are the increasing labels of genuine triple-owner
 points; no supplied census table or topology checker is used here.
 -/
@@ -297,7 +297,7 @@ theorem mem_canonicalFaceRows11_iff
 
 /-- CaseData shell whose faces are exactly the canonical actual Voronoi
 triple rows.  The boundary and interior counts are supplied by the boundary
-cycle construction; orbit metadata is irrelevant to G1. -/
+cycle construction; orbit metadata is irrelevant to the geometry exit. -/
 def geometricCaseData11 (centers : Fin 11 → Point) (B I : ℕ) :
     Residual.ResidualGeometry.CaseData :=
   ⟨B, I, 0, canonicalFaceRows11 centers⟩

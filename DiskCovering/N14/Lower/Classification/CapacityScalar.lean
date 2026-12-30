@@ -279,15 +279,15 @@ theorem fixed_trig :
   have h4 := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.1.2).1
   have h5 := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.2).1
   have hs1 : (991/1000 : ℝ) ≤ Real.sin (27*Real.pi/50) := by
-    convert h1 using 1 <;> norm_num; ring
+    convert h1 using 1 <;> norm_num; ring_nf
   have hs2 : Real.cos (27*Real.pi/50) ≤ (-1251/10000 : ℝ) := by
-    convert h2 using 1 <;> norm_num; ring
+    convert h2 using 1 <;> norm_num; ring_nf
   have hs3 : (258/1000 : ℝ) ≤ Real.sin (Real.pi/12) := by
-    convert h3 using 1 <;> norm_num; ring
+    convert h3 using 1 <;> norm_num; ring_nf
   have hs4 : (987/1000 : ℝ) ≤ Real.sin (9*Real.pi/20) := by
-    convert h4 using 1 <;> norm_num; ring
+    convert h4 using 1 <;> norm_num; ring_nf
   have hs5 : (809/1000 : ℝ) ≤ Real.sin (3*Real.pi/10) := by
-    convert h5 using 1 <;> norm_num; ring
+    convert h5 using 1 <;> norm_num; ring_nf
   exact ⟨by linarith,by linarith,by linarith,hs4,hs5⟩
 
 theorem support_three_angle (x : ℝ) :

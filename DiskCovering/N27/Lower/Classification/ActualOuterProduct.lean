@@ -69,7 +69,7 @@ end DiskCovering.N27.Lower.Classification.OuterFanProduct
 namespace DiskCovering.N27.Lower.Classification.ActualOuterProduct
 
 open DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier
-open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData DiskCovering.N27.Lower.Classification.ActualSectorIncidence
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence DiskCovering.N27.Lower.Classification.ActualSectorIncidence
 open DiskCovering.N27.Lower.Classification.OuterFanProduct
 open scoped Classical
 noncomputable section
@@ -163,8 +163,6 @@ theorem actual_raw_face_witness
   exact ⟨f,rfl,fun v hv => C.faceWitness_rods f hv⟩
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualOuterProduct
 
@@ -251,10 +249,6 @@ theorem degree_exact (hcount : C.ownerCycle.count = n+1)
       (DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiDegree.neighbors C.centers (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27 C D hsize a)).card := by
   rw [←neighbors_image C D L hcount hsize hp ha hdeep a haI,
     Finset.card_image_of_injective _ (DiskCovering.N27.Lower.Classification.ActualPhaseNetwork.site27_injective C D hsize)]
-
-
-
-
 
 
 end

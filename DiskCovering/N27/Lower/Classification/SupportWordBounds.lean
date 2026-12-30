@@ -173,7 +173,5 @@ theorem actual_word_constraints (hp : DiskCovering.N27.Lower.Classification.Supp
     DiskCovering.N27.Lower.Classification.SupportPatternBounds.actual_cycle_counts C D hp⟩
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.SupportWordBounds

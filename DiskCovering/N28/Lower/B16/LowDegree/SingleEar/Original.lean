@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N28.Lower.B16.LowDegree.SingleEar.Archive
-meta import DiskCovering.N28.Lower.B16.LowDegree.SingleEar.Archive
+public import DiskCovering.N28.Lower.B16.LowDegree.SingleEar.Bundles
+meta import DiskCovering.N28.Lower.B16.LowDegree.SingleEar.Bundles
 
 @[expose] public section
 

@@ -211,4 +211,3 @@ theorem unselected_cap_low_degree_adjacent_positions (S : OriginStar D)
 end B15Ear
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
-

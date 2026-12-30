@@ -256,7 +256,5 @@ theorem every_incident_face_has_consecutive_pair (hd : C.blockDeep.card = 1)
     (actual_face_iff_consecutive C D hd hdeep hn a.val b.val hab).mp ⟨f, hf⟩, hf⟩
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.OneDeepShellOrder

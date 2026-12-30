@@ -1385,4 +1385,3 @@ theorem checked : books.length=30 ∧ books.all DiskCovering.N29.Lower.B17.K10.S
 attribute [irreducible] books
 end DiskCovering.N29.Lower.B17.K10.Single.PairBlocks.Classification.SeventeenTen.SinglePair.Block003
 end
-

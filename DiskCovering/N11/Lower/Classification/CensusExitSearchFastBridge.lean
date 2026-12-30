@@ -6,7 +6,6 @@ public import DiskCovering.N11.Lower.Classification.CensusExitFrontierRuntime
 
 @[expose] public section
 
--- Folded from CensusExitAcceptFast92.lean
 namespace DiskCovering.N11.Lower.Classification.ProofTasks
 
 open DiskCovering.N11.Lower.Classification.CensusData CensusData.Rows92 CensusData.Rows101 CensusData.FarkasRows92 CensusData.FarkasRows101

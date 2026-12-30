@@ -96,4 +96,3 @@ theorem exclude_priced_ear (ordinary ear support : ℝ)
   linarith
 
 end DiskCovering.N21.Lower.Classification.B14EarGrid
-

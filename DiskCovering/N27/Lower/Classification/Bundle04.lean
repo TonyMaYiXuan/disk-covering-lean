@@ -197,12 +197,6 @@ theorem boundary_subset_actualGraph :
     ⟨hh.1,boundary_adjacent C D L j e.1 e.2 hh.1 hh.2⟩
 
 
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualSectorLabels
 end
@@ -312,7 +306,6 @@ theorem actualLink_connected (v : Fin C.siteCount) :
       (triangleLinkGraph (fun f : C.Face => ActualFaceGeometry.Face.linkTriangle f) v).Reachable a b :=
   C.radialDiagram.actualLink_connected C.prepared.general_position.no_three
     C.prepared.general_position.no_four C.prepared.general_position.no_boundary_three v
-
 
 
 end
@@ -726,12 +719,6 @@ theorem interfaceShell_ge_nine_of_shell_rays (hB : C.owners.card ≤ 15)
 
 end
 end ActualCompetitor
-
-
-
-
-
-
 
 
 end DiskCovering.N27.Lower.Classification
@@ -1220,8 +1207,6 @@ theorem blockFillingFaces_subset_blockFaces : C.blockFillingFaces ⊆ C.blockFac
   exact (Finset.mem_filter.mp hfFill).2 he
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualCompetitor
 end
@@ -1501,8 +1486,6 @@ theorem supportEndpoint_second_tail (i : Fin C.boundaryCycleOfBlock.length)
 end
 
 
-
-
 end DiskCovering.N27.Lower.Classification.ActualCompetitor
 end
 
@@ -1647,7 +1630,7 @@ theorem starMass_eq_halfMass (hdeep : C.blockDeep.card = 1) (b c : ℝ)
     have ha : C.starHalfAngle j = 0 :=
       Real.arccos_of_one_le (by linarith)
     rw [starMass, capMass_zero hlarge, ha]
-    ring
+    simp
 
 /-- Full physical weighted-circle budget.  The density is certified once
 for the one actual deep center and used by every shell summand. -/

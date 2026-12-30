@@ -110,4 +110,3 @@ theorem reflected_inputs (angle : ℤ → ℝ) (cut : ℤ)
     dsimp [reflected]; constructor <;> linarith [h.1,h.2]
 
 end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ArcBudget
-

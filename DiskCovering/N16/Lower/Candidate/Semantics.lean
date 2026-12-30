@@ -8,7 +8,7 @@ public import DiskCovering.N16.Lower.Candidate.Lower
 
 /-! N16 names for the shared simplex-Bernstein bridge.
 
-The mathematical content lives in `DiskCovering.Energy.SimplexBernstein`; this
+The mathematical content lives in `DiskCovering.Energy.Simplex.SimplexBernstein`; this
 module keeps the N16 index name and the candidate semantic target, and
 re-exports the shared declarations for existing N16 consumers. -/
 

@@ -23,34 +23,40 @@ KERNEL_DECIDE_RE = re.compile(r"(?<![\w'.!?])decide\s*\+\s*kernel(?![\w'!?])")
 SORRY_RE = re.compile(r"(?<![\w'.!?])(?:sorry|admit)(?![\w'!?])")
 
 
-def classify_file(path: Path, code_lines: list[str], nbytes: int) -> str:
+def classify_file(path: Path, code_lines: list[str], code_bytes: int) -> str:
     stem = path.stem
     max_line = max((len(l) for l in code_lines), default=0)
-    if max_line >= 5000 or (nbytes >= 200_000 and len(code_lines) < 500):
+    if max_line >= 5000 or (code_bytes >= 200_000 and len(code_lines) < 500):
         return "compact_payload"
     if BLOCK_RE.match(stem):
         return "numbered_block"
-    if DATA_NAME_RE.search(stem) and nbytes >= 16_384:
+    if DATA_NAME_RE.search(stem) and code_bytes >= 16_384:
         return "data_table"
     return "proof_logic"
 
 
-def analyze_file(path: Path) -> dict:
+def analyze_file(path: Path, *, check_oleans: bool = False, root: Path = ROOT) -> dict:
     raw = path.read_text(encoding="utf-8", errors="ignore")
     nbytes = path.stat().st_size
     source = mask_trivia(raw, keep_literals=True)
     code_lines = [line.rstrip() for line in source.splitlines() if line.strip()]
+    code_bytes = len("\n".join(code_lines).encode("utf-8"))
     tokens = _mask_non_trivia_spans(mask_trivia(raw))
-    rel_path = path.relative_to(ROOT)
+    has_olean = 0
+    if check_oleans:
+        rel_path = path.relative_to(root)
+        build_lean = root / ".lake" / "build" / "lib" / "lean"
+        has_olean = int((build_lean / rel_path.with_suffix(".olean")).is_file())
     return {
         "bytes": nbytes,
         "raw_lines": len(raw.splitlines()),
         "code_lines": len(code_lines),
-        "role": classify_file(path, code_lines, nbytes),
+        "code_bytes": code_bytes,
+        "role": classify_file(path, code_lines, code_bytes),
         "native_decide": len(NATIVE_RE.findall(tokens)),
         "decide_kernel": len(KERNEL_DECIDE_RE.findall(tokens)),
         "sorry_or_admit": len(SORRY_RE.findall(tokens)),
-        "has_olean": int((BUILD_LEAN / rel_path.with_suffix(".olean")).is_file()),
+        "has_olean": has_olean,
     }
 
 
@@ -73,38 +79,50 @@ def _empty_group() -> dict:
     }
 
 
-def _iter_lean_files():
-    top = ROOT / "DiskCovering.lean"
+def _group_for_path(path: Path, root: Path = ROOT) -> tuple[str, int | None]:
+    if path == root / "DiskCovering.lean":
+        return "Top", None
+    rel = path.relative_to(root / "DiskCovering")
+    first = rel.parts[0]
+    if first == "Results.lean" and len(rel.parts) == 1:
+        return "Top", None
+    m = CASE_RE.fullmatch(Path(first).stem)
+    if m:
+        n = int(m[1])
+        return f"N{n}", n
+    return "Shared", None
+
+
+def _iter_lean_files(root: Path = ROOT):
+    top = root / "DiskCovering.lean"
     if top.is_file():
         yield top
-    yield from sorted(DC.rglob("*.lean"))
+    dc = root / "DiskCovering"
+    if dc.is_dir():
+        yield from sorted(dc.rglob("*.lean"))
 
 
-def collect(max_case: int | None = None):
+def shared_module_names(root: Path = ROOT) -> list[str]:
+    """Return sorted module names for all Shared modules (Basic + 5 shared layers)."""
+    names = []
+    for path in _iter_lean_files(root):
+        group, _ = _group_for_path(path, root)
+        if group == "Shared":
+            names.append(".".join(path.relative_to(root).with_suffix("").parts))
+    return sorted(names)
+
+
+def collect(max_case: int | None = None, *, root: Path = ROOT, check_oleans: bool = False):
     """Return (groups, roles) matching docs/build_pdf.py and CLI reporting."""
     groups = defaultdict(_empty_group)
     roles = defaultdict(lambda: {"files": 0, "raw_lines": 0, "code_lines": 0, "bytes": 0})
 
-    for path in _iter_lean_files():
-        rel_root = path.relative_to(ROOT)
-        if path == ROOT / "DiskCovering.lean":
-            group = "Top"
-        else:
-            rel = path.relative_to(DC)
-            first = rel.parts[0]
-            stem = Path(first).stem
-            m = CASE_RE.fullmatch(stem)
-            if m:
-                n = int(m[1])
-                if max_case is not None and n > max_case:
-                    continue
-                group = f"N{n}"
-            elif len(rel.parts) == 1:
-                group = "Top"
-            else:
-                group = "Shared"
+    for path in _iter_lean_files(root):
+        group, n = _group_for_path(path, root)
+        if n is not None and max_case is not None and n > max_case:
+            continue
 
-        stats = analyze_file(path)
+        stats = analyze_file(path, check_oleans=check_oleans, root=root)
         role = stats["role"]
         r = roles[role]
         r["files"] += 1
@@ -163,7 +181,12 @@ def main():
         }, indent=2))
         return
 
-    scope = f"N1–N{args.max_case} + Shared" if args.max_case else "All staged cases + Shared"
+    if args.max_case is None:
+        scope = "All staged cases + Shared"
+    elif args.max_case <= 0:
+        scope = "Shared + Top only"
+    else:
+        scope = f"N1–N{args.max_case} + Shared"
     print(f"=== DiskCovering 4D Repository Statistics ({scope}) ===")
     print(f"1. Proof & Checker Logic : {proof['files']:,} files | {proof['code_lines']:,} code LOC | {proof['bytes']/1e6:.2f} MB")
     print(f"2. Certificates & Blocks : {payload['files']:,} files | {payload['code_lines']:,} code LOC | {payload['bytes']/1e6:.2f} MB ({100*payload['bytes']/max(total['bytes'],1):.1f}% of bytes)")

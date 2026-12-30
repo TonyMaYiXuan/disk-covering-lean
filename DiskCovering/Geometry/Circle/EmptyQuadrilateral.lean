@@ -271,8 +271,5 @@ theorem screen {n : ℕ} {v : Fin n→Point} {i j k l z : Fin n} {r : ℝ}
     · exact Or.inl hi
 
 
-
-
-
 end
 end DiskCovering.Geometry.Circle.EmptyQuadrilateral

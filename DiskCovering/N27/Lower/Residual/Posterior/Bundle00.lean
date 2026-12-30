@@ -13,6 +13,7 @@ public import DiskCovering.N27.Lower.Residual.PhaseCyclicBounds
 public import DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily
 public import DiskCovering.Exact.Certificate.CompactStream
 public import DiskCovering.N27.Lower.Residual.TrigReconstruct
+public import DiskCovering.N27.Lower.Residual.Posterior.NativeBridge
 
 @[expose] public section
 
@@ -92,6 +93,142 @@ def check {n : Nat} : Packed n → Bool
   | .elementaryMoment physical lp _ => physical.analyticCheck (DiskCovering.N27.Root.upperRadiusQ^2) && lp.check &&
       decide (lp.cap = physical.normalizedCap ∧ ∀ i j, lp.matrix i j = physical.matrix i j)
   | .elementaryRouted c => c.check
+
+@[no_expose, noinline] def seventhAnalyticCheckFast {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) : Bool :=
+  c.data.check &&
+    DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast c.harmonic &&
+    c.elementary.check &&
+    (let (pC, pL, pQ) := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.seventhPolyNative c.elementary
+     let mass := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap
+     DiskCovering.N27.Lower.NativeKernel.homogeneousCheckCore (n + 1) pC pL pQ target mass.lo mass.hi
+       (DiskCovering.N27.Lower.Classification.NativeKernelBridge.flatMat c.matrix)) &&
+    DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.check (n + 1) c.elementary.cap c.normalizedCap &&
+    decide c.Binding
+
+theorem seventhAnalyticCheckFast_eq {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) :
+    seventhAnalyticCheckFast c target = c.analyticCheck target := by
+  unfold seventhAnalyticCheckFast
+    DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate.analyticCheck
+    DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate.homogeneous
+  rw [DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast_eq]
+  have h := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.seventhHomogeneousCheck_eq
+    c.elementary target (DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap) c.matrix
+  dsimp only at h ⊢
+  rw [h]
+
+@[no_expose, noinline] def seventhCheckFast {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) : Bool :=
+  c.data.check &&
+    DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast c.harmonic &&
+    c.elementary.check &&
+    (let (pC, pL, pQ) := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.seventhPolyNative c.elementary
+     let mass := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap
+     DiskCovering.N27.Lower.NativeKernel.homogeneousCheckCore (n + 1) pC pL pQ target mass.lo mass.hi
+       (DiskCovering.N27.Lower.Classification.NativeKernelBridge.flatMat c.matrix)) &&
+    c.copositive.check &&
+    DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.check (n + 1) c.elementary.cap c.normalizedCap &&
+    decide c.Binding
+
+theorem seventhCheckFast_eq {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) :
+    seventhCheckFast c target = c.check target := by
+  unfold seventhCheckFast
+    DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate.check
+    DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate.homogeneous
+  rw [DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast_eq]
+  have h := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.seventhHomogeneousCheck_eq
+    c.elementary target (DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap) c.matrix
+  dsimp only at h ⊢
+  rw [h]
+
+@[no_expose, noinline] def elementaryAnalyticCheckFast {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) : Bool :=
+  c.data.check &&
+    DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast c.harmonic &&
+    c.elementary.check &&
+    (let (pC, pL, pQ) := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.elementaryPolyNative c.elementary
+     let mass := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap
+     DiskCovering.N27.Lower.NativeKernel.homogeneousCheckCore (n + 1) pC pL pQ target mass.lo mass.hi
+       (DiskCovering.N27.Lower.Classification.NativeKernelBridge.flatMat c.matrix)) &&
+    DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.check (n + 1) c.elementary.cap c.normalizedCap &&
+    decide c.Binding
+
+theorem elementaryAnalyticCheckFast_eq {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) :
+    elementaryAnalyticCheckFast c target = c.analyticCheck target := by
+  unfold elementaryAnalyticCheckFast
+    DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate.analyticCheck
+    DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate.homogeneous
+  rw [DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast_eq]
+  have h := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.elementaryHomogeneousCheck_eq
+    c.elementary target (DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap) c.matrix
+  dsimp only at h ⊢
+  rw [h]
+
+@[no_expose, noinline] def elementaryCheckFast {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) : Bool :=
+  c.data.check &&
+    DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast c.harmonic &&
+    c.elementary.check &&
+    (let (pC, pL, pQ) := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.elementaryPolyNative c.elementary
+     let mass := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap
+     DiskCovering.N27.Lower.NativeKernel.homogeneousCheckCore (n + 1) pC pL pQ target mass.lo mass.hi
+       (DiskCovering.N27.Lower.Classification.NativeKernelBridge.flatMat c.matrix)) &&
+    c.copositive.check &&
+    DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.check (n + 1) c.elementary.cap c.normalizedCap &&
+    decide c.Binding
+
+theorem elementaryCheckFast_eq {n f e k r : Nat}
+    (c : DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate n f e k r)
+    (target : ℚ) :
+    elementaryCheckFast c target = c.check target := by
+  unfold elementaryCheckFast
+    DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate.check
+    DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch.Certificate.homogeneous
+  rw [DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast_eq]
+  have h := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.elementaryHomogeneousCheck_eq
+    c.elementary target (DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) c.elementary.cap) c.matrix
+  dsimp only at h ⊢
+  rw [h]
+
+@[no_expose, noinline] def checkFast {n : Nat} : Packed n → Bool
+  | .gram c _ => seventhCheckFast c (DiskCovering.N27.Root.upperRadiusQ^2)
+  | .moment physical lp _ => seventhAnalyticCheckFast physical (DiskCovering.N27.Root.upperRadiusQ^2) && lp.check &&
+      decide (lp.cap = physical.normalizedCap ∧ ∀ i j, lp.matrix i j = physical.matrix i j)
+  | .routed c => seventhAnalyticCheckFast c.physical (DiskCovering.N27.Root.upperRadiusQ^2) &&
+      c.moment.check && decide c.Bindings
+  | .elementaryGram c _ => elementaryCheckFast c (DiskCovering.N27.Root.upperRadiusQ^2)
+  | .elementaryMoment physical lp _ => elementaryAnalyticCheckFast physical (DiskCovering.N27.Root.upperRadiusQ^2) && lp.check &&
+      decide (lp.cap = physical.normalizedCap ∧ ∀ i j, lp.matrix i j = physical.matrix i j)
+  | .elementaryRouted c => elementaryAnalyticCheckFast c.physical (DiskCovering.N27.Root.upperRadiusQ^2) &&
+      c.moment.check && decide c.Bindings
+
+@[csimp] theorem check_eq_fast : @check = @checkFast := by
+  funext n p
+  cases p with
+  | gram c _ => exact (seventhCheckFast_eq c _).symm
+  | moment physical lp _ =>
+      simp only [check, checkFast, seventhAnalyticCheckFast_eq]
+  | routed c =>
+      simp only [check, checkFast,
+        DiskCovering.N27.Lower.Residual.SeventhRoutedMomentPhaseBatch.Certificate.check,
+        seventhAnalyticCheckFast_eq]
+  | elementaryGram c _ => exact (elementaryCheckFast_eq c _).symm
+  | elementaryMoment physical lp _ =>
+      simp only [check, checkFast, elementaryAnalyticCheckFast_eq]
+  | elementaryRouted c =>
+      simp only [check, checkFast,
+        DiskCovering.N27.Lower.Residual.RoutedMomentPhaseBatch.Certificate.check,
+        elementaryAnalyticCheckFast_eq]
 
 end Packed
 
@@ -176,9 +313,23 @@ are materialized before the moment or Gram checker requests an entry. -/
     let m : Rat := 1000000000000000000000000000000
     ((⌊q*m⌋ : Int) : Rat) / m)
 
+def networkNative (n : Nat) (source : Data) : Parser (Network n source) := do
+  let free := source.geometry.N + source.geometry.faces.length
+  let rods ← nat
+  let physicalWidth := rodCount source
+  let rawRod ← vector rods (boundedRod source physicalWidth)
+  let edges ← vector rods (pair (fin (n+1+free)) (fin (n+1+free)))
+  let pairs ← nat
+  let pairVector ← vector pairs (pair (fin (n+1)) (fin (n+1)))
+  let weights := fun i => (source.weightNat (rawRod i) : Rat) / (source.denominator : Rat)
+  let harmonic := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.proposeHarmonicNative
+    edges weights pairVector
+    (Energy.Harmonic.Exact.HarmonicReplay.faceFirstOrder source.geometry.N free)
+  pure ⟨free,rods,pairs,rawRod,harmonic⟩
+
 def recordUsing (deriveMatrix : Bool) (n : Nat) (source auxiliary : Data) : Parser (Packed n) := do
   if source.geometry.B ≠ n+1 ∨ auxiliary.geometry.B ≠ n+1 then reject else do
-    let net ← network n source
+    let net ← networkNative n source
     let seventh ← bool
     let cap ← rat
     let normalizedCap ← rat
@@ -189,7 +340,13 @@ def recordUsing (deriveMatrix : Bool) (n : Nat) (source auxiliary : Data) : Pars
     let ordinary : DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch.Certificate (n+1) net.pairs :=
       ⟨cap,fun i => (pairs i).base,lower,upper⟩
     let matrix ← if deriveMatrix then
-      let table := homogeneousMatrix (if seventh then elementary.polynomial else ordinary.polynomial) cap
+      let mass := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n+1) cap
+      let table := if seventh then
+        DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.seventhHomogeneousMatrix elementary
+          (DiskCovering.N27.Root.upperRadiusQ^2) mass
+      else
+        DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.elementaryHomogeneousMatrix ordinary
+          (DiskCovering.N27.Root.upperRadiusQ^2) mass
       pure table.get
       else fixedMatrix (n+1)
     match ← nat with
@@ -201,8 +358,7 @@ def recordUsing (deriveMatrix : Bool) (n : Nat) (source auxiliary : Data) : Pars
           if strategy.val = 0 then
             if labels i = labels j then matrix i j - (if i = j then epsilon else 0) else 0
           else if i = j then matrix i j - epsilon else min (matrix i j) 0
-        let gram := DiskCovering.N27.Lower.Exact.GramReplay.proposeCached positive (fun i => i)
-          (fun i j => if i = j then 1 else 0)
+        let gram := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.proposeGramIdNative positive
         if seventh then
           let physical : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n net.free net.rods net.pairs (n+1) := {
             data := source, harmonic := net.harmonic, rawRod := net.rawRod,
@@ -742,7 +898,8 @@ def readNetwork (n : Nat) (source : Data) : Reader (Network n source) := fun c =
   let (pairs, c4) ← readNat c3
   let (pairVector, c5) ← readVector pairs (readPair (readFin (n + 1)) (readFin (n + 1))) c4
   let weights := fun i => (source.weightNat (rawRod i) : Rat) / (source.denominator : Rat)
-  let harmonic := Energy.Harmonic.Exact.HarmonicReplay.proposeCached edges weights pairVector
+  let harmonic := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.proposeHarmonicNative
+    edges weights pairVector
     (Energy.Harmonic.Exact.HarmonicReplay.faceFirstOrder source.geometry.N free)
   some (⟨free, rods, pairs, rawRod, harmonic⟩, c5)
 
@@ -851,13 +1008,274 @@ def entryCheck {n : Nat} (extras : Array (Nat × Data)) (r : EntryRow n) : Bool 
   decide (lookupRef n extras r.1 = some r.2.1 ∧ r.2.2.source = r.2.1 ∧ r.2.2.cutRows = 0) &&
     DiskCovering.N27.Lower.Residual.Posterior.checkedPiece r.2.2 (DiskCovering.N27.Root.upperRadiusQ ^ 2)
 
+def readArray {α : Type} (n : Nat) (p : Reader α) : Reader (Array α) := fun c =>
+  let rec go (rem : Nat) (acc : Array α) (cur : Cursor) : Option (Array α × Cursor) :=
+    match rem with
+    | 0 => some (acc, cur)
+    | k + 1 => do
+      let (a, cur') ← p cur
+      go k (acc.push a) cur'
+  go n (Array.emptyWithCapacity n) c
+
+def readNativePriceCode (n m : Nat) : Reader DiskCovering.N27.Lower.NativeKernel.NativePriceCode := fun c => do
+  let (tag, c1) ← readNat c
+  match tag with
+  | 0 =>
+      let (rows, c2) ← readList (readPair (readFin m) readRat) c1
+      some (.explicit (rows.map fun p => (p.1.val, p.2)).toArray, c2)
+  | 1 =>
+      let (k, c2) ← readNat c1
+      let (rows, c3) ← readArray k (readFin m) c2
+      let (cols, c4) ← readArray k (readFin n) c3
+      some (.minor (rows.map Fin.val) (cols.map Fin.val), c4)
+  | _ => none
+
+def readClosurePriceFast (m : Nat) : Reader (Fin m → ℚ) := fun c => do
+  let (rows, c1) ← readList (readFin m) c
+  let tbl := rows.foldl (fun (a : Array ℚ) (j : Fin m) => a.set! j.val (a[j.val]! + 1)) (Array.replicate m 0)
+  some (fun i => tbl[i.val]!, c1)
+
+def readNativeTree (n q m : Nat) (pt12 : Bool) : Nat → Reader DiskCovering.N27.Lower.NativeKernel.NativeTree
+  | 0, _ => none
+  | fuel + 1, c => do
+    let (tag, c1) ← readNat c
+    match tag with
+    | 0 =>
+        let (code, c2) ← readNativePriceCode n (m + q * 2) c1
+        some (.empty code, c2)
+    | 1 =>
+        let (pt, c2) ← readArray n (if pt12 then readRat12 else readRat) c1
+        let (code, c3) ← readNativePriceCode n (m + q * 2) c2
+        some (.tangent pt code, c3)
+    | 2 =>
+        let (coord, c2) ← readFin q c1
+        let (cut, c3) ← readRat c2
+        let (left, c4) ← readNativeTree n q m pt12 fuel c3
+        let (right, c5) ← readNativeTree n q m pt12 fuel c4
+        some (.split coord.val cut left right, c5)
+    | _ => none
+
+structure NativeRecord (n : Nat) where
+  free : Nat
+  rods : Nat
+  pairs : Nat
+  projections : Nat
+  rank : Nat
+  pathRows : Nat
+  cutRows : Nat
+  source : Data
+  rawRod : Fin rods → source.Rod
+  harmonic : Energy.Harmonic.RationalHarmonicCertificate.Certificate (n + 1) free rods pairs
+  model : DiskCovering.N27.Lower.Residual.PhaseLeaf.CosineData n pairs
+  v : Fin projections → DiskCovering.N27.Lower.Residual.PhaseLeaf.QVec n
+  beta : Fin projections → ℚ
+  rootBox : DiskCovering.N27.Lower.Residual.ProjectionCover.Box projections
+  keep : Fin rank → Fin n
+  lift : Fin rank → DiskCovering.N27.Lower.Residual.PhaseLeaf.QVec n
+  augmentation : Data
+  transport : DiskCovering.N27.Lower.Residual.ActualAugmentation.Certificate source augmentation
+  rules : Fin pathRows → Rule augmentation (n + 1)
+  cuts : Fin cutRows → DiskCovering.N27.Lower.Exact.PhaseDifference.Difference (n + 1)
+  system : DiskCovering.Exact.Interval.AffineBound.System n (pathRows + cutRows)
+  phaseLower : Fin pairs → Fin (pathRows + cutRows) → ℚ
+  phaseUpper : Fin pairs → Fin (pathRows + cutRows) → ℚ
+  projLowerCode : Fin projections → DiskCovering.N27.Lower.NativeKernel.NativePriceCode
+  projUpperCode : Fin projections → DiskCovering.N27.Lower.NativeKernel.NativePriceCode
+  tree : DiskCovering.N27.Lower.NativeKernel.NativeTree
+  scale : ℤ
+
+def NativeRecord.toPacked {n : Nat} (r : NativeRecord n)
+    (phase : DiskCovering.N27.Lower.Residual.SourceChecker.Source n r.pairs r.projections r.rank (r.pathRows + r.cutRows)) :
+    DiskCovering.N27.Lower.Residual.PhaseBatch.Packed where
+  dimension := n
+  free := r.free
+  rods := r.rods
+  pairs := r.pairs
+  projections := r.projections
+  rank := r.rank
+  pathRows := r.pathRows
+  cutRows := r.cutRows
+  source := r.source
+  physical := {
+    data := r.source
+    harmonic := r.harmonic
+    rawRod := r.rawRod
+    vertex := fun i => DiskCovering.N27.Lower.Residual.CompactPath.vertex r.source i.val
+    phase := phase }
+  augmentation := r.augmentation
+  transport := r.transport
+  rules := r.rules
+  cuts := r.cuts
+  scale := r.scale
+
+def NativeRecord.emptyPhase {n : Nat} (r : NativeRecord n) :
+    DiskCovering.N27.Lower.Residual.SourceChecker.Source n r.pairs r.projections r.rank (r.pathRows + r.cutRows) :=
+  { model := r.model
+    vector := r.v
+    rootBox := r.rootBox
+    system := r.system
+    projectionLower := fun _ => ⟨fun _ => 0, fun _ => 0⟩
+    projectionUpper := fun _ => ⟨fun _ => 0, fun _ => 0⟩
+    phaseLower := fun _ => ⟨fun _ => 0, fun _ => 0⟩
+    phaseUpper := fun _ => ⟨fun _ => 0, fun _ => 0⟩
+    tree := .leaf (.empty ⟨fun _ => 0, fun _ => 0⟩) }
+
+def readNativeRecord (n : Nat) (source : Data) (pt12 : Bool) : Reader (NativeRecord n) := fun c => do
+  if source.geometry.B ≠ n + 1 then none else do
+    let (net, c1) ← readNetwork n source c
+    let free := net.free
+    let rods := net.rods
+    let pairs := net.pairs
+    let rawRod := net.rawRod
+    let harmonic := net.harmonic
+    let pairVector := harmonic.pairs
+    let (projections, c2) ← readNat c1
+    let (rank, c3) ← readNat c2
+    let (lo, c4) ← readVector pairs readRat c3
+    let (hi, c5) ← readVector pairs readRat c4
+    let (curvature, c6) ← readVector pairs readRat c5
+    let (v, c7) ← readVector projections (readVector n readRat) c6
+    let (beta, c8) ← readVector projections readRat c7
+    let (rootBox, c9) ← readVector projections readBound c8
+    let (keep, c10) ← readVector rank (readFin n) c9
+    let (lift, c11) ← readVector rank (readVector n readRat) c10
+    let (augmentation, c12) ← readData c11
+    let originalWidth := rodCount source
+    let augmentedWidth := rodCount augmentation
+    let (recipes, c13) ← readList (readRecipeWithCount source originalWidth) c12
+    let (oldIndices, c14) ← readVector augmentedWidth.val (readBoundedRod source originalWidth) c13
+    let oldRod : augmentation.Rod → source.Rod :=
+      fun i => oldIndices (Fin.cast augmentedWidth.property.symm i)
+    let (pathRows, c15) ← readNat c14
+    let (rules, c16) ← readVector pathRows (readRuleWithCount augmentation augmentedWidth (n + 1)) c15
+    let (cutRows, c17) ← readNat c16
+    let (cuts, c18) ← readVector cutRows (readDifference (n + 1)) c17
+    let row : Fin (pathRows + cutRows) → DiskCovering.N27.Lower.Exact.PhaseDifference.Difference (n + 1) :=
+      Fin.addCases (fun i => (rules i).row) cuts
+    let (boxes, c19) ← readVector n readBound c18
+    let system : DiskCovering.Exact.Interval.AffineBound.System n (pathRows + cutRows) := {
+      A := fun i j => -DiskCovering.N27.Lower.Residual.SourcePhysical.frequency ((row i).left, (row i).right) j
+      rhs := fun i => -(row i).upper
+      box := boxes }
+    let hwArr := Array.ofFn fun j : Fin pairs =>
+      DiskCovering.N27.Lower.NativeKernel.hessianBoundLoNative (harmonic.coefficients j) (curvature j)
+    let model : DiskCovering.N27.Lower.Residual.PhaseLeaf.CosineData n pairs := {
+      frequency := fun i => DiskCovering.N27.Lower.Residual.SourcePhysical.frequency (pairVector i)
+      weight := harmonic.coefficients
+      lo := lo
+      hi := hi
+      curvature := curvature
+      point := fun _ => 0
+      cosine := fun _ => ⟨0, 0⟩
+      sine := fun _ => ⟨0, 0⟩
+      hessianWeight := fun j => hwArr[j.val]! }
+    let (phaseLower, c20) ← readVector pairs (readClosurePriceFast (pathRows + cutRows)) c19
+    let (phaseUpper, c21) ← readVector pairs (readClosurePriceFast (pathRows + cutRows)) c20
+    let (projectionLowerCode, c22) ← readVector projections (readNativePriceCode n (pathRows + cutRows)) c21
+    let (projectionUpperCode, c23) ← readVector projections (readNativePriceCode n (pathRows + cutRows)) c22
+    let (fuel, c24) ← readNat c23
+    let (tree, c25) ← readNativeTree n projections (pathRows + cutRows) pt12 fuel c24
+    some ({
+      free := free, rods := rods, pairs := pairs,
+      projections := projections, rank := rank, pathRows := pathRows, cutRows := cutRows,
+      source := source, rawRod := rawRod, harmonic := harmonic,
+      model := model, v := v, beta := beta, rootBox := rootBox, keep := keep, lift := lift,
+      augmentation := augmentation,
+      transport := ⟨fun i => recipes.getD i (.original (.face 0)), oldRod⟩,
+      rules := rules, cuts := cuts, system := system,
+      phaseLower := phaseLower, phaseUpper := phaseUpper,
+      projLowerCode := projectionLowerCode, projUpperCode := projectionUpperCode,
+      tree := tree, scale := 1000000000000 }, c25)
+
+abbrev NativeEntryRow (n : Nat) := Nat × Data × NativeRecord n
+
+def readNativeEntry (n : Nat) (extras : Array (Nat × Data)) (pt12 : Bool) : Reader (NativeEntryRow n) := fun c => do
+  let (key, c1) ← readNat c
+  let some source := lookupRef n extras key | none
+  let (p, c2) ← readNativeRecord n source pt12 c1
+  some ((key, source, p), c2)
+
+def readNativeBlock (n : Nat) (extras : Array (Nat × Data)) (payload : Payload) :
+    Option (List (NativeEntryRow n)) :=
+  parse payload fun c => do
+    let (version, c1) ← readNat c
+    let (owner, c2) ← readNat c1
+    let (flags, c3) ← readNat c2
+    let (count, c4) ← readNat c3
+    let pt12 := (flags &&& 1) != 0
+    if version = 1 ∧ owner = n + 1 ∧ 1 ≤ count then
+      readMany (readNativeEntry n extras pt12) count c4
+    else none
+
+@[no_expose, noinline] def nativeRecordCheck {n : Nat} (r : NativeRecord n) (target : ℚ) : Bool :=
+  let dummy := r.toPacked r.emptyPhase
+  let old := DiskCovering.N27.Lower.Residual.PhaseBatchReplay.materialize r.source.geometry
+  let new := DiskCovering.N27.Lower.Residual.PhaseBatchReplay.materialize r.augmentation.geometry
+  let vtx := fun i : Fin (n + 1 + r.free) => DiskCovering.N27.Lower.Residual.CompactPath.vertex r.source i.val
+  decide (n = 15 ∨ n = 16) &&
+  r.source.check &&
+  DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast r.harmonic &&
+  DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.ordinarySourceCheckNative target
+    r.model r.v r.beta r.rootBox r.keep r.lift r.system
+    r.phaseLower r.phaseUpper r.projLowerCode r.projUpperCode r.tree &&
+  decide ((∀ e, (vtx (r.harmonic.edges e).1, vtx (r.harmonic.edges e).2) =
+      DiskCovering.N27.Lower.Residual.PhaseBatchReplay.ends old (r.rawRod e) ∧
+      r.source.Required (r.rawRod e) ∧
+      r.harmonic.weights e = (r.source.weightNat (r.rawRod e) : ℚ) / (r.source.denominator : ℚ)) ∧
+    (∀ i, vtx (Fin.castAdd r.free i) = .inl (.anchor i.val)) ∧
+    (∀ e, r.model.frequency e = DiskCovering.N27.Lower.Residual.SourcePhysical.frequency (r.harmonic.pairs e) ∧
+      r.model.weight e = r.harmonic.coefficients e)) &&
+  DiskCovering.N27.Lower.Residual.PhaseBatchReplay.bounds dummy.pathCertificate new dummy.pathCertificate.closure &&
+  DiskCovering.N27.Lower.Residual.PhaseBatchReplay.augment old new r.transport
+
+def nativeEntryCheck {n : Nat} (extras : Array (Nat × Data)) (r : NativeEntryRow n) : Bool :=
+  decide (lookupRef n extras r.1 = some r.2.1 ∧ r.2.2.source = r.2.1 ∧ r.2.2.cutRows = 0) &&
+    nativeRecordCheck r.2.2 (DiskCovering.N27.Root.upperRadiusQ ^ 2)
+
+theorem nativeRecord_excluded {n : Nat} (r : NativeRecord n)
+    (h : nativeRecordCheck r (DiskCovering.N27.Root.upperRadiusQ ^ 2) = true) (hCut : r.cutRows = 0) :
+    DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily.Excluded n r.source := by
+  unfold nativeRecordCheck at h
+  dsimp only at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  rcases h with ⟨⟨⟨⟨⟨⟨hn, hData⟩, hHarm⟩, hSrc⟩, hBind⟩, hBounds⟩, hAug⟩
+  obtain ⟨phase, hM, hS, hPhaseCheck⟩ :=
+    DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.ordinarySourceCheckNative_sound
+      (DiskCovering.N27.Root.upperRadiusQ ^ 2) r.model r.v r.beta r.rootBox r.keep r.lift r.system
+      r.phaseLower r.phaseUpper r.projLowerCode r.projUpperCode r.tree hSrc
+  let packed := r.toPacked phase
+  have hHarmC : Energy.Harmonic.RationalHarmonicCertificate.checkCached r.harmonic = true := by
+    rw [Energy.Harmonic.RationalHarmonicCertificate.checkCached_eq,
+      ← DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.checkHarmonicFast_eq]
+    exact hHarm
+  have hPathEq : packed.pathCertificate = (r.toPacked r.emptyPhase).pathCertificate := by
+    unfold DiskCovering.N27.Lower.Residual.PhaseBatch.Packed.pathCertificate
+    simp [packed, NativeRecord.toPacked, NativeRecord.emptyPhase, hM, hS]
+  have hReplay : DiskCovering.N27.Lower.Residual.PhaseBatchReplay.check packed (DiskCovering.N27.Root.upperRadiusQ ^ 2) = true := by
+    unfold DiskCovering.N27.Lower.Residual.PhaseBatchReplay.check
+      DiskCovering.N27.Lower.Residual.PhaseBatchReplay.physical
+    simp only [Bool.and_eq_true, decide_eq_true_eq]
+    refine ⟨⟨⟨⟨hData, hHarmC⟩, hPhaseCheck⟩, ?_⟩, ⟨⟨?_, hAug⟩, Or.inl rfl⟩⟩
+    · simpa only [packed, NativeRecord.toPacked, hM] using hBind
+    · exact (congrArg (fun s : DiskCovering.N27.Lower.Residual.PhaseBatchDomain.Certificate n r.pathRows r.cutRows r.pairs =>
+        DiskCovering.N27.Lower.Residual.PhaseBatchReplay.bounds s
+          (DiskCovering.N27.Lower.Residual.PhaseBatchReplay.materialize s.data.geometry) s.closure) hPathEq).trans hBounds
+  have hCheck : packed.check (DiskCovering.N27.Root.upperRadiusQ ^ 2) = true := by
+    rw [← DiskCovering.N27.Lower.Residual.PhaseBatchReplay.check_eq packed (DiskCovering.N27.Root.upperRadiusQ ^ 2)]
+    · exact hReplay
+    · rcases hn with rfl | rfl
+      · exact SourcePathDomain.Cyclic.check_sixteen
+      · exact DiskCovering.N27.Lower.Residual.PhaseBatch.check_seventeen
+  intro R C hcount frame hframe I
+  exact DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily.ordinary packed hCheck hCut C hcount frame hframe I
+
 def accepts (n : Nat) (extras : Array (Nat × Data)) (payload : Payload)
     (keys : List Nat) : Bool :=
-  match readBlock n extras payload with
+  match readNativeBlock n extras payload with
   | none => false
   | some rows =>
       decide (rows.map Prod.fst = keys) &&
-      rows.all (entryCheck extras) &&
+      rows.all (nativeEntryCheck extras) &&
       keys.all (fun k => (lookupRef n extras k).isSome)
 
 abbrev Paid (n : Nat) := { d : DiskCovering.N27.Lower.Residual.Data // DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily.Excluded n d }
@@ -869,7 +1287,7 @@ theorem ref_excluded {n : Nat} (extras : Array (Nat × Data)) (payload : Payload
     (keys : List Nat) (h : accepts n extras payload keys = true)
     {k : Nat} (hk : k ∈ keys) {d : Data} (hd : lookupRef n extras k = some d) :
     DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily.Excluded n d := by
-  cases hb : readBlock n extras payload with
+  cases hb : readNativeBlock n extras payload with
   | none => simp [accepts, hb] at h
   | some rows =>
     rw [accepts, hb] at h
@@ -879,13 +1297,12 @@ theorem ref_excluded {n : Nat} (extras : Array (Nat × Data)) (payload : Payload
     rw [← hmap] at hk
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hk
     have hrOk := List.all_eq_true.mp h2.2 r hr
-    unfold entryCheck at hrOk
+    unfold nativeEntryCheck at hrOk
     have hLeft := (Bool.and_eq_true_iff.mp hrOk).1
     have hPiece := (Bool.and_eq_true_iff.mp hrOk).2
     obtain ⟨hRef, hSrc, hCut⟩ := of_decide_eq_true hLeft
-    rw [DiskCovering.N27.Lower.Residual.Posterior.checkedPiece_eq] at hPiece
     have hEx : DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily.Excluded n r.2.2.source :=
-      DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily.ordinary r.2.2.packed hPiece hCut
+      nativeRecord_excluded r.2.2 hPiece hCut
     have hdEq : r.2.1 = d := by
       have : some r.2.1 = some d := hRef.symm.trans hd
       exact Option.some.inj this
@@ -896,7 +1313,7 @@ theorem ref_excluded {n : Nat} (extras : Array (Nat × Data)) (payload : Payload
 def buildCachedEntries (n : Nat) (extras : Array (Nat × Data)) (payload : Payload)
     (keys : List Nat) (h : accepts n extras payload keys = true) : Array (Nat × Cached n) :=
   let hSomeAll : keys.all (fun k => (lookupRef n extras k).isSome) = true := by
-    cases hb : readBlock n extras payload with
+    cases hb : readNativeBlock n extras payload with
     | none => simp [accepts, hb] at h
     | some rows =>
       rw [accepts, hb] at h

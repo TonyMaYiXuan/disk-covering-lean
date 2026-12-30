@@ -64,7 +64,7 @@ theorem used_arc_budget (hr : D.rho ≤ comparisonRadius) :
 theorem excludes_with_repetitions (hr : D.rho ≤ comparisonRadius)
     (hw : (∑ i : Fin S.size, DiskCovering.Geometry.Basic.SignedAngle.turn (D.center (S.vertex i))
       (D.center (S.vertex (finRotate S.size i)))) = 1)
-    (i : Fin 68) (hb : D.B ≤ (capacityRow i).B) 
+    (i : Fin 68) (hb : D.B ≤ (capacityRow i).B)
     (hc : (capacityRow i).groups = (used D S).card)
     (budget : (repeated D S).card ≤ min (capacityRow i).groups ((capacityRow i).shells-(capacityRow i).groups)) : False := by
   classical

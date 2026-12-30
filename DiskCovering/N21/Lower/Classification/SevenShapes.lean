@@ -127,4 +127,3 @@ theorem classify_original (faces : Family)
   exact ⟨g,offset,reversed,by simpa only [kernel_original g] using h⟩
 
 end DiskCovering.N21.Lower.Classification.SevenShapes
-

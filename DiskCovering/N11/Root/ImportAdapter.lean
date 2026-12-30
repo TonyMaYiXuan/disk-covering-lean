@@ -204,7 +204,11 @@ theorem interior_contacts (z : Parameters) (hz : z.Regular) :
   all_goals nlinarith only [hxy,hef,hhd]
 
 /-- All 45 rods in the exact imported topology, not a sample of contacts.
-Chart regularity and closure still need to be proved at candidateParameters. -/
+At `candidateParameters`, regularity is proved by
+`RootCertificate11.candidateParameters_regular_of_check` (and on the jet chart
+by `RootJet11.actual_regularity`), and closure is proved by
+`RootDualClosureActual11.dualClosure_actual` together with
+`RootJet11.scalar_closure_of_dual_closure`. -/
 theorem all_source_contacts (z : Parameters) (hz : z.Regular) (hG : z.closure = 0)
     (i : Fin 45) :
     sqDist (z.nodes (sourceEdges i).1) (z.nodes (sourceEdges i).2) = 1 := by

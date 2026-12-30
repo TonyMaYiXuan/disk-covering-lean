@@ -238,7 +238,5 @@ theorem premises {B k : ℕ} (frame : Energy.Graph.Exact.CyclicAngleTransport.Da
   exact h e he
 
 
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseFrame

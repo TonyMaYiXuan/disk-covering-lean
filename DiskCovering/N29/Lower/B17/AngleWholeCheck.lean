@@ -69,10 +69,12 @@ def book (t : Valence.B17Unit22.ValenceBudget.Refit.Policy) (w : List Int) := ma
 
 def chartCheck (p : Valence.B17Unit22.ValenceBudget.Grid.Terms × Int) : Bool := p.1.bound p.2
 
-def routeCheck (p : Nat × Nat) : Bool :=
-  match words[p.1]? with
-  | some w => Valence.B17Unit22.ValenceBudget.Refit.remaining w p.1 && decide (p.2 < policies.size) && book (plan p.2) w
+def routeCheckAt (i k : Nat) (o : Option (List Int)) : Bool :=
+  match o with
+  | some w => Valence.B17Unit22.ValenceBudget.Refit.remaining w i && decide (k < policies.size) && book (plan k) w
   | none => false
+
+def routeCheck (p : Nat × Nat) : Bool := routeCheckAt p.1 p.2 words[p.1]?
 
 def checkSlice {α : Type} (xs : List α) (p : α → Bool) (width block : ℕ) : Bool :=
   ((xs.drop (width * block)).take width).all p

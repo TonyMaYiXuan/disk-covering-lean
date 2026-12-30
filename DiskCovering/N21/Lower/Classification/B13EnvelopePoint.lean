@@ -179,4 +179,3 @@ theorem point_physical (c : Certificate) (hc : check c = true) :
         (sin_pi_contains c.reference c.sinRef hs).2)
 
 end DiskCovering.N21.Lower.Classification.B13EnvelopePoint
-

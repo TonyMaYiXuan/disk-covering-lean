@@ -50,7 +50,7 @@ theorem address (a : Fin 17→Point) (c : Fin 29→Point) (h : Fin 39→Point) :
   · simp [position,center,show ¬17+i.val<17 by omega,show 17+i.val<46 by omega]
   · simp [position,faceNode,show ¬46+i.val<17 by omega,show ¬46+i.val<46 by omega]
 
-variable {n : ℕ} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim} 
+variable {n : ℕ} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim}
 variable {Q : Finset (Fin n)} {hb : (positiveOwners d).card=17}
 
 def originalAnchor (D : PhysicalDiagram d mark r) (hb : (positiveOwners d).card=17) (i : Fin 17) :=

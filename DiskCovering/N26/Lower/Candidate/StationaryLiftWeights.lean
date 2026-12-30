@@ -71,20 +71,20 @@ theorem frame_solves : frame Root.coordinates *ᵥ orbitWeights Root.coordinates
   solve_of_residual Y defect_small
 
 theorem original_multiplier_box (i : Fin 36) :
-    |multipliers i - (legacyMultiplier i : ℝ)| < 1/10^29 := by
+    |multipliers i - (referenceMultiplier i : ℝ)| < 1/10^29 := by
   have hu := bounded_solution Y reference defect_small shift_small
   have hq := (pi_norm_le_iff_of_nonneg (by norm_num : (0:ℝ) ≤ 2/10^33)).mp hu (contactOrbit i)
   change |orbitWeights Root.coordinates (contactOrbit i) - (orbitMidpoint (contactOrbit i) : ℝ)| ≤ 2/10^33 at hq
-  have hm : (4:ℝ)*(legacyMultiplier i : ℝ) = (orbitMidpoint (contactOrbit i) : ℝ) := by
-    exact_mod_cast legacy_matches i
+  have hm : (4:ℝ)*(referenceMultiplier i : ℝ) = (orbitMidpoint (contactOrbit i) : ℝ) := by
+    exact_mod_cast reference_matches i
   rw [←hm] at hq
   obtain ⟨ha,hb⟩ := _root_.abs_le.mp hq
   unfold multipliers
   exact _root_.abs_lt.mpr ⟨by linarith,by linarith⟩
 
 theorem multiplier_pos (i : Fin 36) : 0 < multipliers i := by
-  have hq : ∀ j : Fin 36, (1/100:ℚ) < legacyMultiplier j := by decide +kernel
-  have hm : (1/100:ℝ) < (legacyMultiplier i : ℝ) := by
+  have hq : ∀ j : Fin 36, (1/100:ℚ) < referenceMultiplier j := by decide +kernel
+  have hm : (1/100:ℝ) < (referenceMultiplier i : ℝ) := by
     have h := (Rat.cast_lt (K := ℝ)).mpr (hq i)
     simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat] using h
   linarith [(_root_.abs_lt.mp (original_multiplier_box i)).1]

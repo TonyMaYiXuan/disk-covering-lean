@@ -153,13 +153,5 @@ theorem actual_covered_excluded {n size : ℕ} {R : ℝ} (C : ActualCompetitor R
     (DiskCovering.N27.Lower.Residual.PhaseClosure.ActualPhaseTarget.realization C D hcount hsize)
 
 
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.FramedSourceFamily

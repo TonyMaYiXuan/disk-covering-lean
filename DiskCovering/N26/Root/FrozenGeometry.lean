@@ -10,7 +10,7 @@ noncomputable section
 
 /-- Rational midpoint entries of the first 52 frozen coordinates in their physical order.
 The omitted physical coordinate is C₀.y, which is identically zero. -/
-def legacyMidpoint : Fin 52 → ℚ :=
+def referenceMidpoint : Fin 52 → ℚ :=
   (fun k => match k.val with
   | 0 => 97206783074331876795589151261972427239205274657942089616329923317/100000000000000000000000000000000000000000000000000000000000000000
   | 1 => 76080252609136199313664297433802986386521035980977622404981580439/100000000000000000000000000000000000000000000000000000000000000000
@@ -65,7 +65,7 @@ def legacyMidpoint : Fin 52 → ℚ :=
   | 50 => 0
   | _ => 5508413243397857591716321242918953166881139880671474934307907411/100000000000000000000000000000000000000000000000000000000000000000)
 
-def legacyValue (z : Variables) : Fin 52 → ℝ :=
+def referenceValue (z : Variables) : Fin 52 → ℝ :=
   let cs := centersAt z
   (fun k => match k.val with
   | 0 => (cs 0).1
@@ -121,7 +121,7 @@ def legacyValue (z : Variables) : Fin 52 → ℝ :=
   | 50 => (cs 25).2
   | _ => z 2)
 
-private theorem legacy_component {a : Bounds} {v : ℝ} {m : ℚ} (h : Contains a v)
+private theorem reference_component {a : Bounds} {v : ℝ} {m : ℚ} (h : Contains a v)
     (hl : m-1/10^29 < a.lo) (hu : a.hi < m+1/10^29) :
     |v-(m : ℝ)| < 1/10^29 := by
   apply _root_.abs_lt.mpr
@@ -344,60 +344,60 @@ private theorem ge100 : Contains gb100 (w100 coordinates) := bsub (by decide +ke
 
 set_option maxHeartbeats 1600000 in
 theorem original_geometry_box (i : Fin 52) :
-    |legacyValue coordinates i - (legacyMidpoint i : ℝ)| < 1/10^29 := by
+    |referenceValue coordinates i - (referenceMidpoint i : ℝ)| < 1/10^29 := by
   fin_cases i
-  · exact legacy_component ge6 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge9 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge16 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge48 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge49 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge83 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge84 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge100 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge83) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge84 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge48) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge49 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge9) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge16 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge6) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge9) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge16) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge48) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge49) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge83) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge84) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge100) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge83 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge84) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge48 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge49) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge9 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge16) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge0 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge18 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge24 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge29 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge18) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge24 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge0) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge18) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge24) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge29) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge18 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge24) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge1 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component (negBounds_contains ge1) (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge25 (by decide +kernel) (by decide +kernel)
-  · exact legacy_component ge2 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge6 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge9 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge16 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge48 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge49 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge83 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge84 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge100 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge83) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge84 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge48) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge49 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge9) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge16 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge6) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge9) (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge16) (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge48) (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge49) (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge83) (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge84) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge100) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge83 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge84) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge48 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge49) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge9 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge16) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge0 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge18 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge24 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge29 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge18) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge24 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge0) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge18) (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge24) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge29) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge18 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge24) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge1 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component (negBounds_contains ge1) (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge25 (by decide +kernel) (by decide +kernel)
+  · exact reference_component ge2 (by decide +kernel) (by decide +kernel)
 
 end
 end DiskCovering.N26.Root.Tape

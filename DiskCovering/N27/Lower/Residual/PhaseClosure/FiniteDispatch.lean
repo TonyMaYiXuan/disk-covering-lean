@@ -112,10 +112,4 @@ theorem covered_excluded {n m count exits : ℕ} (domain : Fin count → Target 
   mono (checkCover_sound domain allowed exit select hc i hi) (he (select i))
 
 
-
-
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.FiniteDispatch

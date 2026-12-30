@@ -30,8 +30,14 @@ EXEMPT_CASE_EXPORTS = {
 }
 TOP_REPO_FILES = {Path("DiskCovering.lean"), Path("DiskCovering/Results.lean")}
 EXPORTS = {"Configuration", "Root.RadiusBounds", "Upper", "Upper.Bound", "Upper.Cover", "Completion"}
-HISTORY = re.compile(r"Stage\d+|Legacy|Round\d+|Cloud(?![a-z])")
-VERSIONED_BK = re.compile(r"^[BK]\d+(?:Actual|Clean|New|V\d+)")
+HISTORY = re.compile(
+    r"Stage\d+|Legacy|Round\d+|Cloud(?![a-z])|Archive|Handoff|Draft|WIP|Scratch|Stub|Hack|Debug|Tmp|Backup|Bak(?![a-z])|PTAssembly|FinalWire|plugs_into"
+)
+VERSIONED_BK_STRICT = re.compile(r"^[BK]\d+(?:Actual|Clean|New|V\d+)")
+VERSIONED_BK = re.compile(r"^[BK]\d+(?:[A-Z][a-z]+)*(?:Actual|Clean|New|Old|Final|Extra|V\d+)")
+BANNED_DECL_NAME = re.compile(
+    r"(?i)(?:(?<![a-z0-9])(?:legacy|dummy)(?![a-z0-9])|legacy(?=[A-Z_])|dummy(?=[A-Z_])|PTAssembly|FinalWire|plugs_into)"
+)
 BARE_CARDINAL_K_DIRS = {
     "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
     "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty",
@@ -94,7 +100,7 @@ BARE_OPEN_CLASSICAL = re.compile(
 )
 NATIVE = re.compile(r"(?<![\w'.!?])native_decide(?![\w'!?])")
 FIN_CASES_FANOUT = re.compile(
-    r"(?<![\w'.!?])fin_cases\b[^;\n]*<\s*;\s*>\s*(?:[^;\n]*<\s*;\s*>\s*)*native_decide(?![\w'!?])"
+    r"(?<![\w'.!?])fin_cases\b[^;\n]*<\s*;\s*>[^\n]{0,200}?(?:native_decide|decide\s*\+\s*native)(?![\w'!?])"
 )
 AUTO_IMPLICIT_REDUNDANT = re.compile(r"^[ \t]*set_option\s+autoImplicit\s+false[ \t]*$", re.MULTILINE)
 LINTER_FALSE = re.compile(r"(?<![\w'.!?])set_option\s+(linter\.[A-Za-z0-9_.]+)\s+false(?![\w'!?])")
@@ -111,7 +117,34 @@ SCOPE_CMD = re.compile(
     re.MULTILINE,
 )
 DUP_RADIUS_BOUNDS = re.compile(r"^[ \t]*(?:(?:public|private|protected)\s+)*(?:theorem|lemma)\s+radius_bounds\b", re.MULTILINE)
-LEAK_RE = re.compile(r"(?:cases/\d+/|theory/|Lean4/|\b[a-zA-Z0-9_]+\.py\b)")
+_LEAK_SUBSTRS = (
+    "cases/", "theory/", "Lean4/", ".py",
+    "/Volumes/", "/Users/", "/content/", "/tmp/", "/home/", "W/DiskCovering/",
+    ".olean", 'declarations ["', "Paste inside", "Type Mismatch #", "BUG-FIXED",
+    "GAP #", "zero edits", "Folded from", ".md", ".json.gz", "``",
+)
+_LEAK_CI_SUBSTRS = (
+    "not compiled", "uncompiled", "not been compiled", "without running lean",
+    "without running `lake", "authored without", "no lean process", "no lean execution",
+    "authoring session", "authoring environment", "source proposal", "proposal bundle",
+    "not editable here", "wiring remains open", "unfinished certificate layer",
+    "still needs measurement",
+)
+LEAK_RE = re.compile(
+    r"(?:cases/\d+/|theory/|Lean4/|\b[a-zA-Z0-9_]+\.py\b|"
+    r"/Volumes/|/Users/|/content/|/tmp/|/home/|W/DiskCovering/|"
+    r"\.olean\b|declarations\s+\[\"|Paste inside|Type Mismatch #|BUG-FIXED|GAP #|zero edits|Folded from|"
+    r"\b[a-zA-Z0-9_/-]+\.md\b|\.json\.gz\b|(?<!`)``(?!`))"
+)
+LEAK_CI_RE = re.compile(
+    r"\b(?:not compiled|uncompiled|not been compiled|without running lean|"
+    r"without running `lake|authored without|no lean process|no lean execution|"
+    r"authoring session|authoring environment|source proposal|proposal bundle|"
+    r"not editable here|wiring remains open|unfinished certificate layer|"
+    r"still needs measurement)\b",
+    re.IGNORECASE,
+)
+DC_COMMENT_REF = re.compile(r"(?<![\w.])(DiskCovering(?:\.[A-Z][A-Za-z0-9_]*)+)(?![\w])")
 COMMENT_TOK = re.compile(r'/\-|--|r\#*"|"|«')
 CHAR_LIT = re.compile(r"(?<![\w'])\'(?:[^\'\\\n]|\\.)\'")
 
@@ -263,14 +296,120 @@ def iter_comments(source):
 
 
 def iter_comment_leaks(source, public_scripts=()):
-    """Yield (offset, snippet) for internal research-repo paths appearing in comments."""
-    if not (".py" in source or "cases/" in source or "theory/" in source or "Lean4/" in source):
-        return
-    if not LEAK_RE.search(source):
+    """Yield (offset, snippet) for internal research-repo paths or leaked notes in comments."""
+    has_cs = any(tok in source for tok in _LEAK_SUBSTRS) and bool(LEAK_RE.search(source))
+    low = source.lower()
+    has_ci = any(tok in low for tok in _LEAK_CI_SUBSTRS) and bool(LEAK_CI_RE.search(source))
+    if not has_cs and not has_ci:
         return
     for start, chunk in iter_comments(source):
-        if LEAK_RE.search(chunk) and not any(pub in chunk for pub in public_scripts):
+        cs_hit = has_cs and bool(LEAK_RE.search(chunk)) and not any(pub in chunk for pub in public_scripts)
+        ci_hit = has_ci and bool(LEAK_CI_RE.search(chunk))
+        if cs_hit or ci_hit:
             yield start, chunk.strip().splitlines()[0][:80]
+
+
+def _dc_ref_exists(ref, chunk, end_pos, all_modules, all_dirs, root, ns_cache):
+    parts = ref.split(".")
+    if len(parts) < 2 or parts[0] != "DiskCovering":
+        return True
+    if parts[1] in ("Results", "Basic"):
+        return True
+    if chunk[end_pos : end_pos + 2] == ".*" and ref in all_dirs:
+        return True
+    m_case = CASE.fullmatch(parts[1])
+    if m_case:
+        n = int(m_case[1])
+        if len(parts) == 2:
+            return f"DiskCovering.N{n}" in all_modules
+        if any(".".join(parts[:k]) in all_modules for k in range(3, len(parts) + 1)):
+            return True
+        if len(parts) == 3 and (
+            parts[2] in ("Lower", "Root", "Upper", f"optimalRadius_{n}") or parts[2][:1].islower()
+        ):
+            return True
+        if len(parts) == 4 and parts[2] in ("Root", "Lower", "Upper") and parts[3][:1].islower():
+            return True
+    elif any(".".join(parts[:k]) in all_modules for k in range(2, len(parts) + 1)):
+        return True
+    # Fallback for real namespaces / declarations whose parent directory exists (e.g.
+    # `DiskCovering.Energy.Schur.Exact.HermitianSchur` in `HermitianSchur.lean`, or
+    # `DiskCovering.Proof.NoStrictCover` in `StrictCompetitor.lean`).
+    if root is not None:
+        search_dir = None
+        for k in range(len(parts) - 1, 1, -1):
+            pfx = ".".join(parts[:k])
+            if pfx in all_dirs:
+                search_dir = root.joinpath(*parts[:k])
+                break
+        if search_dir is not None:
+            if search_dir not in ns_cache:
+                decls = set()
+                # Search only inside this directory (excluding sub-dirs that belong to separate deeper cases).
+                for p in search_dir.glob("*.lean"):
+                    txt = p.read_text(encoding="utf-8", errors="ignore")
+                    if ref.split(".")[0] == "DiskCovering":
+                        if "namespace" in txt:
+                            for m_ns in re.finditer(r"(?m)^\s*namespace\s+(DiskCovering(?:\.[A-Za-z0-9_]+)+)", txt):
+                                decls.add(m_ns.group(1))
+                        if len(parts) >= 3:
+                            for m_d in re.finditer(
+                                r"(?m)^\s*(?:@\[[^\]]*\]\s*)*(?:(?:public|private|protected|noncomputable|meta)\s+)*"
+                                r"(?:def|theorem|lemma|abbrev|structure|class|inductive)\s+([A-Za-z0-9_']+)",
+                                txt,
+                            ):
+                                decls.add(m_d.group(1))
+                ns_cache[search_dir] = decls
+            decls = ns_cache[search_dir]
+            # Check exact namespace prefix OR declaration name directly under the directory's namespace.
+            if any(".".join(parts[:k]) in decls for k in range(2, len(parts) + 1)):
+                return True
+            parent_ns = ".".join(search_dir.relative_to(root).parts)
+            if len(parts) >= 2 and ".".join(parts[:-1]) == parent_ns and parts[-1] in decls:
+                return True
+    return False
+
+
+def iter_broken_dc_comment_refs(source, all_modules, all_dirs=(), root=None, ns_cache=None):
+    """Yield (offset, ref) for non-existent `DiskCovering.*` module paths cited in comments."""
+    if not all_modules or "DiskCovering." not in source:
+        return
+    if ns_cache is None:
+        ns_cache = {}
+    for start, chunk in iter_comments(source):
+        for m in DC_COMMENT_REF.finditer(chunk):
+            ref = m.group(1)
+            if not _dc_ref_exists(ref, chunk, m.end(), all_modules, all_dirs, root, ns_cache):
+                yield start + m.start(), ref
+
+
+def check_whitespace_hygiene(path, raw_source, issue):
+    """Report trailing whitespace, 4+ consecutive blank lines, and trailing EOF blank lines."""
+    lines = raw_source.split("\n")
+    trailing_lines = [i for i, line in enumerate(lines, 1) if line.endswith((" ", "\t"))]
+    if trailing_lines:
+        first_line = trailing_lines[0]
+        off = sum(len(l) + 1 for l in lines[:first_line - 1])
+        issue(
+            path,
+            f"trailing whitespace ({len(trailing_lines)} line(s), first on line {first_line})",
+            raw_source,
+            off,
+        )
+    blank_run = re.search(r"\n(?:[ \t]*\n){4,}", raw_source)
+    if blank_run:
+        issue(path, "4 or more consecutive blank lines", raw_source, blank_run.start() + 1)
+    if raw_source.endswith("\n\n"):
+        issue(path, "trailing blank line(s) at EOF", raw_source, len(raw_source) - 1)
+
+
+def check_banned_decl_names(path, code, issue):
+    """Flag banned process/placeholder tokens in declaration names."""
+    if not any(tok in code.lower() for tok in ("legacy", "dummy", "ptassembly", "finalwire", "plugs_into")):
+        return
+    for match in DECL_NAME.finditer(code):
+        if BANNED_DECL_NAME.search(match[1]):
+            issue(path, f"banned process/placeholder token in declaration name `{match[1]}`", code, match.start(1))
 
 
 def iter_long_vec_lits(code, threshold=16):
@@ -356,16 +495,17 @@ def inspect_full(path, check_body, facade, *, need_namespaces=False):
         has_placeholder = any(word in source for word in ("sorry", "admit", "axiom", "Float", "#print", "unsafe", "extern", "implemented_by"))
         has_native_pair = "native_decide" in source and ("Classical" in source or "fin_cases" in source)
         has_dup_rb = "radius_bounds" in source and path.name != "RadiusBounds.lean"
-        has_auto_imp = "autoImplicit false" in source
+        has_auto_imp = "autoImplicit" in source
         has_linter_false = "linter." in source and "false" in source
         has_bare_ns = "namespace" in source and bool(BARE_NS_CANDIDATE.search(source))
         has_max_hb0 = "maxHeartbeats" in source and bool(MAX_HEARTBEATS_ZERO.search(source))
         has_vec_lit = "![" in source
+        has_decl_tok = any(tok in source.lower() for tok in ("legacy", "dummy", "ptassembly", "finalwire", "plugs_into"))
         has_ns_check = need_namespaces and "namespace" in source
         if (
             facade or has_placeholder or has_native_pair or has_dup_rb
             or has_auto_imp or has_linter_false or has_bare_ns or has_max_hb0
-            or has_vec_lit or has_ns_check
+            or has_vec_lit or has_decl_tok or has_ns_check
         ):
             code = mask_trivia(source)
             return (code, *imports(code), source, has_crlf)
@@ -540,11 +680,15 @@ def check_case_contract(path, code, number, issue, isolated=frozenset()):
         "Root/RadiusBounds.lean": ("", ("radius_pos", "radius_bounds")),
     }
     if relative == "Configuration.lean":
-        # `radius` is declared once per case, in Configuration.lean.
+        # `radius` and `centers` are declared once per case, in Configuration.lean.
         if not re.search(
             r"(?m)^\s*(?:@\[expose\][ \t]+)?(?:public[ \t]+)?(?:noncomputable[ \t]+)?(?:abbrev|def)[ \t]+radius\b", code
         ):
             issue(path, "Configuration.lean must declare `radius`")
+        if not re.search(
+            r"(?m)^\s*(?:@\[expose\][ \t]+)?(?:public[ \t]+)?(?:noncomputable[ \t]+)?(?:abbrev|def)[ \t]+centers\b", code
+        ):
+            issue(path, "Configuration.lean must declare `centers`")
     if relative == "Root/Isolation.lean" and number in isolated:
         # Isolated-root cases export the uniqueness of the root here.
         if not re.search(r"(?m)^\s*(?:public[ \t]+)?theorem[ \t]+root_exists_unique\b", code):
@@ -1050,10 +1194,11 @@ def check_unsafe_and_extern(path, code, issue, *, label=""):
             issue(path, f"forbidden `{match[0]}` attribute{suffix}", code, match.start())
 
 
-def check_source(path, code, header, header_end, raw_source, has_crlf, facade, number, issue, public_scripts=()):
+def check_source(path, code, header, header_end, raw_source, has_crlf, facade, number, issue, public_scripts=(), all_modules=(), all_dirs=(), root=None, ns_cache=None):
     prefix = f"DiskCovering.N{number}."
     if has_crlf:
         issue(path, "CRLF line ending found (use LF)")
+    check_whitespace_hygiene(path, raw_source, issue)
     for offset, modifiers, all_import, name in header:
         if name == "Mathlib":
             issue(path, "monolithic `import Mathlib` is forbidden (use targeted imports)", code, offset)
@@ -1068,6 +1213,8 @@ def check_source(path, code, header, header_end, raw_source, has_crlf, facade, n
             issue(path, f"facade import must publicly re-export a standard entry: {name}", code, offset)
     for leak_off, snippet in iter_comment_leaks(raw_source, public_scripts):
         issue(path, f"research-repo path leak in comment: {snippet}", raw_source, leak_off)
+    for ref_off, ref in iter_broken_dc_comment_refs(raw_source, all_modules, all_dirs, root, ns_cache):
+        issue(path, f"non-existent module path `{ref}` cited in comment", raw_source, ref_off)
     if code.split("\n", 1)[0].rstrip() != "module":
         issue(path, "first line must be module")
     if facade and (not header or code[header_end:].strip()):
@@ -1078,16 +1225,18 @@ def check_source(path, code, header, header_end, raw_source, has_crlf, facade, n
     if any(w in code for w in ("sorry", "admit", "axiom", "Float", "#print")):
         for match in FORBIDDEN.finditer(code):
             issue(path, f"forbidden command or placeholder: {' '.join(match[0].split())}", code, match.start())
+    check_banned_decl_names(path, code, issue)
     check_unsafe_and_extern(path, code, issue)
     check_forbidden_options(path, code, issue, is_shared=False)
     if path.name != "RadiusBounds.lean" and "radius_bounds" in code:
         for match in DUP_RADIUS_BOUNDS.finditer(code):
             issue(path, "duplicate internal `theorem radius_bounds` outside Root/RadiusBounds.lean", code, match.start())
-    native = NATIVE.search(code) if "native_decide" in code else None
-    if native is None:
+    natives = list(NATIVE.finditer(code)) if "native_decide" in code else []
+    if not natives:
         return
+    last_native_start = natives[-1].start()
     for opened in BARE_OPEN_CLASSICAL.finditer(code):
-        if opened.start() < native.start():
+        if opened.start() < last_native_start:
             issue(path, "bare `open Classical` before `native_decide` (use `open scoped Classical`)", code, opened.start())
     for fan in FIN_CASES_FANOUT.finditer(code):
         issue(path, "`fin_cases ... <;> native_decide` fan-out (use single `native_decide`)", code, fan.start())
@@ -1141,6 +1290,19 @@ def main():
     health_stats = defaultdict(lambda: {"gt_warn_bytes": 0, "gt_2mb": 0, "gt_err_bytes": 0, "gt_max_imports": 0, "vec_files": 0, "vec_hits": 0})
     precompiled_native = precompiled_native_modules(root)
     public_scripts = discover_public_scripts(root)
+    all_module_paths = [
+        p for p in [Path("DiskCovering.lean"), Path("DiskCovering/Results.lean"), *shared, *(
+            path for files in case_files.values() for path in files
+        )]
+        if (root / p).is_file()
+    ]
+    all_modules = {".".join(p.with_suffix("").parts) for p in all_module_paths}
+    all_dirs = set()
+    for p in all_module_paths:
+        for parent in p.parents:
+            if parent.parts:
+                all_dirs.add(".".join(parent.parts))
+    ns_cache = {}
     errors = warnings = shared_axiom_prints = 0
 
     def issue(path, message, source="", offset=0, *, warning=False):
@@ -1153,11 +1315,7 @@ def main():
         if not args.quiet:
             print(f"{path}:{line}: {'warning' if warning else 'error'}: {message}")
 
-    for path in [Path("DiskCovering.lean"), Path("DiskCovering/Results.lean"), *shared, *(
-        path for files in case_files.values() for path in files
-    )]:
-        if not (root / path).is_file():
-            continue
+    for path in all_module_paths:
         module_name = ".".join(path.with_suffix("").parts)
         part = path.parts[1] if len(path.parts) > 1 else ""
         match = CASE.fullmatch(Path(part).stem)
@@ -1190,7 +1348,7 @@ def main():
                 completion_imports[module_name] = [
                     (modifiers, all_import, name) for _, modifiers, all_import, name in header
                 ]
-            check_source(path, code, header, end, raw_source, has_crlf, facade, number, issue, public_scripts)
+            check_source(path, code, header, end, raw_source, has_crlf, facade, number, issue, public_scripts, all_modules, all_dirs, root, ns_cache)
             if path.name == "NativeKernel.lean" or module_name in precompiled_native:
                 for offset, _, _, name in header:
                     if name == "Mathlib" or name.startswith("Mathlib.") or name == "DiskCovering" or name.startswith("DiskCovering."):
@@ -1212,6 +1370,9 @@ def main():
         elif is_shared and args.all:
             if has_crlf:
                 issue(path, "CRLF line ending in shared module")
+            check_whitespace_hygiene(path, raw_source, issue)
+            if code.split("\n", 1)[0].rstrip() != "module":
+                issue(path, "first line must be module")
             check_shared_names(path, raw_source, code, issue)
             my_layer = "Basic" if path.name == "Basic.lean" and len(path.parts) == 2 else path.parts[1]
             allowed_layers = SHARED_LAYER_ALLOWED_DEPS.get(my_layer)
@@ -1219,6 +1380,8 @@ def main():
             for offset, _, _, name in header:
                 if name == "Mathlib":
                     issue(path, "monolithic `import Mathlib` in shared module", code, offset)
+                if name == "DiskCovering" or name == "DiskCovering.Results" or name.startswith("DiskCovering.Results."):
+                    issue(path, f"shared module must not import top-level `{name}`", code, offset)
                 if is_precomp and (name == "Mathlib" or name.startswith("Mathlib.") or name == "DiskCovering" or name.startswith("DiskCovering.")):
                     issue(path, f"precompiled SharedNative module must not import `{name}` (pure Init/Std only)", code, offset)
                 if allowed_layers is not None and name.startswith("DiskCovering."):
@@ -1228,6 +1391,8 @@ def main():
                         issue(path, f"shared layer cycle/violation: `{my_layer}` must not import `{imp_layer}` ({name})", code, offset)
             for leak_off, snippet in iter_comment_leaks(raw_source, public_scripts):
                 issue(path, f"research-repo path leak in shared comment: {snippet}", raw_source, leak_off)
+            for ref_off, ref in iter_broken_dc_comment_refs(raw_source, all_modules, all_dirs, root, ns_cache):
+                issue(path, f"non-existent module path `{ref}` cited in shared comment", raw_source, ref_off)
             check_top_level_namespaces(path, code, issue)
             cleaned = re.sub(r"«[^»]*»", lambda m: "@" + re.sub(r"[^\n]", " ", m[0][1:]), code) if "«" in code else code
             for fm in FORBIDDEN.finditer(cleaned):
@@ -1236,6 +1401,7 @@ def main():
                     issue(path, "#print axioms in shared module", code, fm.start())
                 else:
                     issue(path, f"forbidden command or placeholder in shared module: {fm[0]}", code, fm.start())
+            check_banned_decl_names(path, cleaned, issue)
             check_unsafe_and_extern(path, cleaned, issue, label="shared module")
             check_forbidden_options(path, cleaned, issue, is_shared=True)
             check_file_health(path, root / path, code, header, issue, args, health_stats["Shared"])
@@ -1251,9 +1417,22 @@ def main():
                     if not top_level_namespace_entries(ns_code):
                         shared_ns_stats[3] += 1
         elif is_top_repo and args.all:
+            if has_crlf:
+                issue(path, "CRLF line ending in top repo module")
+            check_whitespace_hygiene(path, raw_source, issue)
+            if code.split("\n", 1)[0].rstrip() != "module":
+                issue(path, "first line must be module")
+            for leak_off, snippet in iter_comment_leaks(raw_source, public_scripts):
+                issue(path, f"research-repo path leak in top repo comment: {snippet}", raw_source, leak_off)
+            for ref_off, ref in iter_broken_dc_comment_refs(raw_source, all_modules, all_dirs, root, ns_cache):
+                issue(path, f"non-existent module path `{ref}` cited in top repo comment", raw_source, ref_off)
             check_top_level_namespaces(path, code, issue)
-            check_unsafe_and_extern(path, code, issue, label="top repo module")
-            check_forbidden_options(path, code, issue, is_shared=False)
+            cleaned = re.sub(r"«[^»]*»", lambda m: "@" + re.sub(r"[^\n]", " ", m[0][1:]), code) if "«" in code else code
+            for fm in FORBIDDEN.finditer(cleaned):
+                issue(path, f"forbidden command or placeholder in top repo module: {fm[0]}", code, fm.start())
+            check_banned_decl_names(path, cleaned, issue)
+            check_unsafe_and_extern(path, cleaned, issue, label="top repo module")
+            check_forbidden_options(path, cleaned, issue, is_shared=False)
             check_file_health(path, root / path, code, header, issue, args, health_stats["TopRepo"])
             if need_ns:
                 ns_code = code if (len(code) == len(raw_source) or "namespace" not in raw_source) else mask_trivia(raw_source)
@@ -1296,11 +1475,16 @@ def main():
                 issue(case / "Completion.lean", f"Completion.lean directly publicly imports internal Lower module: {imported}")
         if facade not in case_files[number]:
             issue(case.with_suffix(".lean"), "missing case facade")
+        config_rel = case / "Configuration.lean"
+        if config_rel not in case_files[number]:
+            issue(config_rel, "missing Configuration.lean")
         upper_cover = case / "Upper" / "Cover.lean"
         lower_bound = case / "Lower" / "Bound.lean"
         radius_bounds = case / "Root" / "RadiusBounds.lean"
         if radius_bounds not in case_files[number]:
             issue(radius_bounds, "missing Root/RadiusBounds.lean")
+        if number in isolated_cases and (case / "Root" / "Isolation.lean") not in case_files[number]:
+            issue(case / "Root" / "Isolation.lean", "isolated-root case missing Root/Isolation.lean")
         completion_rel = case / "Completion.lean"
         if upper_cover not in case_files[number]:
             issue(upper_cover, "missing uniform Upper/Cover.lean entrypoint")
@@ -1333,20 +1517,29 @@ def main():
         for path in sorted(named):
             issue(path, "process or historical module name")
         nbk_bad = set()
+        nbk_warn = set()
         for path in files:
             if len(path.parts) > 3 and path.parts[2] == "Lower":
                 lower_child = Path(path.parts[3]).stem
-                if VERSIONED_BK.match(lower_child):
+                if VERSIONED_BK_STRICT.match(lower_child):
                     nbk_bad.add((case / "Lower" / path.parts[3], "non-canonical versioned Lower/B<b> name (use B<b>/)"))
                 if len(path.parts) > 4 and B_DIR.fullmatch(path.parts[3]):
                     b_child = path.parts[4]
                     b_stem = Path(b_child).stem
-                    if VERSIONED_BK.match(b_stem):
+                    if VERSIONED_BK_STRICT.match(b_stem):
                         nbk_bad.add((case / "Lower" / path.parts[3] / b_child, "non-canonical versioned B<b>/K<k> name (use K<k>/)"))
                     elif len(path.parts) > 5 and b_child in BARE_CARDINAL_K_DIRS:
                         nbk_bad.add((case / "Lower" / path.parts[3] / b_child, "non-canonical bare cardinal directory inside B<b>/ (use K<k>/)"))
+                for idx in range(3, len(path.parts) - 1):
+                    seg = path.parts[idx]
+                    if VERSIONED_BK.match(seg):
+                        target_path = case / Path(*path.parts[2 : idx + 1])
+                        if not any(target_path == bp for bp, _ in nbk_bad):
+                            nbk_bad.add((target_path, f"versioned/process-suffixed B/K directory `{seg}` under Lower/"))
         for path, msg in sorted(nbk_bad):
             issue(path, msg)
+        for path, msg in sorted(nbk_warn):
+            issue(path, msg, warning=True)
         for path in sorted(files):
             if path.name == "NativeKernel.lean" and path != case / "Lower" / "NativeKernel.lean":
                 issue(path, f"NativeKernel.lean must live at {case / 'Lower' / 'NativeKernel.lean'}")

@@ -63,7 +63,7 @@ theorem balance (c : ℕ) :
   change (_)/comparisonRadius^2=(_+_)/comparisonRadius^2 at ar
   rw [add_div] at ar
   unfold DiskCovering.N24.Lower.B15.Rings.Wedges.outer
-  simp only [DiskCovering.N24.Lower.B15.OuterPrices.charge,Finset.sum_sub_distrib,←Finset.sum_div] 
+  simp only [DiskCovering.N24.Lower.B15.OuterPrices.charge,Finset.sum_sub_distrib,←Finset.sum_div]
   unfold inner amount DiskCovering.N24.Lower.B15.Rings.OriginalPrices.norm
   simp only [Finset.sum_add_distrib,←Finset.sum_div]
   dsimp only [B16.CapBoundary.edgeCross,Minimality.B13OwnerArea.p] at ar ⊢

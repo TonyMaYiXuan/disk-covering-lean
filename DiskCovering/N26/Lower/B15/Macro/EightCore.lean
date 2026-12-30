@@ -151,8 +151,8 @@ theorem balanced_from_chart {R : ℝ} (D : RadialStrictVoronoiCover 26 R) (A : F
       intro u hu
       simp only [Finset.mem_insert,Finset.mem_singleton] at hu
       rcases hu with rfl|rfl|rfl
-      · rw [first]; assumption
-      · rw [next]; assumption
+      · rwa [first]
+      · rwa [next]
       · rwa [hz])
     exact excludes M (core_subset (core_checked.2 a c d aC aD cD)) cap
 

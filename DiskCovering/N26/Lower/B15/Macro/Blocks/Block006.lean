@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B15.Macro.Sound
 meta import DiskCovering.N26.Lower.B15.Macro.Sound
 
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block128","import DiskCovering.N26.Residual.B15Macro.Sound\n",17526]
 
 @[expose] public section
 
@@ -22,7 +21,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block128
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block129","import DiskCovering.N26.Residual.B15Macro.Sound\n",17952]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block129
@@ -38,7 +36,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block129
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block130","import DiskCovering.N26.Residual.B15Macro.Sound\n",18228]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block130
@@ -54,7 +51,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block130
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block131","import DiskCovering.N26.Residual.B15Macro.Sound\n",18011]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block131
@@ -70,7 +66,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block131
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block132","import DiskCovering.N26.Residual.B15Macro.Sound\n",17943]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block132
@@ -86,7 +81,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block132
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block133","import DiskCovering.N26.Residual.B15Macro.Sound\n",18153]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block133
@@ -102,7 +96,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block133
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block134","import DiskCovering.N26.Residual.B15Macro.Sound\n",17479]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block134
@@ -118,7 +111,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block134
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block135","import DiskCovering.N26.Residual.B15Macro.Sound\n",18082]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block135
@@ -134,7 +126,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block135
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block136","import DiskCovering.N26.Residual.B15Macro.Sound\n",17872]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block136
@@ -150,7 +141,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block136
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block137","import DiskCovering.N26.Residual.B15Macro.Sound\n",18135]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block137
@@ -166,7 +156,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block137
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block138","import DiskCovering.N26.Residual.B15Macro.Sound\n",18520]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block138
@@ -182,7 +171,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block138
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block139","import DiskCovering.N26.Residual.B15Macro.Sound\n",17731]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block139
@@ -198,7 +186,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block139
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block140","import DiskCovering.N26.Residual.B15Macro.Sound\n",18291]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block140
@@ -214,7 +201,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block140
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block141","import DiskCovering.N26.Residual.B15Macro.Sound\n",18182]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block141
@@ -230,7 +216,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block141
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block142","import DiskCovering.N26.Residual.B15Macro.Sound\n",17999]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block142
@@ -246,7 +231,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block142
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block143","import DiskCovering.N26.Residual.B15Macro.Sound\n",18531]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block143
@@ -262,7 +246,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block143
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block144","import DiskCovering.N26.Residual.B15Macro.Sound\n",18378]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block144
@@ -278,7 +261,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block144
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block145","import DiskCovering.N26.Residual.B15Macro.Sound\n",18255]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block145
@@ -294,7 +276,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block145
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block146","import DiskCovering.N26.Residual.B15Macro.Sound\n",18430]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block146
@@ -310,7 +291,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block146
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block147","import DiskCovering.N26.Residual.B15Macro.Sound\n",18368]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block147
@@ -326,7 +306,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block147
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block148","import DiskCovering.N26.Residual.B15Macro.Sound\n",18523]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block148
@@ -342,7 +321,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block148
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block149","import DiskCovering.N26.Residual.B15Macro.Sound\n",18269]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block149
@@ -358,7 +336,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block149
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block150","import DiskCovering.N26.Residual.B15Macro.Sound\n",17980]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block150
@@ -374,7 +351,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block150
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block151","import DiskCovering.N26.Residual.B15Macro.Sound\n",18129]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block151
@@ -390,7 +366,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block151
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Block152","import DiskCovering.N26.Residual.B15Macro.Sound\n",3856]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Blocks.Residual.B15Macro.Block152

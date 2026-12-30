@@ -2,10 +2,10 @@ module
 
 public import DiskCovering.N21.Lower.Classification.OwnerFaceNetwork
 meta import DiskCovering.N21.Lower.Classification.OwnerFaceNetwork
-public import DiskCovering.N21.Lower.Residual.B13SeparatorActual
-meta import DiskCovering.N21.Lower.Residual.B13SeparatorActual
-public import DiskCovering.N21.Lower.Residual.B13EarActual
-meta import DiskCovering.N21.Lower.Residual.B13EarActual
+public import DiskCovering.N21.Lower.Residual.B13SeparatorExclusion
+meta import DiskCovering.N21.Lower.Residual.B13SeparatorExclusion
+public import DiskCovering.N21.Lower.Residual.B13EarExclusion
+meta import DiskCovering.N21.Lower.Residual.B13EarExclusion
 
 @[expose] public section
 

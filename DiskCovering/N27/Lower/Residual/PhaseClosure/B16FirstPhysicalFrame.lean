@@ -279,14 +279,5 @@ theorem actual_common_state :
   exact ⟨t,q,ht,outerOf_image P h t.flip q hq⟩
 
 
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.B16FirstPhysicalFrame

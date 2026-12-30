@@ -25,7 +25,7 @@ theorem arc_cap : maxArc comparisonRadius≤(cap:ℝ) := by
   apply Energy.SupportCapacity.ScalarPointCertificate.arc_cap_of_sin (by norm_num [comparisonRadius,comparisonQ])
     (by norm_num [cap]) (by norm_num [cap])
   convert (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h).1 using 1 <;>
-    norm_num [comparisonRadius,comparisonQ,r,cap]; ring
+    norm_num [comparisonRadius,comparisonQ,r,cap]; ring_nf
 
 variable {n : ℕ} {R : ℝ} (D : RadialStrictVoronoiCover n R)
 variable {root : InteriorVertex D.center} (P : Data D.center (originalBlock root))

@@ -107,7 +107,5 @@ theorem actualGaps_full_domain {R : ℝ} (C : ActualCompetitor R)
       _ = 2*Real.pi := C.responsibilityAngle_sum
 
 
-
-
 end
 end DiskCovering.N27.Lower.Candidate

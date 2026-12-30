@@ -1179,15 +1179,5 @@ theorem actual_original_word (hp : DiskCovering.N27.Lower.Classification.Support
   simpa only [ownerMap_eq_owner hB] using h
 
 
-
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.SupportWordCensus

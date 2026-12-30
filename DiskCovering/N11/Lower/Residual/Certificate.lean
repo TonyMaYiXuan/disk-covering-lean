@@ -496,4 +496,3 @@ def bindsActualInput11 (cert : ResidualCertificate11) : Bool :=
   decide (cert = actualResidualCertificate11)
 
 end DiskCovering.N11.Lower.Residual.ResidualCert
-

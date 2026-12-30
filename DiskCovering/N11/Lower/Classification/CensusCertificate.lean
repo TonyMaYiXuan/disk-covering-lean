@@ -707,4 +707,3 @@ def actualCheckCensus11 : Bool := checkCensus11 actualCensus11
 
 end
 end DiskCovering.N11.Lower.Classification
-

@@ -1,8 +1,8 @@
 module
 
-public import DiskCovering.N28.Lower.B16.LowDegree.NineCore.Archive
+public import DiskCovering.N28.Lower.B16.LowDegree.NineCore.Entries
 public import DiskCovering.N28.Lower.Energy.CompactLedger
-meta import DiskCovering.N28.Lower.B16.LowDegree.NineCore.Archive
+meta import DiskCovering.N28.Lower.B16.LowDegree.NineCore.Entries
 meta import DiskCovering.N28.Lower.Energy.CompactLedger
 
 @[expose] public section

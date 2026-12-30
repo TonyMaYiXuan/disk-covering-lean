@@ -35,7 +35,7 @@ theorem trig :
   have hs := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ h.1).1
   have hc := (Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ h.2.1).2
   constructor
-  · convert hs using 1; push_cast; ring
-  · convert hc using 1; push_cast; ring
+  · convert hs using 1; push_cast; ring_nf
+  · convert hc using 1; push_cast; ring_nf
 
 end DiskCovering.N14.Lower.Classification.EarInput

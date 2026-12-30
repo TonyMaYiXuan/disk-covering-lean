@@ -28,24 +28,28 @@ def catalogue : List (Nat × Nat) := (List.range 472).map (fun i=>(fingerprint (
 def candidate (s : Complex) : Option (Nat × DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.Pose) :=
   let pick:=canonical s
   (catalogue.find? (fun q=>q.1=pick.1)).map (fun row=>(row.2,pos pick.2))
-def located (s : Complex) := match candidate s with
+def locatedOf (s : Complex) (cand : Option (Nat × DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.Pose)) : Bool :=
+  match cand with
   | none => false
   | some (j,p) => decide (j<472 ∧ (template j).image (fun (f : Face)=>f.map (DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.embedding p))=s)
+def located (s : Complex) := locatedOf s (candidate s)
 def Matches (s : Complex) := (∃ (k : Fin 471) (p : DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.Pose),DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.moved (DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.patterns[k.val]?.getD 0) p=s) ∨
   ∃ p : DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.Pose,largeStar.image (fun f=>f.map (DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.embedding p))=s
 
-attribute [local irreducible] candidate DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.patterns largeStar in
-theorem located_sound {s : Complex} (hit : located s=true) : Matches s := by
-  unfold located at hit
-  cases code : candidate s with
-  | none => simp only [code, Bool.false_eq_true] at hit
+private theorem locatedOf_sound {s : Complex}
+    (cand : Option (Nat × DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.Pose))
+    (hit : locatedOf s cand = true) : Matches s := by
+  cases cand with
+  | none => cases hit
   | some entry =>
     obtain ⟨j,p⟩ := entry
-    simp only [code] at hit
-    obtain ⟨bound,h⟩:=of_decide_eq_true hit
+    obtain ⟨bound,h⟩ := of_decide_eq_true hit
     by_cases high : j=471
     · exact Or.inr ⟨p,by simpa only [template,ite_eq_left high] using h⟩
     · exact Or.inl ⟨⟨j,by omega⟩,p,by simpa only [template,ite_eq_right high,DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.moved] using h⟩
+
+theorem located_sound {s : Complex} (hit : located s=true) : Matches s :=
+  locatedOf_sound (candidate s) hit
 
 theorem high_is_one : atVertex largeStar 10=10 ∧ atVertex largeStar 11=4 ∧
     ((List.finRange 40).map (fun i=>largeStar.image (fun f=>f.map (DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Catalog.embedding (pos i))))).toFinset.card=20 := by native_decide

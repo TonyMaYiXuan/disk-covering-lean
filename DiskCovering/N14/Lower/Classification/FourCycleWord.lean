@@ -15,11 +15,11 @@ def next (i : Fin 4) : Fin 4 := ⟨(i.val+1)%4, by omega⟩
 theorem interval_constant {α : Type*} (w : ℕ → α) (a b : ℕ) (hab : a ≤ b)
     (hstep : ∀ i, a < i → i ≤ b → w (i-1) = w i) : w a = w b := by
   induction b generalizing a with
-  | zero => 
+  | zero =>
       have ha : a = 0 := by omega
       subst a
       rfl
-  | succ b ih => 
+  | succ b ih =>
       by_cases he : a = b+1
       · rw [he]
       have hprev := ih a (by omega) (fun i hi hj => hstep i hi (by omega))
@@ -44,8 +44,8 @@ structure Data (α : Type*) (B : ℕ) where
   cut : position 3 = 0
   initial : word 0 = label 0
   constant : ∀ i, 0 < i → i < B → ( ∀ j, position j ≠ i) → word (i-1) = word i
-  transition : ∀ j : Fin 4, j ≠ 3 → 
-    (word (position j-1) = label j ∧ word (position j) = label (next j)) ∨ 
+  transition : ∀ j : Fin 4, j ≠ 3 →
+    (word (position j-1) = label j ∧ word (position j) = label (next j)) ∨
     (word (position j-1) = label (next j) ∧ word (position j) = label j)
 
 namespace Data
@@ -144,7 +144,7 @@ theorem second_before_third : T.position 1 < T.position 2 := by
   · have he := T.injective (hc.symm.trans ht.1)
     norm_num [next_0,next_1,next_2,next_3,Fin.ext_iff] at he
 
-theorem ordered : 0 < T.position 0 ∧ T.position 0 < T.position 1 ∧ 
+theorem ordered : 0 < T.position 0 ∧ T.position 0 < T.position 1 ∧
     T.position 1 < T.position 2 ∧ T.position 2 < B :=
   ⟨T.positive (by decide), T.first_before_others.1, T.second_before_third, T.lt 2⟩
 

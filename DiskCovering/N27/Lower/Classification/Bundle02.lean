@@ -147,8 +147,6 @@ theorem interfaceCounts_mem_parents_of_sixteen_le {R : ℝ} (C : ActualCompetito
 end ActualCompetitor
 
 
-
-
 end DiskCovering.N27.Lower.Classification
 end
 
@@ -436,8 +434,6 @@ theorem supportWindow_common_cap (D : Data C.centers C.block) (j : Fin D.size) :
   · linarith [(hcap i).2.2]
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualCompetitor
 end
@@ -607,8 +603,6 @@ end
 end ActualCompetitor
 
 
-
-
 end DiskCovering.N27.Lower.Classification
 end
 
@@ -680,8 +674,6 @@ theorem common_adjacency_binding (hd : C.blockDeep.card = 1)
           (Fin.natAdd C.ownerCycle.count (innerIndex C D hd j))) := by
   rw [common_physical_binding C D hd i, common_physical_binding C D hd j]
   exact DiskCovering.N27.Lower.Classification.OneDeepGrammar.actual_adj C D i j
-
-
 
 
 end
@@ -982,7 +974,6 @@ theorem not_in_five_gap_arc (D : Data C.centers C.block)
   change dot (polarPoint 1 θ) (polarPoint (-1) (L+Real.pi/2)) ≤ 0
   rw [dot_polarPoint]
   nlinarith only [hcos]
-
 
 
 end

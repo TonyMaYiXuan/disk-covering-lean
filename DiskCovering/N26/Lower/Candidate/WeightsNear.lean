@@ -48,11 +48,11 @@ private def tripleOwnerAt (j : Interior) (k : Fin 3) : Center := tripleOwnerRows
   rfl
 
 private def multiplierAtRows : Vector (ℚ) 36 :=
-  Vector.ofFn (compiledBody% legacyMultiplier)
+  Vector.ofFn (compiledBody% referenceMultiplier)
 
 private def multiplierAt (i : Fin 36) : ℚ := multiplierAtRows[i.val]
 
-@[local csimp] private theorem multiplierAt_eq : legacyMultiplier = multiplierAt := by
+@[local csimp] private theorem multiplierAt_eq : referenceMultiplier = multiplierAt := by
   funext i
   simp only [multiplierAt, multiplierAtRows, Vector.getElem_ofFn]
   rfl
@@ -285,7 +285,7 @@ theorem tripleB_sound (j : Interior) (k : Fin 3) : Contains (tripleB j k) (tripl
   · exact b
   · exact c
 
-def lamBox (j : Fin 36) : Bounds := ⟨legacyMultiplier j-1/10^29,legacyMultiplier j+1/10^29⟩
+def lamBox (j : Fin 36) : Bounds := ⟨referenceMultiplier j-1/10^29,referenceMultiplier j+1/10^29⟩
 theorem lamBox_sound (i : Fin 36) : Contains (lamBox i) (multipliers i) := by
   have h := _root_.abs_lt.mp (original_multiplier_box i)
   unfold lamBox Contains

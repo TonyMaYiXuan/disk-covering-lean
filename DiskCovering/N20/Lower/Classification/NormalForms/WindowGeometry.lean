@@ -43,7 +43,7 @@ theorem boundaryPoint_int_period (a : ℝ) (k : ℤ) :
     rw [he] at h
     convert h.symm using 1
     push_cast
-    ring
+    ring_nf
 
 theorem boundary_lift {n : ℕ} (u : Fin n → ℝ) (a : ℤ) :
     boundaryPoint (lift u a) =

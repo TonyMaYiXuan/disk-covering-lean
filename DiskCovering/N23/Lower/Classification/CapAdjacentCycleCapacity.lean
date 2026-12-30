@@ -199,4 +199,3 @@ theorem full_patch_demands (hz : ShellNeighbors D S) :
 
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.CapAdjacentCycle
-

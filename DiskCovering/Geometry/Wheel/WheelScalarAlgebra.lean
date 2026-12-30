@@ -11,7 +11,7 @@ public import Mathlib.Tactic
 Exact scalar algebra for the corrected regular-wheel area argument.
 `sectorSecondFormula` is explicitly a formula, not an assertion about `deriv`.
 The calculus identity connecting that formula to F'' is supplied separately
-in the `WheelAreaCalculus` proposal.
+in `DiskCovering.Geometry.Wheel.WheelAreaCalculus`.
 No numerical test, opaque positivity oracle, or extra axiom is used here.
 
 -/

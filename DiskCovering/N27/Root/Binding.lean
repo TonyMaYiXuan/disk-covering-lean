@@ -110,8 +110,8 @@ theorem stationary0_binding (z : Vector) (hz : InBox z) :
     F3 z = DiskCovering.N27.Root.Chart.stationary z 0 := by
   simp only [F3, n421, n420, n419, n306, n305, n246, n245, n196, n147, n7, n6, n5, partial00_binding z hz, partial10_binding z hz, partial20_binding z hz,
     DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
-    multiplierIndex0_binding, 
-    Rat.cast_zero, 
+    multiplierIndex0_binding,
+    Rat.cast_zero,
     sub_eq_add_neg]
   norm_num ;
     simp only [multiplierIndex1_binding, multiplierIndex2_binding] ;
@@ -121,8 +121,8 @@ theorem stationary1_binding (z : Vector) (hz : InBox z) :
     F4 z = DiskCovering.N27.Root.Chart.stationary z 1 := by
   simp only [F4, n575, n574, n573, n513, n512, n491, n490, n196, n147, n7, n6, n5, partial01_binding z hz, partial11_binding z hz, partial21_binding z hz,
     DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
-    multiplierIndex0_binding, 
-    Rat.cast_zero, 
+    multiplierIndex0_binding,
+    Rat.cast_zero,
     sub_eq_add_neg]
   norm_num ;
     simp only [multiplierIndex1_binding, multiplierIndex2_binding] ;
@@ -132,8 +132,8 @@ theorem stationary2_binding (z : Vector) (hz : InBox z) :
     F5 z = DiskCovering.N27.Root.Chart.stationary z 2 := by
   simp only [F5, n711, n710, n709, n649, n648, n620, n619, n196, n147, n7, n6, n5, partial02_binding z hz, partial12_binding z hz, partial22_binding z hz,
     DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
-    multiplierIndex0_binding, 
-    Rat.cast_zero, 
+    multiplierIndex0_binding,
+    Rat.cast_zero,
     sub_eq_add_neg]
   norm_num ;
     simp only [multiplierIndex1_binding, multiplierIndex2_binding] ;
@@ -143,8 +143,8 @@ theorem stationary3_binding (z : Vector) (hz : InBox z) :
     F6 z = DiskCovering.N27.Root.Chart.stationary z 3 := by
   simp only [F6, n829, n828, n827, n755, n754, n718, n717, n196, n147, n7, n6, n5, partial03_binding z hz, partial13_binding z hz, partial23_binding z hz,
     DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, Fin.reduceEq,
-    multiplierIndex0_binding, 
-    Rat.cast_zero, 
+    multiplierIndex0_binding,
+    Rat.cast_zero,
     sub_eq_add_neg]
   norm_num ;
     simp only [multiplierIndex1_binding, multiplierIndex2_binding] ;
@@ -153,9 +153,9 @@ theorem stationary3_binding (z : Vector) (hz : InBox z) :
 theorem stationary4_binding (z : Vector) (hz : InBox z) :
     F7 z = DiskCovering.N27.Root.Chart.stationary z 4 := by
   simp only [F7, n903, n902, n901, n841, n840, n718, n717, n147, n31, n10, n7, n6, n5, partial04_binding z hz, partial14_binding z hz, partial24_binding z hz,
-    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ, 
-    multiplierIndex0_binding, 
-    Rat.cast_one, Rat.cast_zero, 
+    DiskCovering.N27.Root.Chart.stationary, Fin.sum_univ_succ,
+    multiplierIndex0_binding,
+    Rat.cast_one, Rat.cast_zero,
     sub_eq_add_neg]
   norm_num ;
     simp only [multiplierIndex1_binding, multiplierIndex2_binding] ;

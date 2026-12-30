@@ -37,7 +37,7 @@ structure Labels {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim} (D : Physica
   core_set : Finset.univ.image core=Q
 variable {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim} {D : PhysicalDiagram d mark r} {Q : Finset (Fin n)}
 variable {P : ShellPatch (positiveOwners d) Q D.labels.1}
-theorem labels (D : PhysicalDiagram d mark r) 
+theorem labels (D : PhysicalDiagram d mark r)
     (P : ShellPatch (positiveOwners d) Q D.labels.1) (q : Q.card=14) :
     Nonempty (Labels D Q P) := by
   let S:=shell Q (positiveOwners d) D.labels.1

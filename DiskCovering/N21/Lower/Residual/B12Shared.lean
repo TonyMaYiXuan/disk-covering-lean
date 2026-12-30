@@ -2,16 +2,16 @@ module
 
 public import DiskCovering.N21.Lower.Residual.B12InputChecks
 meta import DiskCovering.N21.Lower.Residual.B12InputChecks
-public import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block000
-meta import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block000
-public import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block001
-meta import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block001
-public import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block002
-meta import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block002
-public import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block003
-meta import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block003
-public import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block004
-meta import DiskCovering.N21.Lower.Residual.B12Actual.Network.Block004
+public import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block000
+meta import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block000
+public import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block001
+meta import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block001
+public import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block002
+meta import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block002
+public import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block003
+meta import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block003
+public import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block004
+meta import DiskCovering.N21.Lower.Residual.B12Exclusion.Network.Block004
 
 @[expose] public section
 
@@ -23,11 +23,11 @@ open DiskCovering.N21.Lower.Residual.B12Data
 
 theorem role_network_check (s : Fin 5) : DiskCovering.N21.Lower.Residual.Network.check (roleCertificate s) = true := by
   fin_cases s
-  · exact B12Actual.Network.network0_checked
-  · exact B12Actual.Network.network1_checked
-  · exact B12Actual.Network.network2_checked
-  · exact B12Actual.Network.network3_checked
-  · exact B12Actual.Network.network4_checked
+  · exact B12Exclusion.Network.network0_checked
+  · exact B12Exclusion.Network.network1_checked
+  · exact B12Exclusion.Network.network2_checked
+  · exact B12Exclusion.Network.network3_checked
+  · exact B12Exclusion.Network.network4_checked
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in

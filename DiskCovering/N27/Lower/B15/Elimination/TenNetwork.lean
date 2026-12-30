@@ -117,7 +117,7 @@ theorem ordinary_excluded (entry : DiskCovering.N27.Lower.Residual.GeneralOrdina
     (frame (compose r sourceFrame)) (frame_valid _)
     (actual.incidence mapping entry.certificate.data hmap)
 
-theorem legacy_excluded (source : Fin 574)
+theorem residual_excluded (source : Fin 574)
     (r sourceFrame : DiskCovering.N27.Lower.B15.Elimination.Residual.B15TenRelabel.Data) (hr : E.boundary.relabel=DiskCovering.N27.Lower.B15.Elimination.Residual.B15TenRelabel.toBoundary r)
     (outer : Finset (Finset ℕ)) (g : DiskCovering.Exact.Certificate.TwoDeepGraph.Data 10)
     (mapping : DiskCovering.N27.Lower.Residual.SourceGraphMap.Map 27)
@@ -140,8 +140,6 @@ theorem path_excluded (source : DiskCovering.N27.Lower.Residual.ActualPathFarkas
   exact source.excluded checked C E.boundary.count
     (frame (compose r sourceFrame)) (frame_valid _)
     (actual.incidence mapping source.data hmap)
-
-
 
 
 end

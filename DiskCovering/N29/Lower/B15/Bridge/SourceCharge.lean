@@ -39,7 +39,7 @@ private theorem outer_order (f : Bool) (s : Slot) (z : Slot→Point) :
   unfold outerArea
   simp_rw [each]
   rw [Equiv.sum_comp e (fun i => cross (z i) (z (i+1)))]
-  
+
 private theorem physical_rim (D : PhysicalDiagram d mark r) (hb : (positiveOwners d).card=15) :
     outerArea (fun j => d (DiskCovering.N29.Lower.B15.Classification.FifteenOwner.owner D hb j))=DiskCovering.N29.Lower.B15.Classification.FifteenBridgeArea.whole D := by
   let o := DiskCovering.N29.Lower.B15.Classification.FifteenOwner.owner D hb

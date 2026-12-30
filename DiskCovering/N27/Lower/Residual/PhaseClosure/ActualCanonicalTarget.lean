@@ -285,12 +285,5 @@ theorem actual_relabel {n : ℕ} (hcount : C.ownerCycle.count = n+1)
   exact ⟨f,base,reverse,⟨relabel C D hcount hsize ha hB f base reverse hface⟩⟩
 
 
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualCanonicalTarget

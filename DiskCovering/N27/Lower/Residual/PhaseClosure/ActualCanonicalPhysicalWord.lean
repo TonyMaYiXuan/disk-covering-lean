@@ -123,11 +123,5 @@ theorem original_oii_face {n : ℕ} (hcount : C.ownerCycle.count=n+1)
 end Binding
 
 
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualCanonicalPhysicalWord

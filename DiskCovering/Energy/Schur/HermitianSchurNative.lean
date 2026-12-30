@@ -48,7 +48,7 @@ def updateActiveRows (rowAk rowBk : Array Int) (active : Array Nat)
   else (A, B)
 termination_by active.size - u
 
-/-- Compiled exact mirror of `DiskCovering.Exact.HermitianSchur.runSchur` using
+/-- Compiled exact mirror of `DiskCovering.Energy.Schur.Exact.HermitianSchur.runSchur` using
     sparse upper-triangular in-place updates. -/
 @[noinline] def runSchur (n k : Nat) (A B : Array (Array Int)) : Bool :=
   if k < n then
@@ -82,7 +82,7 @@ termination_by n - k
     else t
   else t
 
-/-- Compiled exact mirror of `DiskCovering.Exact.HermitianSchur.buildTablesAux` taking
+/-- Compiled exact mirror of `DiskCovering.Energy.Schur.Exact.HermitianSchur.buildTablesAux` taking
     flattened `(num, den, tag, a, b)` tuples (`tag`: 0=norm, 1=rod, 2=cross). -/
 def buildTablesAux (M : Nat) :
     List (Int × Nat × Nat × Nat × Nat) → Array (Array Int) × Array (Array Int) →
@@ -107,7 +107,7 @@ def commonDen : List (Int × Nat × Nat × Nat × Nat) → Nat
   | [] => 1
   | (_, den, _, _, _) :: rest => Nat.lcm den (commonDen rest)
 
-/-- Compiled exact mirror of `DiskCovering.Exact.HermitianSchur.check`. -/
+/-- Compiled exact mirror of `DiskCovering.Energy.Schur.Exact.HermitianSchur.check`. -/
 @[noinline] def checkTerms (n : Nat) (ts : List (Int × Nat × Nat × Nat × Nat)) : Bool :=
   let M := commonDen ts * (2 ^ 32)
   let zero := Array.replicate n (Array.replicate n (0 : Int))

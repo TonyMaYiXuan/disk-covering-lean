@@ -421,15 +421,5 @@ theorem original_face_witness (f : C.Face)
   fun _ hv => C.faceWitness_rods f hv
 
 
-
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualSectorFilling

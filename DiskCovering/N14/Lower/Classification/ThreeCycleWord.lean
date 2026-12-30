@@ -28,8 +28,8 @@ structure Data (α : Type*) (B : ℕ) where
   cut : position 2 = 0
   initial : word 0 = label 0
   constant : ∀ i, 0 < i → i < B → ( ∀ j, position j ≠ i) → word (i-1) = word i
-  transition : ∀ j : Fin 3, j ≠ 2 → 
-    (word (position j-1) = label j ∧ word (position j) = label (next j)) ∨ 
+  transition : ∀ j : Fin 3, j ≠ 2 →
+    (word (position j-1) = label j ∧ word (position j) = label (next j)) ∨
     (word (position j-1) = label (next j) ∧ word (position j) = label j)
 
 namespace Data
@@ -136,8 +136,8 @@ theorem block_constant (j : Fin 3) (i : ℕ) (hi : T.start j ≤ i ∧ i < T.sto
 /-- Once a physical argument bounds all three blocks by four, their
 lengths are 3, 4, 4 in a cyclic order. There is no graph census in this step. -/
 theorem lengths_344 (hB : B = 11) (hmax : ∀ j : Fin 3, T.count j ≤ 4) :
-    (T.count 0 = 3 ∧ T.count 1 = 4 ∧ T.count 2 = 4) ∨ 
-    (T.count 0 = 4 ∧ T.count 1 = 3 ∧ T.count 2 = 4) ∨ 
+    (T.count 0 = 3 ∧ T.count 1 = 4 ∧ T.count 2 = 4) ∨
+    (T.count 0 = 4 ∧ T.count 1 = 3 ∧ T.count 2 = 4) ∨
     (T.count 0 = 4 ∧ T.count 1 = 4 ∧ T.count 2 = 3) := by
   have hs := T.count_sum
   have h0 := hmax 0

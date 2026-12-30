@@ -74,7 +74,7 @@ theorem simplex_phase (m : Bucket) (base : ℝ) (x : Anchor → ℝ) (hx : ∑ i
       dsimp only [a]
       congr 1
       · congr 1 <;> apply Finset.sum_congr rfl <;> intro j _ <;> ring
-      · apply Finset.sum_congr rfl; intro j _; ring
+      · apply Finset.sum_congr rfl; intro j _; apply Finset.sum_congr rfl; intro i _; ring
     _ = (originalCap : ℝ)*((offset m : ℝ)+8*(ell m : ℝ)) -
         surplus*((ell m : ℝ)/2 - ∑ i, x i*((modulus m : ℝ)*(mark m i : ℝ)/2)) := by
       dsimp only [a] at hz hj ⊢

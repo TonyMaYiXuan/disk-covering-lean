@@ -730,8 +730,6 @@ theorem interfaceShell_ge_seven : 7 ≤ C.interfaceShell.card := by
 end ActualCompetitor
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification
 end

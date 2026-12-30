@@ -9,9 +9,19 @@
 \usepackage{unicode-math}
 \setmainfont{Latin Modern Roman}
 \setsansfont{Latin Modern Sans}[Scale=0.94]
-\setmonofont{Latin Modern Mono}[Scale=0.92]
+\setmonofont{Latin Modern Mono}[Scale=0.92,BoldFont={lmmonolt10-bold.otf},ItalicFont={lmmono10-italic.otf}]
 \setmathfont{Latin Modern Math}
-\newfontfamily\leanmono{DejaVuSansMono}[Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Oblique,Scale=0.77]
+\directlua{
+  luaotfload.add_fallback("leanfallback", {
+    "Latin Modern Math:mode=base;scale=0.90;",
+  })
+}
+\newfontfamily\leanmono{Latin Modern Mono}[
+  Scale=0.92,
+  RawFeature={fallback=leanfallback},
+  BoldFont={lmmonolt10-bold.otf},
+  ItalicFont={lmmono10-italic.otf}
+]
 
 \usepackage{microtype}
 \usepackage[dvipsnames]{xcolor}
@@ -156,7 +166,7 @@
 {\fontsize{11.0}{14.0}\selectfont\itshape\color{Muted}
 Optimal radii $r_n$ and explicit covers for $n = \directlua{DC.verified_range()}$ formalized in Lean\,4\par}
 \vspace{1.8mm}
-{\sffamily\fontsize{8.0}{10.0}\selectfont\color{Muted}Yixuan Ma\enspace$\cdot$\enspace v\directlua{DC.report_version()} (\directlua{DC.report_date()})\enspace$\cdot$\enspace Lean 4.36.0\enspace$\cdot$\enspace Mathlib v4.36.0\enspace$\cdot$\enspace Apache-2.0\par}
+{\sffamily\fontsize{8.0}{10.0}\selectfont\color{Muted}Yixuan Ma\enspace$\cdot$\enspace v\directlua{DC.report_version()} (\directlua{DC.report_date()})\enspace$\cdot$\enspace Lean 4.36.0\enspace$\cdot$\enspace Mathlib v4.36.0\enspace$\cdot$\enspace Apache-2.0\enspace$\cdot$\enspace\href{https://github.com/tonymayixuan/disk-covering-lean}{github.com/tonymayixuan/disk-covering-lean}\par}
 
 \vspace{3.8mm}
 {\color{Hairline}\hrule height 0.45pt}\vspace{3.2mm}
@@ -362,7 +372,15 @@ A cover at $r_n$ gives the upper bound. The lower bound rules out smaller covers
  Notation:\; $B_n$ rational isolating box; $F_n$ defining equation or system; $m\in M_\rho$ model at $\rho$; $k$ branch label; $\Omega_i$ covering cells.\par}
 \end{center}
 
-\vspace{4.2mm}
+\vspace{3.0mm}
+\begin{tcolorbox}[enhanced,colback=CodeBg!55!white,colframe=Hairline,boxrule=0.4pt,arc=1.2pt,
+  left=7.5pt,right=7.5pt,top=4.5pt,bottom=4.5pt,borderline west={1.2pt}{0pt}{Teal!75}]
+{\fontsize{8.35}{11.5}\selectfont\raggedright
+\textbf{Example ($n = 21$, p.~27).}\;
+Suppose a cover exists at $r < r_{21}$. After normalization at $r < \rho < r_{21}$, let $B$ count the Voronoi cells meeting the unit circle. Arc lengths force $B \ge 12$. If $B \ge 15$, at most six interior disks must cover a central disk, giving a unit-disk cover at radius below $5/9$ after rescaling, which is impossible. The remaining branches $B = 12, 14$ are excluded, while $B = 13$ forces $\rho \ge r_{21}$.\par}
+\end{tcolorbox}
+
+\vspace{3.6mm}
 \SubHead{Shared layers and top-level facades (\texttt{DiskCovering/})}
 \vspace{0.8mm}
 {\fontsize{8.6}{10.8}\selectfont
@@ -484,8 +502,8 @@ The covering density $n r_n^2$ measures the ratio of total covering-disk area to
 \SubHead{Prior and related work}
 
 {\fontsize{9.0}{13.2}\selectfont\raggedright
-Published optimality proofs cover $n = 1\text{--}4, 7$ (elementary), $n = 5, 6$ (conjectured for $n = 5$ by Neville 1915~[1]; proved by Bezdek~[3]),
-and $n = 8\text{--}10$ (G.\ Fejes T\'oth 2005~[5]), while public computer-assisted proofs cover $n = 11\text{--}20$ (Y.\ Zhang and Z.\ Zhou, \texttt{DiskCoveringSolve}, 2026~[7]).
+The classical results cover $n = 1\text{--}4, 7$ (elementary), $n = 5, 6$ (conjectured for $n = 5$ by Neville 1915~[1]; Bezdek~[3] sketches the proof for five disks and states the result for six, referring to his 1979 dissertation for details),
+and $n = 8\text{--}10$ (G.\ Fejes T\'oth 2005~[5]), while public computer-assisted proof packages cover $n = 11\text{--}20$ (Y.\ Zhang and Z.\ Zhou, \texttt{DiskCoveringSolve}, 2026~[7]).
 Conjectured optimal coverings for larger $n$ are surveyed by Melissen (1997~[4]) and Friedman~[6].
 For $n = 1\text{--}20$, this repository draws on those proof strategies to build an end-to-end formalization in Lean\,4 over a shared continuous geometry library.
 Going beyond $n = 20$ was motivated by the conjectured optima tracked in the \textit{Unit Disk Covering Benchmark} (2026~[8]), which also reports unreleased proofs for selected higher $n$.
@@ -592,7 +610,7 @@ Large & \texttt{native\_decide} (\texttt{SharedNative} / \texttt{N<n>Native}) & 
 \vspace{3.0mm}
 \SubHead{Verification \& provenance}
 {\fontsize{8.35}{11.4}\selectfont\raggedright
-\textbf{Axioms.}\; Every proof checks in Lean\,4.36.0 using only \texttt{propext}, \texttt{Classical.choice},
+\textbf{Axioms.}\; Every proof checks in Lean 4.36.0 using only \texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}, and audited \texttt{native\_decide} axioms (\textbf{0 \texttt{sorry}}, \textbf{0} custom axioms;
 \directlua{DC.verified_dk()} \texttt{decide +kernel} and \directlua{DC.verified_nd()} \texttt{native\_decide} sites).\par
 \vspace{1.0mm}
@@ -604,7 +622,7 @@ Large & \texttt{native\_decide} (\texttt{SharedNative} / \texttt{N<n>Native}) & 
 \textbf{Build cost.}\; \directlua{DC.benchmark_summary()}\par
 \vspace{1.0mm}
 \textbf{Provenance.}\; Proof exploration, certificate engineering, and formalization were developed with AI coding agents
-under human review; the trusted base is the \texttt{Basic.lean} statement, the Lean\,4.36.0 kernel, the compiler/runtime (for audited \texttt{native\_decide}), and \texttt{scripts/audit\_axioms.py}.\par}
+under human review; the trusted base is the \texttt{Basic.lean} statement, the Lean 4.36.0 kernel, the compiler/runtime (for audited \texttt{native\_decide}), and \texttt{scripts/audit\_axioms.py}.\par}
 
 \vspace{2.8mm}
 \SubHead{Reproduction (pinned Lean 4.36.0)}
@@ -617,8 +635,10 @@ python3 -B scripts/check_public_style.py --all --enforce-namespaces && python3 -
 \end{leanblock}
 \vspace{1.4mm}
 {\fontsize{8.3}{11.2}\selectfont\raggedright
-Machine-readable exports, checked against the Lean facades by \texttt{scripts/check\_results\_consistency.py}, are provided in \texttt{data/radii.json} (radii) and
-\texttt{data/configurations/nXX.json} (centers rounded to 20 decimals), alongside build timings in \texttt{data/build\_times.json}.\par}
+Machine-readable exports are provided in \texttt{data/radii.json} (radii),
+\texttt{data/configurations/nXX.json} (centers rounded to 20 decimals), and \texttt{data/build\_times.json} (build timings).
+\texttt{scripts/check\_results\_consistency.py} checks exported radii, formulas, and theorems against the Lean facades, together with schema, combinatorial metadata, and interval necessary-condition consistency for density, triple interior contacts, and boundary anchors; it is not an independent proof of exact covering.
+Lean proves coverage for the exact centers. Rounding the coordinates can leave gaps even at the upper endpoint of the certified radius interval.\par}
 
 % ================================================================ PAGES 7+: CONFIGURATION PLATES
 \newpage

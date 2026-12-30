@@ -230,7 +230,6 @@ theorem vertex_card : Fintype.card Vertex = 63 := by decide
 theorem rod_card : Fintype.card Rod = 93 := by decide
 
 
-
 end DiskCovering.N27.Lower.Candidate
 end
 
@@ -628,10 +627,6 @@ theorem radius_lower_of_full_angle_support (b : Fin 105 → PairBounds)
     positivity
   exact DiskCovering.N27.Lower.Candidate.Realization.radius_le_of_energy_lower hr hs hp w hw hnorm
     (by linarith)
-
-
-
-
 
 
 end
@@ -1233,7 +1228,6 @@ theorem root_pair_data (b : Fin 105 → DiskCovering.N27.Lower.Candidate.FullAng
   · intro i
     rw [← angularGradient_matches b hb]
     exact angularGradient_zero_of_balanced w T hT hw θ p ha hfree htangent i
-
 
 
 end

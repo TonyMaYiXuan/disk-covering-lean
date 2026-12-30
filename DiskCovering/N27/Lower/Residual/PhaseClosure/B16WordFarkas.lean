@@ -296,8 +296,4 @@ theorem Row.actual_excluded (r : Row) (hc : r.check = true)
     outer reverse actual mapping I
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.B16WordFarkas

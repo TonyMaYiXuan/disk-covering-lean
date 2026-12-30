@@ -112,10 +112,5 @@ theorem actual_option_state :
   exact ⟨q,hq⟩
 
 
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.OriginalOuterOptions

@@ -78,7 +78,7 @@ private theorem actual_rows (D : PhysicalDiagram d mark r) (M : CappedMinimum 29
     intro i j same
     apply known i j
     apply Finset.image_injective inj
-    simpa only [Finset.image_insert,Finset.image_singleton] using ((clip i).symm.trans ((congrArg (fun f => f∩positiveOwners d) same).trans (clip j))) 
+    simpa only [Finset.image_insert,Finset.image_singleton] using ((clip i).symm.trans ((congrArg (fun f => f∩positiveOwners d) same).trans (clip j)))
   have sub : U⊆D.labels.1 := by intro f hf;obtain ⟨j,_,rfl⟩:=Finset.mem_image.mp hf;exact physical j
   have sz : U.card=3 := by dsimp only [U]; rw [Finset.card_image_of_injective _ finj,Finset.card_univ,Fintype.card_fin]
   have pieces : (∑ f,faceFlux cr f)=2*∑ f∈U,raw a d f := by

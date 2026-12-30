@@ -190,7 +190,7 @@ theorem capStep_sound {n k : ℕ} {p : Parameter} {u : Fin n → ℝ} {r : ℝ}
     dsimp [out]
     split_ifs <;> omega
   refine ⟨out,?_,?_,by simp [out,advance,Nat.add_assoc]⟩
-  · simp [DiskCovering.N20.Lower.Classification.NormalForms.Windows.capStep,advance,hcall₁,hcall₂,out] 
+  · simp [DiskCovering.N20.Lower.Classification.NormalForms.Windows.capStep,advance,hcall₁,hcall₂,out]
   · refine ⟨hshape₂,hvalid₂,by dsimp [out]; omega,?_,?_,hab,?_,?_,?_⟩
     · dsimp [out]
       constructor <;> intro hh <;> omega

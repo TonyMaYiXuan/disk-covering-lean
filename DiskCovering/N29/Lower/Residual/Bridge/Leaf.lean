@@ -129,7 +129,7 @@ theorem only_shell_support (D : PhysicalDiagram d mark r)
 /-- If one nonowner remains outside Q, isolating it would require two more
 true faces than the central disk, its outer supports and the rim can supply. -/
 theorem general_parent_budget (A : Autonomous d mark r D.labels Q)
-    (P : ShellPatch (positiveOwners d) Q D.labels.1) 
+    (P : ShellPatch (positiveOwners d) Q D.labels.1)
     (budget : (D.labels.1.filter (fun f => 1<(f∩positiveOwners d).card)).card≤(positiveOwners d).card)
     {x : Fin n} (alone : rest (positiveOwners d) Q={x}) :
     ∃ y∈Q,(Q.filter (fun j => j∈neighbors D.labels.1 x))={y} := by
@@ -187,7 +187,7 @@ theorem general_parent_budget (A : Autonomous d mark r D.labels Q)
   exact ⟨y,(Finset.mem_filter.mp (hy.symm ▸ Finset.mem_singleton_self y : y∈B)).1,hy⟩
 
 theorem general_parent (A : Autonomous d mark r D.labels Q)
-    (P : ShellPatch (positiveOwners d) Q D.labels.1) 
+    (P : ShellPatch (positiveOwners d) Q D.labels.1)
     (high : 2≤(positiveOwners d).card)
     (noChord : ∀ e∈diskEdges D.labels.1,e⊆positiveOwners d → e∈rimEdges D.labels.2)
     {x : Fin n} (alone : rest (positiveOwners d) Q={x}) :

@@ -59,7 +59,4 @@ def survivor : Finset (Finset ℕ) :=
 theorem survivor_binding : fullCore 79=survivor := by native_decide
 
 
-
-
-
 end DiskCovering.N27.Lower.B15.Classification.B15SourceFaces

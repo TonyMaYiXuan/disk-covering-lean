@@ -12,8 +12,6 @@ public import Mathlib.Tactic
 The complete-angle quadratic remainder used by the 22-disk energy gates.
 The anchor need not belong to the smaller target box.  No local-Hessian
 argument or finite angle sampling occurs in these statements.
-
-Source proposal: not compiled in the authoring session.
 -/
 
 namespace DiskCovering.N22.Lower.Energy.CosineIntegralRemainder

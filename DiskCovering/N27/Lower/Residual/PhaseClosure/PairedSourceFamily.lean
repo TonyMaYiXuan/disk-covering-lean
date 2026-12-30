@@ -113,8 +113,4 @@ end
 end Clause
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.PairedSourceFamily

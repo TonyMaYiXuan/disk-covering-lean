@@ -8,7 +8,7 @@ meta import DiskCovering.N17.Lower.Candidate.StageInput
 @[expose] public section
 
 /-! All original localization objectives through the accepted SparseGram
-checker used by Residual.Samples. The complete node trace is retained. -/
+checker used by Energy.Graph.GramAffineBound. The complete node trace is retained. -/
 
 namespace DiskCovering.N17.Lower.Candidate.AllChecks
 

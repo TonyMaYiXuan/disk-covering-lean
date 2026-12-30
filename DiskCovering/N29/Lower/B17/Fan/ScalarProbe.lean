@@ -51,7 +51,7 @@ private theorem zero_bound {depth : Nat} (p : Payment) (okRow : checksAt depth p
 private theorem distance (p : Nat→Point) (a b : Nat) : sqDist (p (undirected a b).1) (p (undirected a b).2)=sqDist (p a) (p b) := by
   rcases le_total a b with h | h
   · simp [undirected,min_eq_left h,max_eq_right h]
-  · simp [undirected,min_eq_right h,max_eq_left h,sqDist];ring 
+  · simp [undirected,min_eq_right h,max_eq_left h,sqDist];ring
 
 theorem original_score_form {depth : Nat} (p : Nat→Point) (u : Payment) (okRow : checksAt depth u=true) :
     localScore p u=area p u+((coeffA u).w:ℝ)*sqDist (p u.b) (p u.c)+

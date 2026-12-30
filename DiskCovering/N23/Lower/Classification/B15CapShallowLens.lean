@@ -216,4 +216,3 @@ theorem unselected_full_charge_shallow_quadratic (S : OriginStar D)
 end B15Ear
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
-

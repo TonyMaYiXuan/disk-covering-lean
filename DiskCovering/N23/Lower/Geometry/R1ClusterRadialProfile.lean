@@ -41,7 +41,7 @@ theorem upper_lt : upper<27/100 := by
     (show Real.pi*(27/100)∈Set.Icc (-(Real.pi/2)) (Real.pi/2) by
       constructor <;> nlinarith [Real.pi_pos])).mpr
   have h := DiskCovering.N23.Lower.Classification.six_rod_window_sine
-  convert h using 1; ring
+  convert h using 1; ring_nf
 
 theorem angle_bounds {δ : ℝ} (hδ : δ∈domain) :
     Real.pi/4≤Real.pi*δ ∧ Real.pi*δ≤Real.arcsin (3*U) ∧

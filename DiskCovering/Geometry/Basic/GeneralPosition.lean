@@ -968,12 +968,12 @@ theorem exists_finite_general_position_perturbation :
       · intro i
         refine Fin.cases ?_ (fun i => ?_) i
         · simpa [refined] using hpDisk
-        · 
+        ·
           simpa [refined] using htailDisk' i
       · intro i
         refine Fin.cases ?_ (fun i => ?_) i
         · simpa [refined, tail] using hpMove
-        · 
+        ·
           simpa [refined, tail] using htailMove i
       · intro i j hij
         cases i using Fin.cases with

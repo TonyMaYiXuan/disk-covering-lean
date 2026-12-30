@@ -245,7 +245,7 @@ theorem chord_lower (A : Bank) (ok : Checks A) (σ : ℝ) (close : |σ-2*(A.radi
     let b := flags p ∘ t
     have safe : (scalar A p b:ℝ)≤1-(polarHi A p b:ℝ)-(errorUpper (cosBox A p) (sinBox A p) A.radius:ℝ)-(eps:ℝ) := by exact_mod_cast (ok.2.2.1 p b).1
     have upper := polar_upper A ok p b
-    change low t+(eps:ℝ)≤1-polar z (cosineCoefficients c (A.radius:ℝ)) t-_ 
+    change low t+(eps:ℝ)≤1-polar z (cosineCoefficients c (A.radius:ℝ)) t-_
     rw [show z=fun j => (A.radius:ℝ)*(sign (flags p j):ℝ) from rfl,polar_scaled_integer]
     change (scalar A p b:ℝ)+_≤_
     change (∑ k : Fin 5, cosineCoefficients c (A.radius:ℝ) k /

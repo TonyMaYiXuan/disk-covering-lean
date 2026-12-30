@@ -83,7 +83,7 @@ theorem path {n : Nat} (hn : n≤8) (s : Nat→Cell) :
   | succ n ih=>
     have h:=trans (⟨n,by omega⟩:Fin 8) (s 0) (s 1)
     have rest:=ih (by omega) (fun k=>s (k+1))
-    rw [Finset.sum_range_succ'] 
+    rw [Finset.sum_range_succ']
     exact le_trans h (by linarith only [rest])
 
 noncomputable section

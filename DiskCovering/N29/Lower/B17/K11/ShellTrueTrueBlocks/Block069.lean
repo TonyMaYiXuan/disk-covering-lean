@@ -1,0 +1,32 @@
+module
+
+public import DiskCovering.N29.Lower.B17.K11.Actual
+meta import DiskCovering.N29.Lower.B17.K11.Actual
+
+@[expose] public section
+
+namespace DiskCovering.N29.Lower.B17.K11.ShellTrueTrueBlocks.Classification.SeventeenEleven.Domain.Block069
+open DiskCovering.N29.Lower.B17.K11.Classification.SeventeenEleven.Domain (chartBranch scheduled)
+
+/-- Binary path addresses (`'0'` = `false`, `'1'` = `true`, UTF-8 byte `49` = `'1'`). -/
+def paths : List String := [
+  "1000011", "111000101", "100000011", "101100001",
+  "1110101", "101111010001", "101111010011", "1011111010",
+  "101110011011", "1001011", "100001010101", "101110010011",
+  "001000111", "0011001", "1001000000110111", "1010110010110101",
+  "10101100111101011", "100111010001001", "1001010101001111", "10110000010001101",
+  "00100011000011", "1010010101100001", "10110000011000111", "1010010101001101",
+  "1000000100101011", "10000101111000001", "1000000100100000", "1011110000011110",
+  "10101001011011100", "1000110110011010", "1011100111000000", "10000101110001110",
+  "1110100101000100", "101100000011010", "10101001011010000", "11100010000110",
+  "100001000011100", "10111000111110010", "1011000101001101", "10101101111011",
+  "1001000000001001", "0010010110010111", "1001000110001101", "10101100101010011",
+  "1011100100100001", "10111001000111", "10101100110010101", "1010000101101011",
+  "10101100001001", "1000010000100111"
+]
+
+theorem checked :
+    paths.all (fun s => chartBranch scheduled .shell true true (s.toUTF8.data.toList.map (· == 49))) = true := by
+  native_decide
+
+end DiskCovering.N29.Lower.B17.K11.ShellTrueTrueBlocks.Classification.SeventeenEleven.Domain.Block069

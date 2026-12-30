@@ -5,7 +5,7 @@ public import DiskCovering.Exact.Certificate.TwoDeepGraph
 @[expose] public section
 
 /-!
-Transport the CP10 incidence catalogue to the ORIGINAL central catalogue.
+Transport the enumerated two-deep incidence catalogue to the ORIGINAL central catalogue.
 
 The finite checker proves only equality of labelled graphs (possibly after
 ONE global deep swap), or the adjacent-(4,4) obstruction.  Neither actual
@@ -194,8 +194,8 @@ theorem physical_map_twice {X : Type*} (owners k : ℕ) (flip : Bool)
   simp only [Function.comp_apply, numberedPermutation_twice]
 
 /-- No new geometric assumption is hidden in the finite transport.
-`wideComplete` is the CP10 incidence-domain theorem; `noFourFour` must come
-from the actual shortest-cover replacement argument. -/
+`wideComplete` comes from the complete two-deep incidence-domain theorem;
+`noFourFour` must come from the actual shortest-cover replacement argument. -/
 theorem complete_original {k n m : ℕ} (wide : Fin n → Data k)
     (original : Fin m → Data k) (transport : Fin n → Option (Target m))
     (checked : ∀ i, rowCheck wide original transport i = true)
@@ -206,11 +206,6 @@ theorem complete_original {k n m : ℕ} (wide : Fin n → Data k)
   obtain ⟨t, ht⟩ := row_sound wide original transport i (checked i)
     (by simpa only [hi] using noFourFour)
   exact ⟨t, hi.symm.trans ht⟩
-
-
-
-
-
 
 
 end DiskCovering.N27.Lower.Residual.PhaseClosure.CoreTransport

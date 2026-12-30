@@ -46,7 +46,7 @@ theorem actual_permutation_check (i : Fin 5) :
     · have hbound : (DiskCovering.N20.Lower.Classification.CoreData.actual i).circle ≤ vertexCount (DiskCovering.N20.Lower.Classification.CoreData.actual i) := by
         unfold vertexCount
         omega
-      cases reflected <;> simp only [vertexMap, h, ite_true, Bool.false_eq_true, 
+      cases reflected <;> simp only [vertexMap, h, ite_true, Bool.false_eq_true,
         ite_false] <;> exact (Nat.mod_lt _ hk).trans_le hbound
     · simp [vertexMap, h]
   · intro v w he

@@ -707,7 +707,7 @@ theorem accepted (m : Trial) (v : Idx) {x r a : Fin 6 → ℝ} {dist : PairId �
 
 theorem mean_lower (m : Trial) {x r a : Fin 6 → ℝ} {dist : PairId → ℝ} (F : Domain x r a dist) :
     1+1/100000 ≤ ∑ p,(weight m p:ℝ)*dist p := by
-  
+
   let gap := fun i j k l n : Fin 6 => (margin m (tuple i j k l n):ℝ)
   have hgap := DiskCovering.N24.Lower.B15.Circle.SixEnvelope.positive m x F.nonneg F.total
   rw [Radial.DirectPrice.expect_five] at hgap

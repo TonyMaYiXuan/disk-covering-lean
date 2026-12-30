@@ -57,6 +57,4 @@ theorem routed_moment {n f e k p r a : ℕ} (hn : 0 < n)
     hn c hc C hcount frame hframe source paths same
 
 
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.SeventhSourceFamily

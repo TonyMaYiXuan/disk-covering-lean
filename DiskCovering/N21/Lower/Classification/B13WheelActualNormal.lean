@@ -4,8 +4,8 @@ public import DiskCovering.N21.Lower.Classification.B13FanCaps
 meta import DiskCovering.N21.Lower.Classification.B13FanCaps
 public import DiskCovering.N21.Lower.Classification.AnnulusSupportedLabels
 meta import DiskCovering.N21.Lower.Classification.AnnulusSupportedLabels
-public import DiskCovering.N21.Lower.Classification.B13WheelFinish
-meta import DiskCovering.N21.Lower.Classification.B13WheelFinish
+public import DiskCovering.N21.Lower.Classification.B13WheelDispatch
+meta import DiskCovering.N21.Lower.Classification.B13WheelDispatch
 public import DiskCovering.N21.Lower.Classification.MixedAnnulusActual
 meta import DiskCovering.N21.Lower.Classification.MixedAnnulusActual
 
@@ -359,7 +359,7 @@ theorem b13_actual_supports (hk : C.cycle.length=7) :
 theorem b13_ordinary_faces (hk : C.cycle.length=7) (i : Fin 7)
     (hoff : N.offsets ((finCongr hk).symm i)=
       List.range (N.step ((finCongr hk).symm i)+1)) :
-    DiskCovering.N21.Lower.Classification.B13WheelFinish.OrdinaryFan D hB (Fin.cast hB N.frame) N.reversed
+    DiskCovering.N21.Lower.Classification.B13WheelDispatch.OrdinaryFan D hB (Fin.cast hB N.frame) N.reversed
       (N.b13Word hB hk) (N.b13Ring hk) i := by
   intro t ht
   let j := (finCongr hk).symm i
@@ -383,12 +383,12 @@ theorem b13_ordinary_faces (hk : C.cycle.length=7) (i : Fin 7)
 theorem b13_ear_faces (hk : C.cycle.length=7) (i : Fin 7)
     (hoff : N.offsets ((finCongr hk).symm i)=[0,2]) :
     ((N.b13Word hB hk) i).val=2 ∧
-      DiskCovering.N21.Lower.Classification.B13WheelFinish.EarFan D hB (Fin.cast hB N.frame) N.reversed
+      DiskCovering.N21.Lower.Classification.B13WheelDispatch.EarFan D hB (Fin.cast hB N.frame) N.reversed
         (N.b13Word hB hk) (N.b13Ring hk) i := by
   have hs := N.b13_two_step ((finCongr hk).symm i) hoff
   have hf := N.b13_two_step_faces hB ((finCongr hk).symm i) hoff
   refine ⟨hs,?_⟩
-  simpa only [DiskCovering.N21.Lower.Classification.B13WheelFinish.EarFan,b13Ring,N.b13_fan_site hB hk i,
+  simpa only [DiskCovering.N21.Lower.Classification.B13WheelDispatch.EarFan,b13Ring,N.b13_fan_site hB hk i,
     (show Fin.ofNat 13 0=(0 : Fin 13) from rfl),
     (show Fin.ofNat 13 1=(1 : Fin 13) from rfl),
     (show Fin.ofNat 13 2=(2 : Fin 13) from rfl),add_zero] using hf
@@ -400,7 +400,7 @@ and the actual normal form.  No fan, cap-role or certificate premise
 remains in this lower-bound theorem. -/
 theorem b13_wheel_radius_le (W : C.CompleteWheel) (hk : C.cycle.length=7) :
     radius≤D.rho := by
-  apply DiskCovering.N21.Lower.Classification.B13WheelFinish.lower_bound D hB (Fin.cast hB N.frame) N.reversed hR
+  apply DiskCovering.N21.Lower.Classification.B13WheelDispatch.lower_bound D hB (Fin.cast hB N.frame) N.reversed hR
     (N.b13Word hB hk) (N.b13_admissible hB hk) (N.b13Ring hk) W.deep
     (N.b13_actual_stars W hk) (N.b13_actual_supports hB hk)
   intro i

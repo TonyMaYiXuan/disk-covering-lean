@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.Residual.Sources.Rows
 meta import DiskCovering.N26.Lower.Residual.Sources.Rows
 
--- N26 declarations ["DiskCovering.N26.Sources.FileSixteenArea.Block006","import DiskCovering.N26.Sources.Rows\n",119063]
 
 @[expose] public section
 
@@ -33,7 +32,6 @@ attribute [irreducible] code rows
 
 end DiskCovering.N26.Lower.Residual.Sources.FileSixteenArea.Block006
 end
--- N26 declarations ["DiskCovering.N26.Sources.FileSixteenAttached.Block000","import DiskCovering.N26.Sources.Rows\n",5216]
 section
 
 namespace DiskCovering.N26.Lower.Residual.Sources.FileSixteenAttached.Block000
@@ -60,7 +58,6 @@ attribute [irreducible] code rows
 
 end DiskCovering.N26.Lower.Residual.Sources.FileSixteenAttached.Block000
 end
--- N26 declarations ["DiskCovering.N26.Sources.FileSixteenBalanced.Block000","import DiskCovering.N26.Sources.Rows\n",38903]
 section
 
 namespace DiskCovering.N26.Lower.Residual.Sources.FileSixteenBalanced.Block000
@@ -87,7 +84,6 @@ attribute [irreducible] code rows
 
 end DiskCovering.N26.Lower.Residual.Sources.FileSixteenBalanced.Block000
 end
--- N26 declarations ["DiskCovering.N26.Sources.FileSixteenCurrents.Block000","import DiskCovering.N26.Sources.Rows\n",166440]
 section
 
 namespace DiskCovering.N26.Lower.Residual.Sources.FileSixteenCurrents.Block000

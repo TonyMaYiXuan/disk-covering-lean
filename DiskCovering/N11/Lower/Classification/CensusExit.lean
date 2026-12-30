@@ -10,7 +10,6 @@ public import DiskCovering.N11.Lower.Classification.CensusExitGateDisposition101
 
 @[expose] public section
 
--- Folded from CensusExitFromChecks.lean
 /-! Recover the census theorem from the checked enumeration and disposition of both families. -/
 
 namespace DiskCovering.N11.Lower.Classification.ProofTasks

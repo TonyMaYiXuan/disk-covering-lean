@@ -7,10 +7,10 @@ public import DiskCovering.N25.Lower.Candidate.RodBounds
 
 /-! Closed source assembly for the whole candidate angle domain.
 
-All certificate premises are supplied by the actual finite gates. Candidate
-curvature now uses 3,504 D8 representatives with checked gauge transport;
-the legacy 54,264-matrix acceptance module is outside this import closure.
-The remaining arguments describe a competing realization of the original graph. -/
+All certificate premises are supplied by finite gates. Candidate curvature is
+established across all 54,264 indices via 3,504 D8 representatives with checked
+gauge transport; the remaining arguments describe a competing realization of
+the original graph. -/
 
 namespace DiskCovering.N25.Lower.Candidate
 open Root (radius)

@@ -41,7 +41,7 @@ theorem easy_impossible (j : Fin 9)
   have hsmall : D.rho ≤ (Residual.B14Common.U : ℝ) := by
     have h := D.rho_lt.trans_le hR
     simpa only [upperRadius,Residual.B14Common.U] using h.le
-  refine Residual.B14WheelActual.easy_not_realizable j (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB Residual.B14Common.cap frame reversed)
+  refine Residual.B14WheelExclusion.easy_not_realizable j (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB Residual.B14Common.cap frame reversed)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_nonneg D hB hR Residual.B14Common.cap hc frame reversed) hcap
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_sum D hB hR Residual.B14Common.cap hc frame reversed)
     L.position D.rho D.radius_nonneg hsmall ?_ ?_
@@ -70,7 +70,7 @@ theorem strong_impossible (j : Fin 3)
   have hsmall : D.rho ≤ (Residual.B14Common.U : ℝ) := by
     have h := D.rho_lt.trans_le hR
     simpa only [upperRadius,Residual.B14Common.U] using h.le
-  refine Residual.B14WheelActual.strong_not_realizable j (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB arcCap frame reversed)
+  refine Residual.B14WheelExclusion.strong_not_realizable j (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB arcCap frame reversed)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_nonneg D hB hR arcCap hc frame reversed) hcap
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_sum D hB hR arcCap hc frame reversed)
     L.position D.rho D.radius_nonneg hsmall ?_ ?_

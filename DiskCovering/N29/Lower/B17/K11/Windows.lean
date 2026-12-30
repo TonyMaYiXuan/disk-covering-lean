@@ -124,7 +124,7 @@ theorem disqualify {B : FaceBox} {t : Vars} (hit : Inside B t) {K : Bounds}
 
 /-- The true circumradius constraint 4 det² ≥ product of the three squared
 side lengths is tested on the rotated/reflected coordinates. -/
-def impossibleTriangle (B : FaceBox) := 
+def impossibleTriangle (B : FaceBox) :=
   let h := axisBox B
   let x := oldBox B
   let y := newBox B

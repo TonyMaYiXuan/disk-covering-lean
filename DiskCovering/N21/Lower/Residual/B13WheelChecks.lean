@@ -9,9 +9,9 @@ public import DiskCovering.N21.Lower.Residual.B13WheelData
 checked. Every original physical network is still checked against its own
 rods and normalized weights, with the assigned common lower response.
 The three families of checks have independent compilation blocks. -/
-namespace DiskCovering.N21.Lower.Residual.B13WheelActual
+namespace DiskCovering.N21.Lower.Residual.B13WheelExclusion
 
-open DiskCovering.N21.Lower.Residual.B13WheelData DiskCovering.N21.Lower.Residual.B13WheelActual.B13WheelData
+open DiskCovering.N21.Lower.Residual.B13WheelData DiskCovering.N21.Lower.Residual.B13WheelExclusion.B13WheelData
 open scoped BigOperators
 
 def networkCheck (j : Fin 399) : Bool :=
@@ -95,4 +95,4 @@ def shapeBlock : Fin 13 → Bool :=
 def coefficientsBlock : Fin 10 → Bool :=
   Exact.Certificate.FiniteBucketCheck.check (List.finRange 191) coefficientsBucket coefficientsCheck
 
-end DiskCovering.N21.Lower.Residual.B13WheelActual
+end DiskCovering.N21.Lower.Residual.B13WheelExclusion

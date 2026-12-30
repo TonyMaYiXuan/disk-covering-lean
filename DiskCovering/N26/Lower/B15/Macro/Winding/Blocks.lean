@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B15.Macro.Paths
 meta import DiskCovering.N26.Lower.B15.Macro.Paths
 
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block000","import DiskCovering.N26.Residual.B15Macro.Paths\n",2196]
 
 @[expose] public section
 
@@ -21,7 +20,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block001","import DiskCovering.N26.Residual.B15Macro.Paths\n",2309]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block001
@@ -36,7 +34,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block002","import DiskCovering.N26.Residual.B15Macro.Paths\n",2397]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block002
@@ -51,7 +48,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block003","import DiskCovering.N26.Residual.B15Macro.Paths\n",2278]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block003
@@ -66,7 +62,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block004","import DiskCovering.N26.Residual.B15Macro.Paths\n",2026]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block004
@@ -81,7 +76,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block005","import DiskCovering.N26.Residual.B15Macro.Paths\n",2283]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block005
@@ -96,7 +90,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block006","import DiskCovering.N26.Residual.B15Macro.Paths\n",2149]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block006
@@ -111,7 +104,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block007","import DiskCovering.N26.Residual.B15Macro.Paths\n",2111]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block007
@@ -126,7 +118,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block008","import DiskCovering.N26.Residual.B15Macro.Paths\n",2416]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block008
@@ -141,7 +132,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block009","import DiskCovering.N26.Residual.B15Macro.Paths\n",2105]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block009
@@ -156,7 +146,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block010","import DiskCovering.N26.Residual.B15Macro.Paths\n",1893]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block010
@@ -171,7 +160,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block011","import DiskCovering.N26.Residual.B15Macro.Paths\n",1826]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block011
@@ -186,7 +174,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block012","import DiskCovering.N26.Residual.B15Macro.Paths\n",1694]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block012
@@ -201,7 +188,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block013","import DiskCovering.N26.Residual.B15Macro.Paths\n",2078]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block013
@@ -216,7 +202,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block014","import DiskCovering.N26.Residual.B15Macro.Paths\n",1926]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block014
@@ -231,7 +216,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block015","import DiskCovering.N26.Residual.B15Macro.Paths\n",1829]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block015
@@ -246,7 +230,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block016","import DiskCovering.N26.Residual.B15Macro.Paths\n",2045]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block016
@@ -261,7 +244,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block017","import DiskCovering.N26.Residual.B15Macro.Paths\n",2170]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block017
@@ -276,7 +258,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block018","import DiskCovering.N26.Residual.B15Macro.Paths\n",1702]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block018
@@ -291,7 +272,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block019","import DiskCovering.N26.Residual.B15Macro.Paths\n",1874]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block019
@@ -306,7 +286,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block020","import DiskCovering.N26.Residual.B15Macro.Paths\n",1934]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block020
@@ -321,7 +300,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block021","import DiskCovering.N26.Residual.B15Macro.Paths\n",1832]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block021
@@ -336,7 +314,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block022","import DiskCovering.N26.Residual.B15Macro.Paths\n",1863]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block022
@@ -351,7 +328,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block023","import DiskCovering.N26.Residual.B15Macro.Paths\n",1978]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block023
@@ -366,7 +342,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block024","import DiskCovering.N26.Residual.B15Macro.Paths\n",1869]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block024
@@ -381,7 +356,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block025","import DiskCovering.N26.Residual.B15Macro.Paths\n",2136]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block025
@@ -396,7 +370,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block025
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block026","import DiskCovering.N26.Residual.B15Macro.Paths\n",2186]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block026
@@ -411,7 +384,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block026
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block027","import DiskCovering.N26.Residual.B15Macro.Paths\n",2261]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block027
@@ -426,7 +398,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block027
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block028","import DiskCovering.N26.Residual.B15Macro.Paths\n",2143]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block028
@@ -441,7 +412,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block028
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block029","import DiskCovering.N26.Residual.B15Macro.Paths\n",1892]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block029
@@ -456,7 +426,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block029
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block030","import DiskCovering.N26.Residual.B15Macro.Paths\n",1880]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block030
@@ -471,7 +440,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block030
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block031","import DiskCovering.N26.Residual.B15Macro.Paths\n",1693]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block031
@@ -486,7 +454,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block031
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block032","import DiskCovering.N26.Residual.B15Macro.Paths\n",2036]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block032
@@ -501,7 +468,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block033","import DiskCovering.N26.Residual.B15Macro.Paths\n",1953]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block033
@@ -516,7 +482,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block034","import DiskCovering.N26.Residual.B15Macro.Paths\n",1809]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block034
@@ -531,7 +496,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block035","import DiskCovering.N26.Residual.B15Macro.Paths\n",2038]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block035
@@ -546,7 +510,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block036","import DiskCovering.N26.Residual.B15Macro.Paths\n",2201]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block036
@@ -561,7 +524,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block037","import DiskCovering.N26.Residual.B15Macro.Paths\n",1829]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block037
@@ -576,7 +538,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block038","import DiskCovering.N26.Residual.B15Macro.Paths\n",1828]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block038
@@ -591,7 +552,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block039","import DiskCovering.N26.Residual.B15Macro.Paths\n",1683]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block039
@@ -606,7 +566,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block040","import DiskCovering.N26.Residual.B15Macro.Paths\n",1942]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block040
@@ -621,7 +580,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block041","import DiskCovering.N26.Residual.B15Macro.Paths\n",1849]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block041
@@ -636,7 +594,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block042","import DiskCovering.N26.Residual.B15Macro.Paths\n",1719]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block042
@@ -651,7 +608,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block043","import DiskCovering.N26.Residual.B15Macro.Paths\n",1940]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block043
@@ -666,7 +622,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block044","import DiskCovering.N26.Residual.B15Macro.Paths\n",2102]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block044
@@ -681,7 +636,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block045","import DiskCovering.N26.Residual.B15Macro.Paths\n",2117]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block045
@@ -696,7 +650,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block046","import DiskCovering.N26.Residual.B15Macro.Paths\n",1841]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block046
@@ -711,7 +664,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block046
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block047","import DiskCovering.N26.Residual.B15Macro.Paths\n",1791]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block047
@@ -726,7 +678,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block047
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block048","import DiskCovering.N26.Residual.B15Macro.Paths\n",1916]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block048
@@ -741,7 +692,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block048
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block049","import DiskCovering.N26.Residual.B15Macro.Paths\n",1634]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block049
@@ -756,7 +706,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block049
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block050","import DiskCovering.N26.Residual.B15Macro.Paths\n",1924]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block050
@@ -771,7 +720,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block050
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block051","import DiskCovering.N26.Residual.B15Macro.Paths\n",1706]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block051
@@ -786,7 +734,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block051
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block052","import DiskCovering.N26.Residual.B15Macro.Paths\n",1904]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block052
@@ -801,7 +748,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block052
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block053","import DiskCovering.N26.Residual.B15Macro.Paths\n",1959]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block053
@@ -816,7 +762,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block053
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block054","import DiskCovering.N26.Residual.B15Macro.Paths\n",1588]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block054
@@ -831,7 +776,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block054
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block055","import DiskCovering.N26.Residual.B15Macro.Paths\n",1661]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block055
@@ -846,7 +790,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block055
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block056","import DiskCovering.N26.Residual.B15Macro.Paths\n",2015]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block056
@@ -861,7 +804,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block056
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block057","import DiskCovering.N26.Residual.B15Macro.Paths\n",2051]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block057
@@ -876,7 +818,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block057
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block058","import DiskCovering.N26.Residual.B15Macro.Paths\n",1865]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block058
@@ -891,7 +832,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block058
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block059","import DiskCovering.N26.Residual.B15Macro.Paths\n",1850]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block059
@@ -906,7 +846,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block059
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block060","import DiskCovering.N26.Residual.B15Macro.Paths\n",1905]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block060
@@ -921,7 +860,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block060
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block061","import DiskCovering.N26.Residual.B15Macro.Paths\n",1769]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block061
@@ -936,7 +874,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block061
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block062","import DiskCovering.N26.Residual.B15Macro.Paths\n",1685]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block062
@@ -951,7 +888,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block062
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block063","import DiskCovering.N26.Residual.B15Macro.Paths\n",1996]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block063
@@ -966,7 +902,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block063
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block064","import DiskCovering.N26.Residual.B15Macro.Paths\n",1695]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block064
@@ -981,7 +916,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block064
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block065","import DiskCovering.N26.Residual.B15Macro.Paths\n",1671]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block065
@@ -996,7 +930,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block065
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block066","import DiskCovering.N26.Residual.B15Macro.Paths\n",1831]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block066
@@ -1011,7 +944,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block066
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block067","import DiskCovering.N26.Residual.B15Macro.Paths\n",1924]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block067
@@ -1026,7 +958,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block067
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block068","import DiskCovering.N26.Residual.B15Macro.Paths\n",1925]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block068
@@ -1041,7 +972,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block068
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block069","import DiskCovering.N26.Residual.B15Macro.Paths\n",1776]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block069
@@ -1056,7 +986,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block069
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block070","import DiskCovering.N26.Residual.B15Macro.Paths\n",1850]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block070
@@ -1071,7 +1000,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block070
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block071","import DiskCovering.N26.Residual.B15Macro.Paths\n",1724]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block071
@@ -1086,7 +1014,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block071
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block072","import DiskCovering.N26.Residual.B15Macro.Paths\n",1733]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block072
@@ -1101,7 +1028,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block072
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block073","import DiskCovering.N26.Residual.B15Macro.Paths\n",1627]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block073
@@ -1116,7 +1042,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block073
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block074","import DiskCovering.N26.Residual.B15Macro.Paths\n",1864]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block074
@@ -1131,7 +1056,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block074
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block075","import DiskCovering.N26.Residual.B15Macro.Paths\n",1926]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block075
@@ -1146,7 +1070,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block075
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block076","import DiskCovering.N26.Residual.B15Macro.Paths\n",1768]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block076
@@ -1161,7 +1084,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block076
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block077","import DiskCovering.N26.Residual.B15Macro.Paths\n",1614]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block077
@@ -1176,7 +1098,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block077
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block078","import DiskCovering.N26.Residual.B15Macro.Paths\n",1898]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block078
@@ -1191,7 +1112,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block078
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block079","import DiskCovering.N26.Residual.B15Macro.Paths\n",1819]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block079
@@ -1206,7 +1126,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block079
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block080","import DiskCovering.N26.Residual.B15Macro.Paths\n",1911]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block080
@@ -1221,7 +1140,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block080
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block081","import DiskCovering.N26.Residual.B15Macro.Paths\n",1738]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block081
@@ -1236,7 +1154,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block081
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block082","import DiskCovering.N26.Residual.B15Macro.Paths\n",1716]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block082
@@ -1251,7 +1168,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block082
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block083","import DiskCovering.N26.Residual.B15Macro.Paths\n",1696]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block083
@@ -1266,7 +1182,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block083
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block084","import DiskCovering.N26.Residual.B15Macro.Paths\n",1622]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block084
@@ -1281,7 +1196,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block084
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block085","import DiskCovering.N26.Residual.B15Macro.Paths\n",1504]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block085
@@ -1296,7 +1210,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block085
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block086","import DiskCovering.N26.Residual.B15Macro.Paths\n",1708]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block086
@@ -1311,7 +1224,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block086
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block087","import DiskCovering.N26.Residual.B15Macro.Paths\n",1631]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block087
@@ -1326,7 +1238,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block087
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block088","import DiskCovering.N26.Residual.B15Macro.Paths\n",1688]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block088
@@ -1341,7 +1252,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block088
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block089","import DiskCovering.N26.Residual.B15Macro.Paths\n",1848]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block089
@@ -1356,7 +1266,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block089
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block090","import DiskCovering.N26.Residual.B15Macro.Paths\n",1845]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block090
@@ -1371,7 +1280,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block090
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block091","import DiskCovering.N26.Residual.B15Macro.Paths\n",1720]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block091
@@ -1386,7 +1294,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block091
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block092","import DiskCovering.N26.Residual.B15Macro.Paths\n",1727]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block092
@@ -1401,7 +1308,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block092
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block093","import DiskCovering.N26.Residual.B15Macro.Paths\n",1611]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block093
@@ -1416,7 +1322,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block093
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block094","import DiskCovering.N26.Residual.B15Macro.Paths\n",1865]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block094
@@ -1431,7 +1336,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block094
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block095","import DiskCovering.N26.Residual.B15Macro.Paths\n",1757]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block095
@@ -1446,7 +1350,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block095
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block096","import DiskCovering.N26.Residual.B15Macro.Paths\n",1598]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block096
@@ -1461,7 +1364,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block096
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block097","import DiskCovering.N26.Residual.B15Macro.Paths\n",1731]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block097
@@ -1476,7 +1378,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block097
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block098","import DiskCovering.N26.Residual.B15Macro.Paths\n",1717]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block098
@@ -1491,7 +1392,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block098
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block099","import DiskCovering.N26.Residual.B15Macro.Paths\n",1872]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block099
@@ -1506,7 +1406,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block099
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block100","import DiskCovering.N26.Residual.B15Macro.Paths\n",1714]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block100
@@ -1521,7 +1420,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block100
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block101","import DiskCovering.N26.Residual.B15Macro.Paths\n",1874]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block101
@@ -1536,7 +1434,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block101
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block102","import DiskCovering.N26.Residual.B15Macro.Paths\n",1835]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block102
@@ -1551,7 +1448,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block102
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block103","import DiskCovering.N26.Residual.B15Macro.Paths\n",1760]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block103
@@ -1566,7 +1462,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block103
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block104","import DiskCovering.N26.Residual.B15Macro.Paths\n",1839]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block104
@@ -1581,7 +1476,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block104
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block105","import DiskCovering.N26.Residual.B15Macro.Paths\n",1920]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block105
@@ -1596,7 +1490,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block105
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block106","import DiskCovering.N26.Residual.B15Macro.Paths\n",1712]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block106
@@ -1611,7 +1504,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block106
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block107","import DiskCovering.N26.Residual.B15Macro.Paths\n",1772]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block107
@@ -1626,7 +1518,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block107
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block108","import DiskCovering.N26.Residual.B15Macro.Paths\n",1807]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block108
@@ -1641,7 +1532,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block108
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block109","import DiskCovering.N26.Residual.B15Macro.Paths\n",2027]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block109
@@ -1656,7 +1546,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block109
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block110","import DiskCovering.N26.Residual.B15Macro.Paths\n",1777]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block110
@@ -1671,7 +1560,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block110
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block111","import DiskCovering.N26.Residual.B15Macro.Paths\n",1629]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block111
@@ -1686,7 +1574,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block111
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block112","import DiskCovering.N26.Residual.B15Macro.Paths\n",1687]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block112
@@ -1701,7 +1588,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block112
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block113","import DiskCovering.N26.Residual.B15Macro.Paths\n",1660]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block113
@@ -1716,7 +1602,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block113
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block114","import DiskCovering.N26.Residual.B15Macro.Paths\n",1925]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block114
@@ -1731,7 +1616,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block114
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block115","import DiskCovering.N26.Residual.B15Macro.Paths\n",1814]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block115
@@ -1746,7 +1630,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block115
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block116","import DiskCovering.N26.Residual.B15Macro.Paths\n",1699]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block116
@@ -1761,7 +1644,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block116
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block117","import DiskCovering.N26.Residual.B15Macro.Paths\n",2104]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block117
@@ -1776,7 +1658,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block117
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block118","import DiskCovering.N26.Residual.B15Macro.Paths\n",2042]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block118
@@ -1791,7 +1672,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block118
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block119","import DiskCovering.N26.Residual.B15Macro.Paths\n",1818]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block119
@@ -1806,7 +1686,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block119
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block120","import DiskCovering.N26.Residual.B15Macro.Paths\n",1892]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block120
@@ -1821,7 +1700,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block120
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block121","import DiskCovering.N26.Residual.B15Macro.Paths\n",1627]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block121
@@ -1836,7 +1714,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block121
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block122","import DiskCovering.N26.Residual.B15Macro.Paths\n",1993]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block122
@@ -1851,7 +1728,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block122
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block123","import DiskCovering.N26.Residual.B15Macro.Paths\n",1845]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block123
@@ -1866,7 +1742,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block123
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block124","import DiskCovering.N26.Residual.B15Macro.Paths\n",1805]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block124
@@ -1881,7 +1756,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block124
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block125","import DiskCovering.N26.Residual.B15Macro.Paths\n",2060]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block125
@@ -1896,7 +1770,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block125
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block126","import DiskCovering.N26.Residual.B15Macro.Paths\n",1885]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block126
@@ -1911,7 +1784,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block126
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block127","import DiskCovering.N26.Residual.B15Macro.Paths\n",1751]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block127
@@ -1926,7 +1798,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block127
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block128","import DiskCovering.N26.Residual.B15Macro.Paths\n",1851]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block128
@@ -1941,7 +1812,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block128
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block129","import DiskCovering.N26.Residual.B15Macro.Paths\n",1993]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block129
@@ -1956,7 +1826,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block129
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block130","import DiskCovering.N26.Residual.B15Macro.Paths\n",1642]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block130
@@ -1971,7 +1840,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block130
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block131","import DiskCovering.N26.Residual.B15Macro.Paths\n",2092]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block131
@@ -1986,7 +1854,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block131
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block132","import DiskCovering.N26.Residual.B15Macro.Paths\n",1868]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block132
@@ -2001,7 +1868,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block132
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block133","import DiskCovering.N26.Residual.B15Macro.Paths\n",1737]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block133
@@ -2016,7 +1882,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block133
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block134","import DiskCovering.N26.Residual.B15Macro.Paths\n",2067]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block134
@@ -2031,7 +1896,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block134
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block135","import DiskCovering.N26.Residual.B15Macro.Paths\n",2110]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block135
@@ -2046,7 +1910,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block135
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block136","import DiskCovering.N26.Residual.B15Macro.Paths\n",2193]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block136
@@ -2061,7 +1924,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block136
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block137","import DiskCovering.N26.Residual.B15Macro.Paths\n",1891]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block137
@@ -2076,7 +1938,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block137
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block138","import DiskCovering.N26.Residual.B15Macro.Paths\n",1882]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block138
@@ -2091,7 +1952,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block138
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block139","import DiskCovering.N26.Residual.B15Macro.Paths\n",1798]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block139
@@ -2106,7 +1966,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block139
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block140","import DiskCovering.N26.Residual.B15Macro.Paths\n",1919]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block140
@@ -2121,7 +1980,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block140
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block141","import DiskCovering.N26.Residual.B15Macro.Paths\n",1744]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block141
@@ -2136,7 +1994,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block141
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block142","import DiskCovering.N26.Residual.B15Macro.Paths\n",1844]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block142
@@ -2151,7 +2008,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block142
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block143","import DiskCovering.N26.Residual.B15Macro.Paths\n",1783]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block143
@@ -2166,7 +2022,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block143
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block144","import DiskCovering.N26.Residual.B15Macro.Paths\n",1920]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block144
@@ -2181,7 +2036,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block144
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block145","import DiskCovering.N26.Residual.B15Macro.Paths\n",1701]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block145
@@ -2196,7 +2050,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block145
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block146","import DiskCovering.N26.Residual.B15Macro.Paths\n",1623]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block146
@@ -2211,7 +2064,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block146
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block147","import DiskCovering.N26.Residual.B15Macro.Paths\n",1799]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block147
@@ -2226,7 +2078,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block147
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block148","import DiskCovering.N26.Residual.B15Macro.Paths\n",1972]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block148
@@ -2241,7 +2092,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block148
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block149","import DiskCovering.N26.Residual.B15Macro.Paths\n",1808]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block149
@@ -2256,7 +2106,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block149
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block150","import DiskCovering.N26.Residual.B15Macro.Paths\n",1579]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block150
@@ -2271,7 +2120,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block150
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block151","import DiskCovering.N26.Residual.B15Macro.Paths\n",1617]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block151
@@ -2286,7 +2134,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block151
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block152","import DiskCovering.N26.Residual.B15Macro.Paths\n",2155]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block152
@@ -2301,7 +2148,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block152
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block153","import DiskCovering.N26.Residual.B15Macro.Paths\n",2120]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block153
@@ -2316,7 +2162,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block153
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block154","import DiskCovering.N26.Residual.B15Macro.Paths\n",1678]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block154
@@ -2331,7 +2176,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block154
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block155","import DiskCovering.N26.Residual.B15Macro.Paths\n",1713]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block155
@@ -2346,7 +2190,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block155
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block156","import DiskCovering.N26.Residual.B15Macro.Paths\n",1624]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block156
@@ -2361,7 +2204,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block156
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block157","import DiskCovering.N26.Residual.B15Macro.Paths\n",1691]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block157
@@ -2376,7 +2218,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block157
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block158","import DiskCovering.N26.Residual.B15Macro.Paths\n",1650]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block158
@@ -2391,7 +2232,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block158
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block159","import DiskCovering.N26.Residual.B15Macro.Paths\n",1691]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block159
@@ -2406,7 +2246,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block159
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block160","import DiskCovering.N26.Residual.B15Macro.Paths\n",1652]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block160
@@ -2421,7 +2260,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block160
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block161","import DiskCovering.N26.Residual.B15Macro.Paths\n",1839]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block161
@@ -2436,7 +2274,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block161
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block162","import DiskCovering.N26.Residual.B15Macro.Paths\n",1581]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block162
@@ -2451,7 +2288,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block162
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block163","import DiskCovering.N26.Residual.B15Macro.Paths\n",1683]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block163
@@ -2466,7 +2302,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block163
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block164","import DiskCovering.N26.Residual.B15Macro.Paths\n",1890]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block164
@@ -2481,7 +2316,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block164
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block165","import DiskCovering.N26.Residual.B15Macro.Paths\n",1810]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block165
@@ -2496,7 +2330,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block165
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block166","import DiskCovering.N26.Residual.B15Macro.Paths\n",1793]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block166
@@ -2511,7 +2344,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block166
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block167","import DiskCovering.N26.Residual.B15Macro.Paths\n",1565]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block167
@@ -2526,7 +2358,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block167
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block168","import DiskCovering.N26.Residual.B15Macro.Paths\n",1917]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block168
@@ -2541,7 +2372,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block168
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block169","import DiskCovering.N26.Residual.B15Macro.Paths\n",1749]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block169
@@ -2556,7 +2386,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block169
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block170","import DiskCovering.N26.Residual.B15Macro.Paths\n",1633]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block170
@@ -2571,7 +2400,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block170
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block171","import DiskCovering.N26.Residual.B15Macro.Paths\n",1846]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block171
@@ -2586,7 +2414,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block171
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block172","import DiskCovering.N26.Residual.B15Macro.Paths\n",1740]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block172
@@ -2601,7 +2428,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block172
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block173","import DiskCovering.N26.Residual.B15Macro.Paths\n",1496]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block173
@@ -2616,7 +2442,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block173
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block174","import DiskCovering.N26.Residual.B15Macro.Paths\n",1863]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block174
@@ -2631,7 +2456,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block174
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block175","import DiskCovering.N26.Residual.B15Macro.Paths\n",1820]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block175
@@ -2646,7 +2470,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block175
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block176","import DiskCovering.N26.Residual.B15Macro.Paths\n",1831]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block176
@@ -2661,7 +2484,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block176
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block177","import DiskCovering.N26.Residual.B15Macro.Paths\n",1702]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block177
@@ -2676,7 +2498,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block177
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block178","import DiskCovering.N26.Residual.B15Macro.Paths\n",1776]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block178
@@ -2691,7 +2512,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block178
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block179","import DiskCovering.N26.Residual.B15Macro.Paths\n",1721]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block179
@@ -2706,7 +2526,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block179
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block180","import DiskCovering.N26.Residual.B15Macro.Paths\n",1684]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block180
@@ -2721,7 +2540,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block180
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block181","import DiskCovering.N26.Residual.B15Macro.Paths\n",1605]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block181
@@ -2736,7 +2554,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block181
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block182","import DiskCovering.N26.Residual.B15Macro.Paths\n",1831]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block182
@@ -2751,7 +2568,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block182
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block183","import DiskCovering.N26.Residual.B15Macro.Paths\n",1825]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block183
@@ -2766,7 +2582,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block183
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block184","import DiskCovering.N26.Residual.B15Macro.Paths\n",1724]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block184
@@ -2781,7 +2596,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block184
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block185","import DiskCovering.N26.Residual.B15Macro.Paths\n",1599]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block185
@@ -2796,7 +2610,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block185
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block186","import DiskCovering.N26.Residual.B15Macro.Paths\n",1770]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block186
@@ -2811,7 +2624,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block186
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block187","import DiskCovering.N26.Residual.B15Macro.Paths\n",1691]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block187
@@ -2826,7 +2638,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block187
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block188","import DiskCovering.N26.Residual.B15Macro.Paths\n",1843]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block188
@@ -2841,7 +2652,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block188
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block189","import DiskCovering.N26.Residual.B15Macro.Paths\n",1650]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block189
@@ -2856,7 +2666,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block189
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block190","import DiskCovering.N26.Residual.B15Macro.Paths\n",1622]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block190
@@ -2871,7 +2680,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block190
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block191","import DiskCovering.N26.Residual.B15Macro.Paths\n",1734]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block191
@@ -2886,7 +2694,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block191
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block192","import DiskCovering.N26.Residual.B15Macro.Paths\n",1627]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block192
@@ -2901,7 +2708,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block192
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block193","import DiskCovering.N26.Residual.B15Macro.Paths\n",1653]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block193
@@ -2916,7 +2722,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block193
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block194","import DiskCovering.N26.Residual.B15Macro.Paths\n",1617]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block194
@@ -2931,7 +2736,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block194
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block195","import DiskCovering.N26.Residual.B15Macro.Paths\n",1531]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block195
@@ -2946,7 +2750,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block195
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block196","import DiskCovering.N26.Residual.B15Macro.Paths\n",1801]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block196
@@ -2961,7 +2764,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block196
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block197","import DiskCovering.N26.Residual.B15Macro.Paths\n",1823]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block197
@@ -2976,7 +2778,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block197
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block198","import DiskCovering.N26.Residual.B15Macro.Paths\n",1739]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block198
@@ -2991,7 +2792,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block198
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block199","import DiskCovering.N26.Residual.B15Macro.Paths\n",1734]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block199
@@ -3006,7 +2806,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block199
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block200","import DiskCovering.N26.Residual.B15Macro.Paths\n",1482]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block200
@@ -3021,7 +2820,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block200
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block201","import DiskCovering.N26.Residual.B15Macro.Paths\n",1855]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block201
@@ -3036,7 +2834,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block201
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block202","import DiskCovering.N26.Residual.B15Macro.Paths\n",1812]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block202
@@ -3051,7 +2848,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block202
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block203","import DiskCovering.N26.Residual.B15Macro.Paths\n",1805]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block203
@@ -3066,7 +2862,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block203
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block204","import DiskCovering.N26.Residual.B15Macro.Paths\n",1694]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block204
@@ -3081,7 +2876,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block204
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block205","import DiskCovering.N26.Residual.B15Macro.Paths\n",1847]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block205
@@ -3096,7 +2890,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block205
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block206","import DiskCovering.N26.Residual.B15Macro.Paths\n",1836]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block206
@@ -3111,7 +2904,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block206
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block207","import DiskCovering.N26.Residual.B15Macro.Paths\n",1646]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block207
@@ -3126,7 +2918,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block207
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block208","import DiskCovering.N26.Residual.B15Macro.Paths\n",1662]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block208
@@ -3141,7 +2932,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block208
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block209","import DiskCovering.N26.Residual.B15Macro.Paths\n",1658]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block209
@@ -3156,7 +2946,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block209
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block210","import DiskCovering.N26.Residual.B15Macro.Paths\n",1779]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block210
@@ -3171,7 +2960,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block210
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block211","import DiskCovering.N26.Residual.B15Macro.Paths\n",1721]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block211
@@ -3186,7 +2974,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block211
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block212","import DiskCovering.N26.Residual.B15Macro.Paths\n",1856]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block212
@@ -3201,7 +2988,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block212
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block213","import DiskCovering.N26.Residual.B15Macro.Paths\n",1895]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block213
@@ -3216,7 +3002,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block213
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block214","import DiskCovering.N26.Residual.B15Macro.Paths\n",1784]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block214
@@ -3231,7 +3016,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block214
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block215","import DiskCovering.N26.Residual.B15Macro.Paths\n",1848]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block215
@@ -3246,7 +3030,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block215
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block216","import DiskCovering.N26.Residual.B15Macro.Paths\n",1908]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block216
@@ -3261,7 +3044,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block216
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block217","import DiskCovering.N26.Residual.B15Macro.Paths\n",1931]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block217
@@ -3276,7 +3058,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block217
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block218","import DiskCovering.N26.Residual.B15Macro.Paths\n",1636]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block218
@@ -3291,7 +3072,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block218
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block219","import DiskCovering.N26.Residual.B15Macro.Paths\n",1733]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block219
@@ -3306,7 +3086,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block219
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block220","import DiskCovering.N26.Residual.B15Macro.Paths\n",1546]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block220
@@ -3321,7 +3100,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block220
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block221","import DiskCovering.N26.Residual.B15Macro.Paths\n",1863]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block221
@@ -3336,7 +3114,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block221
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block222","import DiskCovering.N26.Residual.B15Macro.Paths\n",1638]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block222
@@ -3351,7 +3128,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block222
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Macro.Winding.Block223","import DiskCovering.N26.Residual.B15Macro.Paths\n",1568]
 section
 
 namespace DiskCovering.N26.Lower.B15.Macro.Winding.Residual.B15Macro.Block223

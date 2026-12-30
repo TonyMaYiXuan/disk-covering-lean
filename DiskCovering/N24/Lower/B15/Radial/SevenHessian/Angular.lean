@@ -37,7 +37,7 @@ def widthBox : Bounds := scaleBounds (subBounds (pointBounds (7*(201/200))) (sca
 theorem width_mem : Contains widthBox width := by
   have h := scaleBounds_contains (subBounds_contains (pointBounds_contains (7*(201/200)))
     (scaleBounds_contains Exact.Interval.HighPrecisionTrig.piBounds_contains 2)) (1/2)
-  convert h using 1 <;> push_cast [widthBox,width] <;> ring
+  convert h using 1 <;> push_cast [widthBox,width] <;> ring_nf
 
 theorem width_nonneg : 0≤width := by
   dsimp [width]; linarith [Real.pi_lt_d2]

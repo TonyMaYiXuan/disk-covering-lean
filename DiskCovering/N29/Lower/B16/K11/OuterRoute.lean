@@ -55,10 +55,10 @@ theorem physical (A : Full D Q v o) (Y : Measured A) (auto : Autonomous d m r D.
   obtain ⟨Z⟩:=realize A W Y M (g i) b a geo hit
   have costs:=charged A Y auto M coarse cap none geo hit Z ports
   have areas:=area_wallet A Y auto M cap none geo hit (tiled i whereAt) Z count identity tax
-  have no (ok : (polynomial i).isSome=true) : Price.check i=false:=by
-    cases result:Price.check i with
+  have no (ok : (polynomial i).isSome=true) : Price.Signed.checkFast i=false:=by
+    cases result:Price.Signed.checkFast i with
     | false=>rfl
-    | true=>exact (Price.exclude ok Z costs areas M.covering.1 cap result).elim
+    | true=>exact (Price.Signed.exclude_of_checkFast ok Z costs areas M.covering.1 cap result).elim
   have noAnchor : (anchored i).isSome=false:=by
     cases h:(anchored i).isSome with
     | false=>rfl

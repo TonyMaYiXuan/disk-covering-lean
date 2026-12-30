@@ -75,7 +75,7 @@ theorem all_supports : supports.toList.all (fun (t,v)=>t.bound v)=true := by
   have decomp : supports.toList=Valence.B17Unit22.ValenceBudget.Grid.packet supports 0::supports.toList.drop 1 := by native_decide
   conv_lhs => rw [decomp]
   simp only [List.all_cons, Bool.and_eq_true_iff]
-  exact ⟨first_chart,tail⟩
+  refine ⟨first_chart, List.all_eq_true.mpr fun ⟨t, v⟩ hm => List.all_eq_true.mp tail (t, v) hm⟩
 
 private theorem sourceShape : routes.length=45 ∧ (routes.map Prod.fst).Nodup ∧
     (routes.filter (fun x=>decide (codeAt x.1=8))).length=5 ∧
@@ -83,7 +83,26 @@ private theorem sourceShape : routes.length=45 ∧ (routes.map Prod.fst).Nodup �
     (routes.filter (fun x=>decide (codeAt x.1=11))).length=3 ∧
     (routes.filter (fun x=>decide (codeAt x.1=12))).length=6 := by native_decide
 
-attribute [local irreducible] words policies routes book in
+private theorem routeCheckAt_book {i k : Nat} {w : List Int} {o : Option (List Int)}
+    (hit : o = some w) (hc : routeCheckAt i k o = true) : book (plan k) w = true := by
+  rw [hit] at hc
+  exact (Bool.and_eq_true_iff.mp hc).2
+
+theorem all_routeCheck_eq (W : List (List Int))
+    (hroutes : routes.all (fun p => routeCheckAt p.1 p.2 W[p.1]?) = true) :
+    routes.all (fun (i,k)=>match W[i]? with
+      | some w=>Valence.B17Unit22.ValenceBudget.Refit.remaining w i && decide (k<policies.size) && book (plan k) w
+      | none=>false)=true := by
+  apply List.all_eq_true.mpr
+  intro ⟨i, k⟩ hm
+  have hrc : routeCheckAt i k W[i]? = true := List.all_eq_true.mp hroutes (i, k) hm
+  dsimp only
+  cases h : W[i]? <;> (rw [h] at hrc; exact hrc)
+
+private theorem source_routes : routes.all routeCheck = true := by
+  have cover : routes.length ≤ 3*16 := by have := sourceShape.1; omega
+  exact all_of_slices routes routeCheck (by decide) cover (fun block => (checkBlocks block).2)
+
 theorem source : routes.length=45 ∧ (routes.map Prod.fst).Nodup ∧
     (routes.filter (fun x=>decide (codeAt x.1=8))).length=5 ∧
     (routes.filter (fun x=>decide (codeAt x.1=10))).length=31 ∧
@@ -92,13 +111,37 @@ theorem source : routes.length=45 ∧ (routes.map Prod.fst).Nodup ∧
     | some w=>Valence.B17Unit22.ValenceBudget.Refit.remaining w i && decide (k<policies.size) && book (plan k) w
     | none=>false)=true := by
   obtain ⟨size, unique, eighth, tenth, eleventh, twelfth⟩ := sourceShape
-  have cover : routes.length ≤ 3*16 := by omega
-  exact ⟨size, unique, eighth, tenth, eleventh, twelfth,
-    all_of_slices routes routeCheck (by decide) cover (fun block => (checkBlocks block).2)⟩
+  exact ⟨size, unique, eighth, tenth, eleventh, twelfth, all_routeCheck_eq words source_routes⟩
+
+def completeCheckAt (i : Nat) (o : Option (List Int)) : Bool :=
+  match o with
+  | some w => !Valence.B17Unit22.ValenceBudget.Refit.remaining w i || (routes.map Prod.fst).contains i
+  | none => false
+
+private theorem completeCheckAt_mem {i : Nat} {w : List Int} {o : Option (List Int)}
+    (hit : o = some w) (was : Valence.B17Unit22.ValenceBudget.Refit.remaining w i = true)
+    (hc : completeCheckAt i o = true) : (routes.map Prod.fst).contains i = true := by
+  rw [hit] at hc
+  simpa only [completeCheckAt, was, Bool.not_true, Bool.false_or] using hc
+
+theorem all_completeCheck_eq (W : List (List Int))
+    (hc : DiskCovering.N29.Lower.B17.B17Unit22.OuterStar.selected.all (fun i => completeCheckAt i W[i]?) = true) :
+    (DiskCovering.N29.Lower.B17.B17Unit22.OuterStar.selected.all fun i=>match W[i]? with
+      | some w=> !Valence.B17Unit22.ValenceBudget.Refit.remaining w i || (routes.map Prod.fst).contains i
+      | none=>false)=true := by
+  apply List.all_eq_true.mpr
+  intro i hm
+  have hci : completeCheckAt i W[i]? = true := List.all_eq_true.mp hc i hm
+  cases h : W[i]? <;> (rw [h] at hci; exact hci)
+
+private theorem complete_core :
+    (DiskCovering.N29.Lower.B17.B17Unit22.OuterStar.selected.all fun i => completeCheckAt i words[i]?) = true := by
+  native_decide
 
 theorem complete : (DiskCovering.N29.Lower.B17.B17Unit22.OuterStar.selected.all fun i=>match words[i]? with
     | some w=> !Valence.B17Unit22.ValenceBudget.Refit.remaining w i || (routes.map Prod.fst).contains i
-    | none=>false)=true := by native_decide
+    | none=>false)=true :=
+  all_completeCheck_eq words complete_core
 
 theorem same {t : Policy} {s : Step} (ok : «matches» t s=true) : cached t s=fare DiskCovering.N29.Lower.B17.B17Unit22.ValenceBudget.AngleRate.Extrema.bank (Valence.B17Unit22.ValenceBudget.Blend.qr t.price (17+s.shell)) s := by
   cases h : pool[location t s]? with
@@ -136,7 +179,6 @@ theorem excludes {n : Nat} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim} {D
     norm_num [price] at low num
     linarith only [low,high,num,pi_contains.1]
 
-attribute [local irreducible] words policies routes book in
 theorem original {n : Nat} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim} {D : PhysicalDiagram d mark r}
     (T : Unit22Placement D) (L : CappedMinimum 29 n r d) (coarse : (10/49:ℝ)≤r) (cap : r≤(Root.cap:ℝ)) {i : Nat}
     (hit : words[i]?=some T.word) (was : Valence.B17Unit22.ValenceBudget.Refit.remaining T.word i=true) : False := by
@@ -148,12 +190,11 @@ theorem original {n : Nat} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim} {D
   have past:= (Bool.and_eq_true_iff.mp g6).1
   have root:=List.all_eq_true.mp DiskCovering.N29.Lower.B17.B17Unit22.OuterStar.selected_inputs.2.2.1 (T.word,i) (List.mk_mem_zipIdx_iff_getElem?.mpr hit)
   have member : i∈DiskCovering.N29.Lower.B17.B17Unit22.OuterStar.selected := of_decide_eq_true (by simpa only [past,Bool.not_true,Bool.false_or] using root)
-  have covered:=List.all_eq_true.mp complete i member
-  have ticket : i∈routes.map Prod.fst := List.contains_iff_mem.mp (by simpa only [hit,was,Bool.not_true,Bool.false_or] using covered)
+  have covered : completeCheckAt i words[i]? = true := List.all_eq_true.mp complete_core i member
+  have ticket : i∈routes.map Prod.fst := List.contains_iff_mem.mp (completeCheckAt_mem hit was covered)
   obtain ⟨⟨j,k⟩,belong,eq⟩:=List.mem_map.mp ticket
   change j=i at eq
   subst j
-  have cell:=List.all_eq_true.mp source.2.2.2.2.2.2 (i,k) belong
-  simp only [hit] at cell
-  exact excludes T L coarse cap hit past (plan k) (Bool.and_eq_true_iff.mp cell).2
+  have cell : routeCheckAt i k words[i]? = true := List.all_eq_true.mp source_routes (i,k) belong
+  exact excludes T L coarse cap hit past (plan k) (routeCheckAt_book hit cell)
 end DiskCovering.N29.Lower.B17.B17Unit22.ValenceBudget.AngleRate.Whole

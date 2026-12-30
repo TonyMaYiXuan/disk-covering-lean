@@ -109,4 +109,3 @@ theorem anchor_distances {p : ℕ} (hR : R≤(upperRadius : ℝ))
 end Incidences
 end
 end DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork
-

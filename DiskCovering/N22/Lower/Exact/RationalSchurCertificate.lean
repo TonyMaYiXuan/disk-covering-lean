@@ -11,8 +11,6 @@ Finite rational positive star-mesh elimination with complete continuous semantic
 The original network, pivot order and advertised lower network are explicit
 inputs.  Every pivot is checked; no inverse, approximate response or external
 success flag is trusted.  Arrays materialize each matrix before the next pivot.
-
-Source proposal: no Lean execution in this authoring session.
 -/
 
 namespace DiskCovering.N22.Lower.Exact.RationalSchurCertificate

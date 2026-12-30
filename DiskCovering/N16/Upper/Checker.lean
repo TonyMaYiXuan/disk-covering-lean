@@ -178,4 +178,3 @@ theorem check_sound (h : Checker.check = true) : covers 16 centers radius :=
   centers_cover_of_exact_facts (Checker.exact_facts_of_check h)
 
 end DiskCovering.N16.Upper
-

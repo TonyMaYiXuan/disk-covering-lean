@@ -380,7 +380,7 @@ theorem rotatePoint_circlePoint (φ : ℝ) (θ : ℝ) :
     rotatePoint (-φ) (Real.cos θ, Real.sin θ) =
       (Real.cos (θ - φ), Real.sin (θ - φ)) := by
   simp only [rotatePoint, Real.cos_neg, Real.sin_neg, Real.cos_sub, Real.sin_sub]
-  ring
+  ring_nf
 
 
 end

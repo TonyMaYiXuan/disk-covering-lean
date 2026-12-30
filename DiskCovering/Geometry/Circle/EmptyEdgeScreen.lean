@@ -287,7 +287,5 @@ theorem triangle_screen {n : ℕ} {v : Fin n → Point} {i j k z : Fin n} {r : �
     · exact Or.inl hi
 
 
-
-
 end
 end DiskCovering.Geometry.Circle.EmptyEdgeScreen

@@ -72,11 +72,12 @@ private meta partial def publicModules (headers : NameMap (Array Import))
   return seen
 
 private meta def auditContract (env : Environment) (facade : Name) (n : Nat)
-    (headers : NameMap (Array Import)) : CommandElabM Unit := do
+    (headers : NameMap (Array Import)) (analytic : Bool) : CommandElabM Unit := do
   let upper := facade ++ `Upper.Cover
   let lower := facade ++ `Lower.Bound
   let completion := facade ++ `Completion
   let bounds := facade ++ `Root.RadiusBounds
+  let iso := facade ++ `Root.Isolation
   let imports := (headers.find? completion).getD #[]
   unless imports.any (fun imp => imp.module == upper && imp.isExported && !imp.isMeta) do
     throwError "{completion} must publicly import {upper}"
@@ -90,7 +91,8 @@ private meta def auditContract (env : Environment) (facade : Name) (n : Nat)
     (facade ++ `Lower.no_strict_cover, lower),
     (Name.str facade s!"optimalRadius_{n}", completion),
     (facade ++ `radius_pos, bounds),
-    (facade ++ `radius_bounds, bounds)]
+    (facade ++ `radius_bounds, bounds)] ++
+    (if analytic then [] else [(facade ++ `Root.root_exists_unique, iso)])
   for (decl, expected) in members do
     let some (.thmInfo _) := env.find? decl | throwError "Missing theorem {decl}"
     let some idx := env.getModuleIdxFor? decl | throwError "Missing owner for {decl}"
@@ -129,7 +131,7 @@ private meta def auditResults (headers : NameMap (Array Import)) (analyticCases 
       let exports := publicModules headers facade {}
       let result := s!"optimalRadius_{n}"
       let members := ["radius", "centers", "radius_pos", "radius_bounds", "covers_optimal", result]
-      -- These cases have an analytic_expression in data/radii.json.
+      -- Analytic cases expose `radius_eq`; isolated-root cases expose `Root.root_exists_unique`.
       let members := if analyticCases.contains n then
         "radius_eq" :: members else members
       for member in members do
@@ -141,6 +143,16 @@ private meta def auditResults (headers : NameMap (Array Import)) (analyticCases 
         let owner := env.allImportedModuleNames[idx.toNat]!
         unless exports.contains owner do
           throwError "{facade} does not publicly export {decl} from {owner}"
+      unless analyticCases.contains n do
+        let uniq := facade ++ `Root.root_exists_unique
+        let iso := facade ++ `Root.Isolation
+        unless env.contains uniq do
+          throwError "Missing public isolated-root uniqueness theorem {uniq}"
+        let some idx := env.getModuleIdxFor? uniq
+          | throwError "Missing owner for public isolated-root uniqueness theorem {uniq}"
+        let owner := env.allImportedModuleNames[idx.toNat]!
+        unless owner == iso && exports.contains owner do
+          throwError "{facade} does not publicly export {uniq} from {iso} (got {owner})"
       results := results.push (Name.str facade result)
   if results.isEmpty then
     throwError "No disk cases registered in DiskCovering.Results"
@@ -272,7 +284,13 @@ private meta def auditPrivateClosure (env : Environment) (initial : PrivateAudit
           if let some tag := foreignCaseTag? n (namespacePart declared name) then
             throwError "Cross-case namespace tag {tag} in {name} from {mod}"
           let kernel := (Name.str `DiskCovering s!"N{n}") ++ `Lower.NativeKernel
-          if mod == kernel && (caseNumber? name).isSome && !kernel.isPrefixOf name then
+          let isCompilerAux : Bool :=
+            (privateToUserName? info.name).isSome &&
+            (name.isInternalDetail ||
+              match name with
+              | .str (.str _ s) "splitter" => s.startsWith "match_"
+              | _ => false)
+          if mod == kernel && !kernel.isPrefixOf name && !isCompilerAux then
             throwError "Native kernel declaration {name} is outside {kernel}"
         if let .axiomInfo ax := info then
           let fileMap ← match source with
@@ -343,9 +361,10 @@ private meta def auditCase (n : Nat) (path : System.FilePath) : CommandElabM Uni
   if prior.cases.contains n then
     throwError "Duplicate private audit for N{n}"
   let facade := Name.str `DiskCovering s!"N{n}"
+  let analyticCases ← readAnalyticCases
   let env ← liftIO <| importModules #[{ module := facade }] {}
   let headers ← auditImports env.allImportedModuleNames
-  auditContract env facade n headers
+  auditContract env facade n headers (analyticCases.contains n)
   let audit ← auditPrivateClosure env prior
   unless audit.modules.contains facade do
     throwError "Private audit did not cover {facade}"

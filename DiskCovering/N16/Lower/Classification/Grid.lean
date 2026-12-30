@@ -1223,7 +1223,3 @@ theorem small_cover_has_cyclic_grid_boundary_model
       (Finset.mem_filter.mp hi).2
   exact ⟨m, hm, hmn, d, hd, hprivate, hunit, hinj,
     hsample, hsubset, hmiss, hBUpper, hinterval⟩
-
-
-
-

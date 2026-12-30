@@ -7,9 +7,10 @@ meta import DiskCovering.N23.Lower.Geometry.R1TwoClusterPriceInput
 
 @[expose] public section
 
-/-! Two prescribed coupled spans. The eta=23/100 outside line at the
-first span is reused byte-for-byte from CP036; three E point records
-and two lens point intervals are new. All finite acceptance is rational.
+/-! Two prescribed coupled spans (`delta = 13/50` and `53/200`). The
+`eta = 23/100` outside line at the first span is imported from
+`R1TwoClusterPriceInput.outer`, paired with three `E`-point records and
+two lens point intervals defined here. All finite acceptance is rational.
 -/
 namespace DiskCovering.N23.Lower.Geometry.R1LargeClusterPriceInput
 open Root (U gapCap)

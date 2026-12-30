@@ -438,7 +438,6 @@ theorem owner_interval_separation (hdeep : deepSites C.centers ⊆ C.block)
     (owner_point_position C start _) (avoid i hi) (avoid j hj)
 
 
-
 /-- Pure finite conditions handed to the support-word consumer. They refer
 to one support map, use both sides of every cyclic cut, and keep repetitions
 as equality of that same map. -/
@@ -468,10 +467,5 @@ theorem actual_support_separation (hdeep : deepSites C.centers ⊆ C.block) :
     exact repeated_support_separation C D hdeep a b i j hlabel (hne i hi) (hne j hj)
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.AnnularCutFilling
-

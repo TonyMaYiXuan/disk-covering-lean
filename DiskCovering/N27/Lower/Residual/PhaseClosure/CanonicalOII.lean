@@ -53,8 +53,4 @@ theorem face_members (B : ℕ) (word : List ℕ) (j : Fin word.length) (a : Fin 
   simp only [face, Finset.mem_insert, Finset.mem_singleton]
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.CanonicalOII

@@ -298,7 +298,5 @@ theorem fifteen_ten_neighbor_degree_nine (hB : C.owners.card=15)
   exact lt_asymm (hpaid.trans_le hmono) hupper
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualCompetitor

@@ -47,7 +47,7 @@ private theorem enclose {b : FaceBox} {t : Vars} (hit : Inside b t) :
     Contains (lengthSq b) (sqDist x y) ∧ Contains (diffSq b) ((sqNorm x-sqNorm y)^2) := by
   obtain ⟨_,a,c,u,v⟩ := hit
   let x := oldPoint t;let y := newPoint t
-  have dx : dot x y=t.a*t.b*Real.cos (t.v-t.u) := Geometry.Wheel.PolarChordDistance.dot_polarPoint .. 
+  have dx : dot x y=t.a*t.b*Real.cos (t.v-t.u) := Geometry.Wheel.PolarChordDistance.dot_polarPoint ..
   have jx : cross x y=t.a*t.b*Real.sin (t.v-t.u) := by dsimp [x,y,oldPoint,newPoint,cross];rw [Real.sin_sub];ring
   have nx : sqNorm x=t.a^2 := Geometry.Wheel.PolarChordDistance.sqNorm_polarPoint ..
   have ny : sqNorm y=t.b^2 := Geometry.Wheel.PolarChordDistance.sqNorm_polarPoint ..

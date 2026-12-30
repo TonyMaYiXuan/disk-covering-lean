@@ -28,8 +28,5 @@ theorem feasible_radius : feasible 27 radius :=
   ⟨centersAt Root.exactRoot, covers_exactRoot⟩
 
 
-
-
-
 end
 end DiskCovering.N27.Upper

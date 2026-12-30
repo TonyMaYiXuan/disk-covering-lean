@@ -412,8 +412,9 @@ theorem anchor_floor (p : Nat → Point) (theta gap : Fin 17 → ℝ)
   exact anchor_floor_of_sine_sum gap bounded winding
 
 /-- Re-use of each of the three retained original Hermitian prices on all five
-actual borrowed words. The still open matrix inequality explicitly concerns the
-two physical polygons and the very same priced endpoints. -/
+actual borrowed words. The matrix inequality `matrix` is supplied downstream by
+`donor_excludes` in `N29/Lower/B17/SparseSound.lean:47` via
+`DiskCovering.N29.Lower.B17.B17Unit22.SparseMatrix.check (donorRow pack) = true`. -/
 theorem donor_contradiction {p : Nat → Point} {r : ℝ} {pack : Packet} {c : PaidWord}
     (hp : pack ∈ donorPackets.toList) (hc : c ∈ pack.cases) (hr : 0 ≤ r)
     (hu : r ≤ (upperBound : ℝ))

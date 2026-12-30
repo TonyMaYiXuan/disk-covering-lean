@@ -97,7 +97,7 @@ theorem obj_eval (z : V → Point) : eval z obj=
   rw [obj,eval_append,cycle_eval,eval_map,sum_fin]
   simp only [B14OrientedForm.Atom.eval,Rat.cast_inv,Rat.cast_ofNat,DiskCovering.Energy.Analytic.CircleAnchorArea.area,
     Finset.mul_sum,Finset.sum_add_distrib,div_eq_mul_inv,one_mul,mul_comm]
- 
+
 theorem prefix_card (m : I) (hm : m=2 ∨ m=3) : (chargedIndices m).card=m.val := by
   rcases hm with rfl | rfl <;> decide
 

@@ -146,12 +146,6 @@ theorem second_parent (C : ActualCompetitor R) (h : Residual.PhaseClosure.Goals.
   exact ⟨D,hcount,hsize,hk,L,ten_of_lift C D L hp hk hcount hsize ha⟩
 
 
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.B16.PhaseClosure.B16PhysicalWordFrontier
 end

@@ -79,7 +79,7 @@ theorem bigfan_impossible (hR : R≤(upperRadius : ℝ))
         DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset reversed
           (mark (values s) (o-1)+⟨t.val,by omega⟩+1)}) : False := by
   obtain ⟨j,hj⟩ := DiskCovering.N21.Lower.Classification.B13WheelClassification.bigfan_source s hs o ho
-  have hword : Residual.B13WheelActual.bigSteps j=values (rotate s o) := by
+  have hword : Residual.B13WheelExclusion.bigSteps j=values (rotate s o) := by
     funext i
     exact hj i
   let ring' : Fin 7 → Fin D.m := fun i => ring (o+i)
@@ -88,7 +88,7 @@ theorem bigfan_impossible (hR : R≤(upperRadius : ℝ))
     stars_rotate D ring deep hstar o
   have hsupport' : ∀ i, ∃ f : D.Face,f.val=
       {DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset' reversed
-        (mark (Residual.B13WheelActual.bigSteps j) i),ring' i,ring' (i+1)} := by
+        (mark (Residual.B13WheelExclusion.bigSteps j) i),ring' i,ring' (i+1)} := by
     simpa only [hword] using supports_rotate D hB offset reversed s hs.1 ring hsupport o
   have hfan' (t : Fin 3) : ∃ f : D.Face,f.val=
       {ring' 0,DiskCovering.N21.Lower.Classification.CyclicBoundary.owner D hB offset' reversed ⟨10+t.val,by omega⟩,

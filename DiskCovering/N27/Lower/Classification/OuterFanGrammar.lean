@@ -207,12 +207,4 @@ theorem all_shell_edges_retained {n : ℕ} (hsmall : 3 ≤ n) (hlarge : n ≤ 7)
   (check_sound hsmall hlarge G hG hboundary hinc F hF hfill horient).2 hspoke
 
 
-
-
-
-
-
-
-
-
 end DiskCovering.N27.Lower.Classification.OuterFanGrammar

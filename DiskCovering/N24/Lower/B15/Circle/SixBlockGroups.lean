@@ -227,4 +227,3 @@ theorem positive_radius (hu : D.rho≤comparisonRadius) (U : Groups D C V)
 
 end
 end DiskCovering.N24.Lower.B15.Circle.SixBlock
-

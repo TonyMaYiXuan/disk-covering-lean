@@ -92,4 +92,3 @@ theorem bounded_card_upper {B I : ℕ} (hI : I ≤ 3) (hN : B+I ≤ 12) :
 
 
 end DiskCovering.N12.Lower.Classification
-

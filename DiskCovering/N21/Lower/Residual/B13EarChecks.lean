@@ -8,7 +8,7 @@ public import DiskCovering.Exact.Certificate.FiniteBucketCheck
 /-! Uniform role-to-physical transport and bounded evaluation chunks.
 The source network is checked once. Every old key still checks its complete
 closed-domain quadratic and the one physical vertex map on every rod. -/
-namespace DiskCovering.N21.Lower.Residual.B13EarActual
+namespace DiskCovering.N21.Lower.Residual.B13EarExclusion
 open Energy.Graph (weightedEnergy)
 open scoped BigOperators
 open DiskCovering.N21.Lower.Residual.B13EarData
@@ -23,7 +23,7 @@ def bindingCheck (j : Fin 1113) : Bool := decide
       roleMap j (roleRods (sourceIndex j) h).2) = rods j h ∧
     roleWeights (sourceIndex j) h = weights j h)
 
-def arithmeticCheck (j : Fin 1113) : Bool := 
+def arithmeticCheck (j : Fin 1113) : Bool :=
   let nums := responseNumerators j
   let entries := DiskCovering.N21.Lower.Residual.B13Integer.matrixArray (fun p : Fin 78 => nums.getD p.val 0)
   DiskCovering.N21.Lower.Residual.QuadraticWitness.check (witness j) (Energy.Graph.IntervalMatrixPositive.matrixRead 0 entries)
@@ -107,4 +107,4 @@ theorem response_upper (j : Fin 1113)
   rw [heq] at hmap
   exact hmap
 
-end DiskCovering.N21.Lower.Residual.B13EarActual
+end DiskCovering.N21.Lower.Residual.B13EarExclusion

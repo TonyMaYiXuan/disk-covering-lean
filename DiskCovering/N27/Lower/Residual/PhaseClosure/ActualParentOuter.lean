@@ -117,13 +117,5 @@ theorem actual_outer_entry (h : InFour C) :
     fun _ hv => nonowner_neighborhood C D L h hv⟩
 
 
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualParentOuter

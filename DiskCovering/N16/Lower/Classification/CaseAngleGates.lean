@@ -16,9 +16,6 @@ public import DiskCovering.N16.Lower.Classification.CaseAngleGates.Block005
 namespace DiskCovering.N16.Lower.Classification
 
 
-
-
-
 private def caseAngleBlocks : List {rows : List (Fin 176) // rows.all caseAngleCheck = true} :=
   [⟨actual34.take 6, CaseAngleGates.Block000.checked⟩,
    ⟨(actual34.drop 6).take 6, CaseAngleGates.Block001.checked⟩,

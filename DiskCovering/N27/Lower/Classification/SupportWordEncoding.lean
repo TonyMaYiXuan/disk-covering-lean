@@ -284,11 +284,5 @@ theorem actual_word_in_complete_compositions
 end Actual
 
 
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.SupportWordEncoding
-

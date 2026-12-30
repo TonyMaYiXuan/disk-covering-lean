@@ -56,7 +56,7 @@ meta import DiskCovering.N25.Lower.B16.Wheel.EnergyBlocks.Block019
    catalog by running only the lightweight decoder `decodeLight` on
    `blockCodes = [Block000.code, ...]` via `DecodedBlock` and
    `decodedBlocks_map_project`, never passing `BlockNNN.rows` into `native_decide`.
-3. Kernel boundary rules (Lean 4.33):
+3. Kernel boundary rules (Lean 4):
    - When `BlockNNN.code`, `BlockNNN.parsed`, or `BlockNNN.rows` hold multi-MB
      payloads or heavy decoded structures referenced across modules, mark them
      `attribute [irreducible]` after proving local `rows_eq` / `format_checked` /

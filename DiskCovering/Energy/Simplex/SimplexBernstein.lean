@@ -67,7 +67,7 @@ theorem quadraticForm_sub_smul_one {n : Type*} [Fintype n] [DecidableEq n]
   have hsq : (∑ i, γ * v i ^ 2) = γ * ∑ i, v i ^ 2 := by
     rw [Finset.mul_sum]
   rw [hsq]
-  ring
+  ring_nf
 
 theorem bernstein_hessian_quadratic_lower
     {ι n X : Type*} [Fintype ι] [Fintype n] [DecidableEq n]

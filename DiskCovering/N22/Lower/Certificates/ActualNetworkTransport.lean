@@ -20,7 +20,6 @@ transport, rather than extra hypotheses attached to a proposed network.
 The remaining input is exactly the geometric embedding of a retained
 interface, its physical boundary phases, and its stated arc resources.
 No assertion of existence of such an embedding is hidden in this module.
-Source authored without a Lean execution environment.
 -/
 
 namespace DiskCovering.N22.Lower.Certificates.ActualNetworkTransport

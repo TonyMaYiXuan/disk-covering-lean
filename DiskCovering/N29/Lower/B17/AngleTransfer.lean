@@ -12,12 +12,12 @@ structure Curves where
   ordinary : List Quote
   jump : List Quote
 def Curves.rows (c : Curves) (j : Nat) := if j=1 then c.jump else c.ordinary
-def dummy : Quote := ⟨0,matrix 31 #[] 0⟩
+def defaultQuote : Quote := ⟨0,matrix 31 #[] 0⟩
 def pick (test : Quote→Bool) (x : Quote) : List Quote→Quote
   | []=>x
   | z::zs=>pick test (if test z then z else x) zs
 def choose (test : Quote→Bool) : List Quote→Quote
-  | []=>dummy
+  | []=>defaultQuote
   | x::xs=>pick test x xs
 def left (qs : List Quote) (d : ℚ) := choose (fun t=>decide (t.delta≤d)) qs
 def right (qs : List Quote) (d : ℚ) := choose (fun t=>decide (d≤t.delta)) qs.reverse

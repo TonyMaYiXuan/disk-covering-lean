@@ -137,9 +137,9 @@ theorem angle_sound {i : Fin 20} {d : Cell} {x y w : Point} {a : ℝ}
   have wa := bounds ha0 ha1
   have wb := bounds hb0 hb1
   have ac : Real.cos A≤((d.T:ℝ)^2+5/4)/(3*d.T) := by
-    convert (checkCosPi_sound acos).2 using 1 <;> push_cast <;> dsimp [A]; ring
+    convert (checkCosPi_sound acos).2 using 1 <;> push_cast <;> dsimp [A]; ring_nf
   have sb : 1/(d.T:ℝ)≤Real.sin B := by
-    convert (checkSinPi_sound bsin).1 using 1 <;> push_cast <;> dsimp [B]; ring
+    convert (checkSinPi_sound bsin).1 using 1 <;> push_cast <;> dsimp [B]; ring_nf
   have wl : length w=L*u := (div_mul_cancel₀ _ u0.ne').symm
   have xt : length x=t*u := (div_mul_cancel₀ _ u0.ne').symm
   have t0 : 0≤t := div_nonneg (length_nonneg _) u0.le

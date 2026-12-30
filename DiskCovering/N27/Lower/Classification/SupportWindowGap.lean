@@ -224,9 +224,5 @@ theorem actual_forward_window_bound
     (C.supportWindow_common_cap D j) hleft hright
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.SupportWindowGap

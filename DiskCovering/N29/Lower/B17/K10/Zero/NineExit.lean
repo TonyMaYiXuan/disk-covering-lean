@@ -244,7 +244,7 @@ theorem line_term (p m : ℚ) (n : Nat) (h s : ℝ) (s0 : 0≤s) (s1 : s<1) :
     have eq : d y-d x=(Real.cos (2*y)-Real.cos (2*x))-4*(m:ℝ)*(Real.sin (2*y)-Real.sin (2*x)):=by dsimp [d];ring
     rw [eq];unfold curvature;push_cast;linarith only [hc,hm,bound]
   have fund:=line (term (p:ℝ) (m:ℝ)) d (K:=(curvature m:ℝ)) (by unfold curvature;push_cast;positivity) der lip ((n:ℝ)*h) h s s0 s1.le
-  push_cast;convert fund using 1; ring
+  push_cast;convert fund using 1; ring_nf
 end DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.NineArea
 
 namespace DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.NineArea

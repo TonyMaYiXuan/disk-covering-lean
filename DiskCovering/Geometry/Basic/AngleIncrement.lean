@@ -52,9 +52,6 @@ theorem angle_zero_of_abs_lt_two_pi {x : ℝ}
   simpa using hn'.symm
 
 
-
-
-
 private theorem point_ne_zero_of_short_rod {x b : Point} {r : ℝ}
     (hb : r^2 < sqNorm b) (hx : sqDist x b ≤ r^2) : x ≠ (0,0) := by
   intro hzero

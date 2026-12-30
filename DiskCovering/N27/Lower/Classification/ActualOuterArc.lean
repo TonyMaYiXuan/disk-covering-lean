@@ -236,8 +236,5 @@ theorem owner_neighbor_in_closed_arc
       · simpa only [left,sectorStart,hr,ite_true] using hav.1
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualOuterArc

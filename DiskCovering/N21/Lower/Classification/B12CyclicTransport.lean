@@ -1,7 +1,7 @@
 module
 
-public import DiskCovering.N21.Lower.Residual.B12Actual
-meta import DiskCovering.N21.Lower.Residual.B12Actual
+public import DiskCovering.N21.Lower.Residual.B12Exclusion
+meta import DiskCovering.N21.Lower.Residual.B12Exclusion
 public import DiskCovering.N21.Lower.Residual.B12Sound
 meta import DiskCovering.N21.Lower.Residual.B12Sound
 public import DiskCovering.N21.Lower.Classification.CyclicOwnerFaceNetwork
@@ -74,7 +74,7 @@ theorem impossible
     dsimp [Residual.B12Data.angles,reference,Residual.B12Data.slack]
     ring
   let x := DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit D hB Residual.B12Data.cap frame reversed
-  have he := Residual.B12Sound.sound_distances j (Residual.B12Actual.actual_check j) x
+  have he := Residual.B12Sound.sound_distances j (Residual.B12Exclusion.actual_check j) x
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_nonneg D hB hR Residual.B12Data.cap hc frame reversed)
     (DiskCovering.N21.Lower.Classification.CyclicBoundary.deficit_sum D hB hR Residual.B12Data.cap hc frame reversed)
     L.position (D.rho^2)

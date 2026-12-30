@@ -350,9 +350,6 @@ theorem strict_cover_perturbation_slack
   Geometry.Basic.strict_cover_perturbation_slack hcover hprivate hradius
 
 
-
-
-
 theorem force_upper_of_below_radius {ρ : ℝ} (hρ : ρ < radius) :
     ρ ≤ (Input.forceUpper : ℝ) := by
   have hr := exactRoot.radius_lt_force_upper

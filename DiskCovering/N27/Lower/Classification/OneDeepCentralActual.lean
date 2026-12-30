@@ -338,7 +338,5 @@ theorem empty_arc_faces_supported (hdeep : C.blockDeep.card=1)
     exact False.elim (one_ne_zero (hone.symm.trans hzero))
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.OneDeepCentralActual

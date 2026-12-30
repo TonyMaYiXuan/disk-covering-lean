@@ -181,4 +181,3 @@ theorem b14_three_cap_endpoints_supported (hR : R≤(upperRadius : ℝ))
 
 end
 end DiskCovering.N21.Lower.Classification.StrictVoronoiCover.ActualAngularCycle
-

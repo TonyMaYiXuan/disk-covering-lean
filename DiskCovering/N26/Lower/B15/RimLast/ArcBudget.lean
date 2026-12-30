@@ -362,4 +362,3 @@ theorem radius_lt_sin_cap : (234700091/10^9 : ‚Ñù) < Real.sin (Real.pi*(arcCap:‚
   exact lt_of_lt_of_le casted h
 
 end DiskCovering.N26.Lower.B15.RimLast.Residual.B15RimLast.ArcBudget
-

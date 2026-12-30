@@ -109,12 +109,12 @@ def readPairWitness {n : Nat} (cap : Rat) (left right : Fin (n + 1)) (weight : R
   let (minorant, c2) ← DiskCovering.N27.Lower.Residual.Posterior.OrdinaryStream.readRat c1
   let cosine := DiskCovering.N27.Lower.Residual.TrigReconstruct.cosRadBound DiskCovering.N27.Lower.Residual.TrigReconstruct.scale18 reference
   let sine := DiskCovering.N27.Lower.Residual.TrigReconstruct.sinRadBound DiskCovering.N27.Lower.Residual.TrigReconstruct.scale18 reference
-  let dummy : DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch.Pair (n + 1) :=
+  let basePair : DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch.Pair (n + 1) :=
     ⟨left, right, weight, reference, ⟨0, 0⟩, cosine, sine⟩
-  let seg := dummy.segmentBounds cap
+  let seg := basePair.segmentBounds cap
   let shift : DiskCovering.Exact.Interval.Bounds :=
     ⟨min 0 (seg.1 - reference), max 0 (seg.2 - reference)⟩
-  some (⟨{ dummy with shift := shift }, minorant⟩, c2)
+  some (⟨{ basePair with shift := shift }, minorant⟩, c2)
 
 def readPairsIndexed {n : Nat} {source : Data} (net : Network n source) (cap : Rat) :
     Reader (Fin net.pairs → DiskCovering.N27.Lower.Residual.SeventhPhaseBatch.Pair (n + 1)) := fun c =>
@@ -167,7 +167,13 @@ def readRecord (n : Nat) (source auxiliary : Data) : Reader (Packed n) := fun c 
     let elementary : DiskCovering.N27.Lower.Residual.SeventhPhaseBatch.Certificate (n + 1) net.pairs := ⟨cap, pairs, lower, upper⟩
     let ordinary : DiskCovering.N27.Lower.Residual.ElementaryPhaseBatch.Certificate (n + 1) net.pairs :=
       ⟨cap, fun i => (pairs i).base, lower, upper⟩
-    let table := homogeneousMatrix (if seventh then elementary.polynomial else ordinary.polynomial) cap
+    let mass := DiskCovering.N27.Lower.Residual.DeficitPhaseBatch.budgetBounds (n + 1) cap
+    let table := if seventh then
+      DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.seventhHomogeneousMatrix elementary
+        (DiskCovering.N27.Root.upperRadiusQ^2) mass
+    else
+      DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.elementaryHomogeneousMatrix ordinary
+        (DiskCovering.N27.Root.upperRadiusQ^2) mass
     let matrix := table.get
     let (kind, c8) ← readNat c7
     match kind with
@@ -179,8 +185,7 @@ def readRecord (n : Nat) (source auxiliary : Data) : Reader (Packed n) := fun c 
           if strategy.val = 0 then
             if labels i = labels j then matrix i j - (if i = j then epsilon else 0) else 0
           else if i = j then matrix i j - epsilon else min (matrix i j) 0
-        let gram := DiskCovering.N27.Lower.Exact.GramReplay.proposeCached positive (fun i => i)
-          (fun i j => if i = j then 1 else 0)
+        let gram := DiskCovering.N27.Lower.Residual.Posterior.NativeBridge.proposeGramIdNative positive
         if seventh then
           let physical : DiskCovering.N27.Lower.Residual.SeventhEnergyPhysicalPhaseBatch.Certificate n net.free net.rods net.pairs (n + 1) := {
             data := source, harmonic := net.harmonic, rawRod := net.rawRod,

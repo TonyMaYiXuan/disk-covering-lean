@@ -218,13 +218,6 @@ theorem check_entry (sources : Sources) (rows : Fin 3311 → Row)
   List.all_eq_true.mp h i (List.mem_finRange i)
 
 
-
-
-
-
-
-
-
 end DiskCovering.N27.Lower.B17.PhaseClosure.B17PrefixMapFamily
 end
 

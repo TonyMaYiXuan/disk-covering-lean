@@ -97,7 +97,7 @@ theorem paidFace_le_of_count {n : ℕ} {c : Fin n → Point} {r : ℝ} (C : Boun
   have hc' := hz (t.c,t.a) (by simp [E,t,directedEdges])
   change (∑ e ∈ directedEdges t,v e) ≤ _
   simp only [directedEdges,Finset.sum_insert,Finset.mem_insert,Finset.mem_singleton,
-    hab,hac,hbc,or_self,not_false_eq_true,Finset.sum_singleton] 
+    hab,hac,hbc,or_self,not_false_eq_true,Finset.sum_singleton]
   simp only [v,ha',hb',hc',sub_zero]
   dsimp only [faceArea] at hpay
   dsimp only [cost,Prod.fst,Prod.snd]

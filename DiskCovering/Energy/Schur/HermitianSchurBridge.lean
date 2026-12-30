@@ -722,7 +722,7 @@ private theorem buildTablesAux_shape_and_diagB {n : Nat} (M : Nat) (ts : Terms n
         · simp [hia]
       exact ih _ hA hB2 hzb'
 
-/-- Exact equality between native sparse `checkTerms` and `DiskCovering.Exact.HermitianSchur.check`. -/
+/-- Exact equality between native sparse `checkTerms` and `DiskCovering.Energy.Schur.Exact.HermitianSchur.check`. -/
 theorem checkTerms_eq {n : Nat} (ts : Terms n) :
     HermitianSchurNative.checkTerms n (encodeTerms ts) = Exact.HermitianSchur.check ts := by
   unfold HermitianSchurNative.checkTerms Exact.HermitianSchur.check
@@ -737,7 +737,7 @@ theorem checkTerms_eq {n : Nat} (ts : Terms n) :
     (hZero n, hZero n) hz hz hzb0
   exact runSchur_eq n 0 st.1 st.2 st hres.1 hres.2.1 (fun _ _ _ _ => ⟨rfl, rfl⟩) (fun i _ => hres.2.2 i)
 
-/-- Drop-in compiled equivalent of `DiskCovering.Exact.HermitianSchur.check`. -/
+/-- Drop-in compiled equivalent of `DiskCovering.Energy.Schur.Exact.HermitianSchur.check`. -/
 def check {n : Nat} (ts : Terms n) : Bool :=
   HermitianSchurNative.checkTerms n (encodeTerms ts)
 
@@ -846,7 +846,7 @@ private theorem checkSymRows_eq {n : Nat} (A : Fin n → Fin n → Int) :
     · exact (h j i (Nat.zero_le _) hij).symm
   · intro h i j _ _; exact h i j
 
-/-- Drop-in compiled equivalent of `DiskCovering.Exact.HermitianSchur.checkSymmetricInt`. -/
+/-- Drop-in compiled equivalent of `DiskCovering.Energy.Schur.Exact.HermitianSchur.checkSymmetricInt`. -/
 def checkSymmetricInt {n : Nat} (A : Fin n → Fin n → Int) : Bool :=
   HermitianSchurNative.checkSymmetricTable n (Exact.HermitianSchur.hOfMatrix A)
 

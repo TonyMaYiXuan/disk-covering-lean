@@ -326,14 +326,5 @@ theorem actual_entry :
     no_adjacent_four_four P h t.flip t.original (outerOf P q) hcore houter⟩
 
 
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.B16FirstActualNetwork

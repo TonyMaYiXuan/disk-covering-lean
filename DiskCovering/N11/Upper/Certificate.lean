@@ -849,7 +849,6 @@ theorem rootModelPoints_contains_of_root_check
       simpa [rootModelPoints, inverseRadiusBox, h4, h29, vertices, hi29] using hs
 
 
-
 theorem rootQ0NormalizedBox_contains (rootCert : Root.RootCertificate11.Certificate)
     (hroot : Root.RootCertificate11.checkRoot11 rootCert = true)
     (c : Certificate) (hchart : checkChartRoots c = true) :
@@ -1250,6 +1249,4 @@ theorem actualExactUpperFacts_of_closure
   slack := actual_slack_of_root_check rootCert hroot
 
 
-
 end DiskCovering.N11.Upper.UpperCertificate11
-

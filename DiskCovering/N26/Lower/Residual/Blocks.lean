@@ -7,7 +7,6 @@ meta import DiskCovering.N26.Lower.B15.Priced.Atlas
 meta import DiskCovering.N26.Lower.B16.CapFree.Model
 meta import DiskCovering.N26.Lower.Exact.Kernels.TurnPrice
 
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block000","import DiskCovering.N26.Residual.B15Priced.Atlas\n",932]
 
 @[expose] public section
 
@@ -25,7 +24,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block001","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1126]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block001
@@ -40,7 +38,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block002","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1024]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block002
@@ -55,7 +52,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block003","import DiskCovering.N26.Residual.B15Priced.Atlas\n",963]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block003
@@ -70,7 +66,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block004","import DiskCovering.N26.Residual.B15Priced.Atlas\n",993]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block004
@@ -85,7 +80,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block005","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1033]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block005
@@ -100,7 +94,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block006","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1008]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block006
@@ -115,7 +108,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block007","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1045]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block007
@@ -130,7 +122,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block008","import DiskCovering.N26.Residual.B15Priced.Atlas\n",980]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block008
@@ -145,7 +136,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block009","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1101]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block009
@@ -160,7 +150,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block010","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1045]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block010
@@ -175,7 +164,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block011","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1052]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block011
@@ -190,7 +178,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block012","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1110]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block012
@@ -205,7 +192,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block013","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1162]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block013
@@ -220,7 +206,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block014","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1069]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block014
@@ -235,7 +220,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block015","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1125]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block015
@@ -250,7 +234,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block016","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1031]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block016
@@ -265,7 +248,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block017","import DiskCovering.N26.Residual.B15Priced.Atlas\n",995]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block017
@@ -280,7 +262,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block018","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1035]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block018
@@ -295,7 +276,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block019","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1054]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block019
@@ -310,7 +290,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block020","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1029]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block020
@@ -325,7 +304,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block021","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1025]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block021
@@ -340,7 +318,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block022","import DiskCovering.N26.Residual.B15Priced.Atlas\n",996]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block022
@@ -355,7 +332,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block023","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1012]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block023
@@ -370,7 +346,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block024","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1055]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block024
@@ -385,7 +360,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block025","import DiskCovering.N26.Residual.B15Priced.Atlas\n",994]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block025
@@ -400,7 +374,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block025
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block026","import DiskCovering.N26.Residual.B15Priced.Atlas\n",991]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block026
@@ -415,7 +388,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block026
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block027","import DiskCovering.N26.Residual.B15Priced.Atlas\n",838]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block027
@@ -430,7 +402,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block027
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block028","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1083]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block028
@@ -445,7 +416,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block028
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block029","import DiskCovering.N26.Residual.B15Priced.Atlas\n",767]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block029
@@ -460,7 +430,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block029
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block030","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1052]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block030
@@ -475,7 +444,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block030
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block031","import DiskCovering.N26.Residual.B15Priced.Atlas\n",996]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block031
@@ -490,7 +458,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block031
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block032","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1170]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block032
@@ -505,7 +472,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block033","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1361]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block033
@@ -520,7 +486,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block034","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1101]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block034
@@ -535,7 +500,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block035","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1031]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block035
@@ -550,7 +514,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block036","import DiskCovering.N26.Residual.B15Priced.Atlas\n",994]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block036
@@ -565,7 +528,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block037","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1029]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block037
@@ -580,7 +542,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block038","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1106]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block038
@@ -595,7 +556,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block039","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1049]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block039
@@ -610,7 +570,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block040","import DiskCovering.N26.Residual.B15Priced.Atlas\n",985]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block040
@@ -625,7 +584,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block041","import DiskCovering.N26.Residual.B15Priced.Atlas\n",973]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block041
@@ -640,7 +598,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block042","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1195]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block042
@@ -655,7 +612,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block043","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1138]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block043
@@ -670,7 +626,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block044","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1089]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block044
@@ -685,7 +640,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block045","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1179]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block045
@@ -700,7 +654,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block046","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1131]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block046
@@ -715,7 +668,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block046
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block047","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1067]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block047
@@ -730,7 +682,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block047
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block048","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1205]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block048
@@ -745,7 +696,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block048
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block049","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1110]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block049
@@ -760,7 +710,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block049
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block050","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1094]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block050
@@ -775,7 +724,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block050
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block051","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1083]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block051
@@ -790,7 +738,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block051
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block052","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1137]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block052
@@ -805,7 +752,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block052
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block053","import DiskCovering.N26.Residual.B15Priced.Atlas\n",976]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block053
@@ -820,7 +766,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block053
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block054","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1024]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block054
@@ -835,7 +780,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block054
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block055","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1048]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block055
@@ -850,7 +794,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block055
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block056","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1067]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block056
@@ -865,7 +808,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block056
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block057","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1058]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block057
@@ -880,7 +822,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block057
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block058","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1011]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block058
@@ -895,7 +836,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block058
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block059","import DiskCovering.N26.Residual.B15Priced.Atlas\n",843]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block059
@@ -910,7 +850,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block059
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block060","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1137]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block060
@@ -925,7 +864,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block060
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block061","import DiskCovering.N26.Residual.B15Priced.Atlas\n",874]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block061
@@ -940,7 +878,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block061
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block062","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1007]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block062
@@ -955,7 +892,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block062
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block063","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1044]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block063
@@ -970,7 +906,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block063
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block064","import DiskCovering.N26.Residual.B15Priced.Atlas\n",1105]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block064
@@ -985,7 +920,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block064
 end
--- N26 declarations ["DiskCovering.N26.Residual.B15Priced.Block065","import DiskCovering.N26.Residual.B15Priced.Atlas\n",777]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B15Priced.Block065
@@ -1000,7 +934,6 @@ theorem checked : atlasChecked code=true := by native_decide
 attribute [irreducible] code
 end DiskCovering.N26.Lower.Residual.B15Priced.Block065
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapFree.Block000","import DiskCovering.N26.Residual.B16CapFree.Model\n",5015]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B16CapFree.Block000
@@ -1016,7 +949,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B16CapFree.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapFree.Block001","import DiskCovering.N26.Residual.B16CapFree.Model\n",15476]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B16CapFree.Block001
@@ -1032,7 +964,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B16CapFree.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block000","import DiskCovering.N26.Kernels.TurnPrice\n",836]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block000
@@ -1053,7 +984,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block001","import DiskCovering.N26.Kernels.TurnPrice\n",1211]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block001
@@ -1074,7 +1004,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block002","import DiskCovering.N26.Kernels.TurnPrice\n",1211]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block002
@@ -1095,7 +1024,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block003","import DiskCovering.N26.Kernels.TurnPrice\n",836]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block003
@@ -1116,7 +1044,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block004","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block004
@@ -1137,7 +1064,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block005","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block005
@@ -1158,7 +1084,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block006","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block006
@@ -1179,7 +1104,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block007","import DiskCovering.N26.Kernels.TurnPrice\n",1247]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block007
@@ -1200,7 +1124,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block008","import DiskCovering.N26.Kernels.TurnPrice\n",1201]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block008
@@ -1221,7 +1144,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block009","import DiskCovering.N26.Kernels.TurnPrice\n",1202]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block009
@@ -1242,7 +1164,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block010","import DiskCovering.N26.Kernels.TurnPrice\n",837]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block010
@@ -1263,7 +1184,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block011","import DiskCovering.N26.Kernels.TurnPrice\n",846]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block011
@@ -1284,7 +1204,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block012","import DiskCovering.N26.Kernels.TurnPrice\n",846]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block012
@@ -1305,7 +1224,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block013","import DiskCovering.N26.Kernels.TurnPrice\n",846]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block013
@@ -1326,7 +1244,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block014","import DiskCovering.N26.Kernels.TurnPrice\n",837]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block014
@@ -1347,7 +1264,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block015","import DiskCovering.N26.Kernels.TurnPrice\n",1238]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block015
@@ -1368,7 +1284,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block016","import DiskCovering.N26.Kernels.TurnPrice\n",1164]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block016
@@ -1389,7 +1304,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block017","import DiskCovering.N26.Kernels.TurnPrice\n",1538]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block017
@@ -1410,7 +1324,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block018","import DiskCovering.N26.Kernels.TurnPrice\n",1409]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block018
@@ -1431,7 +1344,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block019","import DiskCovering.N26.Kernels.TurnPrice\n",1436]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block019
@@ -1452,7 +1364,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block020","import DiskCovering.N26.Kernels.TurnPrice\n",1390]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block020
@@ -1473,7 +1384,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block021","import DiskCovering.N26.Kernels.TurnPrice\n",1259]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block021
@@ -1494,7 +1404,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block022","import DiskCovering.N26.Kernels.TurnPrice\n",1486]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block022
@@ -1515,7 +1424,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block023","import DiskCovering.N26.Kernels.TurnPrice\n",1393]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block023
@@ -1536,7 +1444,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block024","import DiskCovering.N26.Kernels.TurnPrice\n",1518]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block024
@@ -1557,7 +1464,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block025","import DiskCovering.N26.Kernels.TurnPrice\n",1164]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block025
@@ -1578,7 +1484,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block025
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block026","import DiskCovering.N26.Kernels.TurnPrice\n",1259]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block026
@@ -1599,7 +1504,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block026
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block027","import DiskCovering.N26.Kernels.TurnPrice\n",1365]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block027
@@ -1620,7 +1524,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block027
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block028","import DiskCovering.N26.Kernels.TurnPrice\n",1560]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block028
@@ -1641,7 +1544,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block028
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block029","import DiskCovering.N26.Kernels.TurnPrice\n",1481]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block029
@@ -1662,7 +1564,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block029
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block030","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block030
@@ -1683,7 +1584,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block030
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block031","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block031
@@ -1704,7 +1604,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block031
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block032","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block032
@@ -1725,7 +1624,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block033","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block033
@@ -1746,7 +1644,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block034","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block034
@@ -1767,7 +1664,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block035","import DiskCovering.N26.Kernels.TurnPrice\n",838]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block035
@@ -1788,7 +1684,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block036","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block036
@@ -1809,7 +1704,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block037","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block037
@@ -1830,7 +1724,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block038","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block038
@@ -1851,7 +1744,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block039","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block039
@@ -1872,7 +1764,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block040","import DiskCovering.N26.Kernels.TurnPrice\n",838]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block040
@@ -1893,7 +1784,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block041","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block041
@@ -1914,7 +1804,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block042","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block042
@@ -1935,7 +1824,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block043","import DiskCovering.N26.Kernels.TurnPrice\n",845]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block043
@@ -1956,7 +1844,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block044","import DiskCovering.N26.Kernels.TurnPrice\n",837]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block044
@@ -1977,7 +1864,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block045","import DiskCovering.N26.Kernels.TurnPrice\n",1225]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block045
@@ -1998,7 +1884,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block046","import DiskCovering.N26.Kernels.TurnPrice\n",846]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block046
@@ -2019,7 +1904,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block046
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block047","import DiskCovering.N26.Kernels.TurnPrice\n",846]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block047
@@ -2040,7 +1924,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block047
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block048","import DiskCovering.N26.Kernels.TurnPrice\n",1261]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block048
@@ -2061,7 +1944,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block048
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block049","import DiskCovering.N26.Kernels.TurnPrice\n",1368]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block049
@@ -2082,7 +1964,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block049
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block050","import DiskCovering.N26.Kernels.TurnPrice\n",1320]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block050
@@ -2103,7 +1984,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block050
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block051","import DiskCovering.N26.Kernels.TurnPrice\n",1433]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block051
@@ -2124,7 +2004,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block051
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block052","import DiskCovering.N26.Kernels.TurnPrice\n",1534]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block052
@@ -2145,7 +2024,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block052
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block053","import DiskCovering.N26.Kernels.TurnPrice\n",1275]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block053
@@ -2166,7 +2044,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block053
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block054","import DiskCovering.N26.Kernels.TurnPrice\n",1444]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block054
@@ -2187,7 +2064,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block054
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block055","import DiskCovering.N26.Kernels.TurnPrice\n",1437]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block055
@@ -2208,7 +2084,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block055
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block056","import DiskCovering.N26.Kernels.TurnPrice\n",1469]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block056
@@ -2229,7 +2104,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block056
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block057","import DiskCovering.N26.Kernels.TurnPrice\n",1163]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block057
@@ -2250,7 +2124,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block057
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block058","import DiskCovering.N26.Kernels.TurnPrice\n",1162]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block058
@@ -2271,7 +2144,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block058
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block059","import DiskCovering.N26.Kernels.TurnPrice\n",1163]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block059
@@ -2292,7 +2164,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block059
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block060","import DiskCovering.N26.Kernels.TurnPrice\n",1327]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block060
@@ -2313,7 +2184,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block060
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block061","import DiskCovering.N26.Kernels.TurnPrice\n",1258]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block061
@@ -2334,7 +2204,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block061
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block062","import DiskCovering.N26.Kernels.TurnPrice\n",1258]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block062
@@ -2355,7 +2224,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block062
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block063","import DiskCovering.N26.Kernels.TurnPrice\n",1319]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block063
@@ -2376,7 +2244,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block063
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block064","import DiskCovering.N26.Kernels.TurnPrice\n",1197]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block064
@@ -2397,7 +2264,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block064
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block065","import DiskCovering.N26.Kernels.TurnPrice\n",1158]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block065
@@ -2418,7 +2284,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block065
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block066","import DiskCovering.N26.Kernels.TurnPrice\n",1664]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block066
@@ -2439,7 +2304,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block066
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block067","import DiskCovering.N26.Kernels.TurnPrice\n",1438]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block067
@@ -2460,7 +2324,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block067
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block068","import DiskCovering.N26.Kernels.TurnPrice\n",1475]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block068
@@ -2481,7 +2344,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block068
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block069","import DiskCovering.N26.Kernels.TurnPrice\n",1422]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block069
@@ -2502,7 +2364,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block069
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block070","import DiskCovering.N26.Kernels.TurnPrice\n",854]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block070
@@ -2523,7 +2384,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block070
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block071","import DiskCovering.N26.Kernels.TurnPrice\n",1249]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block071
@@ -2544,7 +2404,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block071
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block072","import DiskCovering.N26.Kernels.TurnPrice\n",1359]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block072
@@ -2565,7 +2424,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block072
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block073","import DiskCovering.N26.Kernels.TurnPrice\n",854]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block073
@@ -2586,7 +2444,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block073
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block074","import DiskCovering.N26.Kernels.TurnPrice\n",1281]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block074
@@ -2607,7 +2464,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block074
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block075","import DiskCovering.N26.Kernels.TurnPrice\n",1157]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block075
@@ -2628,7 +2484,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.Residual.B17Turns.Block075
 end
--- N26 declarations ["DiskCovering.N26.Residual.B17Turns.Block076","import DiskCovering.N26.Kernels.TurnPrice\n",1157]
 section
 
 namespace DiskCovering.N26.Lower.Residual.B17Turns.Block076

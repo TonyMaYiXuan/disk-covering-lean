@@ -49,7 +49,7 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 theorem rotate_binding : ∀ (o i : Fin 6) (r : Bool),
-    Residual.B14WheelActual.rotateOrReflect r o i=ringIndex o r i := by native_decide
+    Residual.B14WheelExclusion.rotateOrReflect r o i=ringIndex o r i := by native_decide
 
 theorem complete (s : Fin 6→ℕ) (hrange : ∀ i,1≤s i ∧ s i≤3)
     (hsum : (∑ i,s i)=14) :
@@ -65,7 +65,7 @@ theorem complete (s : Fin 6→ℕ) (hrange : ∀ i,1≤s i ∧ s i≤3)
     simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,
       Fintype.card_fin,smul_eq_mul,mul_one] at he
     omega
-  obtain ⟨j,r,o,hj⟩ := Residual.B14WheelActual.maps_complete g hsum'
+  obtain ⟨j,r,o,hj⟩ := Residual.B14WheelExclusion.maps_complete g hsum'
   refine ⟨j,o,r,?_⟩
   intro i
   change 1+(Residual.B14WheelData.source j).word.getD i.val 0=s (ringIndex o r i)

@@ -268,4 +268,3 @@ theorem unselected_cap_nonneighbor_patches_adjacent (S : OriginStar D)
 end B15Ear
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
-

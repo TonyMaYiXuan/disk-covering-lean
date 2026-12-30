@@ -349,8 +349,5 @@ theorem covered_of_circumradius {a b c o p : Point} {r : ℝ}
   · exact Or.inr (Or.inr hi)
 
 
-
-
-
 end
 end DiskCovering.Geometry.Circle.EmptyTriangle

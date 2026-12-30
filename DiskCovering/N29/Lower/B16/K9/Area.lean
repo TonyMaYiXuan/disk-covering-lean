@@ -64,7 +64,7 @@ theorem twelve_sites {n : ℕ} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim
     unfold DiskCovering.N29.Lower.Classification.EightPrice.Price.Charge at h
     norm_num [price] at h
     rw [xx] at h
-    change DiskCovering.N29.Lower.Classification.TenInnerRadial.beta DiskCovering.N29.Lower.Classification.EightPrice.q (radial d (o i)) + _ - _ ≤ _ 
+    change DiskCovering.N29.Lower.Classification.TenInnerRadial.beta DiskCovering.N29.Lower.Classification.EightPrice.q (radial d (o i)) + _ - _ ≤ _
     dsimp [A]
     linarith only [h]
   have sum := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => loc i)

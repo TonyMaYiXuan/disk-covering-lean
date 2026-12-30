@@ -46,7 +46,7 @@ theorem far_eq (a : ℝ) : DiskCovering.N23.Lower.Geometry.SharedEarPatchPair.fa
   unfold DiskCovering.N23.Lower.Geometry.SharedEarPatchPair.far DiskCovering.N23.Lower.Geometry.SharedEarFarSound.value
     DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal basicCapacity profile Energy.SupportCapacity.BasicKind.shift Energy.SupportCapacity.BasicKind.span
   rw [show (3/2 : ℝ)+radialT U a-1=radialT U a-(-(1/2)) by ring]
-  ring
+  ring_nf
 
 theorem far_price {a : ℝ} (ha : a ∈ physicalDomain U) :
     DiskCovering.N23.Lower.Geometry.SharedEarPatchPair.far (3/2) a+(price : ℝ)*a ≤ (farCeiling : ℝ) := by
@@ -126,7 +126,7 @@ theorem far_eq {z a : ℝ} (hz : z ∈ physicalDomain U) (ha : a ∈ physicalDom
   unfold DiskCovering.N23.Lower.Geometry.SharedEarPatchPair.far DiskCovering.N23.Lower.Geometry.SharedEarJoint.value
     DiskCovering.N23.Lower.Geometry.SharedEarShadow.normal basicCapacity profile Energy.SupportCapacity.BasicKind.shift Energy.SupportCapacity.BasicKind.span
   rw [he]
-  ring
+  ring_nf
 
 theorem pair_price {z b c : ℝ} (hz : z ∈ physicalDomain U)
     (hb : b ∈ physicalDomain U) (hc : c ∈ physicalDomain U) :

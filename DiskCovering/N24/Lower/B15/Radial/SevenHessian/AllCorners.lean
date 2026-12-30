@@ -18,6 +18,10 @@ import DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners.Block013
 import DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners.Block014
 import DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners.Block015
 
+/-! Certified nonnegativity of the seven-variable radial Hessian across all
+sixteen radial-corner blocks. This is an independent certified result retained
+alongside (not consumed by) `optimalRadius_24`. -/
+
 namespace DiskCovering.N24.Lower.B15.Radial.SevenHessian
 open DiskCovering.N24.Lower.B15.Radial.SevenHessian.Corners (cornerBlock000 cornerBlock001 cornerBlock002 cornerBlock003 cornerBlock004 cornerBlock005 cornerBlock006 cornerBlock007 cornerBlock008 cornerBlock009 cornerBlock010 cornerBlock011 cornerBlock012 cornerBlock013 cornerBlock014 cornerBlock015)
 

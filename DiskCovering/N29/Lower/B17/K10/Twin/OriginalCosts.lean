@@ -113,7 +113,7 @@ theorem deep_rules (W : Contacts C t x y b s) (real : Drawn C t x y) (xy : x≠y
           convert cq using 1
           simp only [Form.Row.ratioTerms,DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.Ratio.ChordRow,DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.Ratio.row,DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.Ratio.centerSq,DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.Ratio.halfWidthSq,eval,DiskCovering.Energy.Schur.Exact.HermitianSchur.Atom.eval,W.near,W.far,Rat.cast_add,Rat.cast_sub,Rat.cast_one,Rat.cast_pow,Rat.cast_neg,Rat.cast_div,Rat.cast_ofNat,Rat.cast_mul,add_zero]
           dsimp [X,Y,sqNorm,sqDist,dot,cross]
-          ring
+          ring_nf
         · have capR:(0:ℝ)≤ray.upper:=by exact_mod_cast positive.le
           have bd:=(sq_le_sq₀ (length_nonneg _) capR).mpr charge
           rw [length_sq] at bd

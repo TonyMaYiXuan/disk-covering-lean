@@ -12,7 +12,7 @@ zero widths, OII distinctions and outer cardinalities are proved here. -/
 namespace DiskCovering.N27.Lower.Classification.ActualOuterFaceCount
 
 open DiskCovering.Geometry.UnitDiskVoronoi DiskCovering.Geometry.Rod.UnitDiskVoronoi DiskCovering.Geometry.CentralPatch.CentralPatchBoundary DiskCovering.Geometry.Rod.TwoLayerBoundaryCount DiskCovering.Geometry.CentralPatch.CentralBarrier
-open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualShellOuterLink DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.ActualSectorFaceData
+open DiskCovering.N27.Lower.Classification.SupportRunOrder DiskCovering.N27.Lower.Classification.ActualShellOuterLink DiskCovering.N27.Lower.Classification.ActualSectorFilling DiskCovering.N27.Lower.Classification.SectorFaceCorrespondence
 open DiskCovering.N27.Lower.Classification.ActualSectorIncidence DiskCovering.N27.Lower.Classification.ActualSectorDisjoint DiskCovering.N27.Lower.Classification.ActualOuterData
 open scoped Classical BigOperators
 noncomputable section
@@ -243,13 +243,6 @@ theorem original_three_clique_retained
   obtain ⟨f,hf⟩ := C.clique_has_actual_face (adj_real C D L hab)
     (adj_real C D L hbc) (adj_real C D L hca)
   exact ⟨f,by rw [all_faces_eq_univ C D L hp ha hdeep hcentral]; exact Finset.mem_univ _,hf⟩
-
-
-
-
-
-
-
 
 
 end

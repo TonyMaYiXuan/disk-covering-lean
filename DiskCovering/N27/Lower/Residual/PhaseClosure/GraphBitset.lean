@@ -90,8 +90,4 @@ theorem included_of_bits {B : Nat} (owners : Fin B → Fin 27) {a b : Nat}
   exact Bool.and_eq_true_iff.mpr ⟨hh.1,DiskCovering.Exact.Certificate.FiniteBitset.mem_members.mp ht⟩
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.GraphBitset

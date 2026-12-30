@@ -223,7 +223,7 @@ theorem physical (h16 : C.count=16) (hk : 3≤k ∧ k≤11) (Q : originalBlock A
   apply (physical_iff eq T.point).mpr
   rcases List.mem_append.mp (List.contains_iff_mem.mp yes) with tri|cut
   · obtain ⟨i,hi,rfl⟩:=List.mem_map.mp tri
-    change ∃ u : Point, _ 
+    change ∃ u : Point, _
     simp only [read,top]
     exact witness hn _ (vf i hi).1 rev
   · obtain rfl:=List.mem_singleton.mp cut

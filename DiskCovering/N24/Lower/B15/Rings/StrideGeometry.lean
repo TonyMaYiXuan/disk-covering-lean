@@ -121,7 +121,7 @@ theorem arcSpanBound (hr : R≤comparisonRadius) (i : Fin D.B) (n : ℕ) (lo : 0
     have middle:=Finset.sum_le_sum (s:=Finset.range k) (fun j _=>
       (owner D hu (walk D i (j+1))).assigned.trans (owner D hu (walk D i (j+1))).upper)
     rw [Finset.sum_const,Finset.card_range,nsmul_eq_mul] at middle
-    simp only [Nat.add_sub_cancel] 
+    simp only [Nat.add_sub_cancel]
     calc
       _ ≤ share D i / 2 + (k : ℝ) * arcMax + share D (walk D i (k + 1)) / 2 :=
         add_le_add (add_le_add (owner D hu i).right middle) (owner D hu (walk D i (k + 1))).left

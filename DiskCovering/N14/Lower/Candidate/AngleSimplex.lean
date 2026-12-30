@@ -60,7 +60,7 @@ theorem phase_identity (a : Anchor → ℤ) (x : Anchor → ℝ) :
         ring
       · apply Finset.sum_congr rfl
         intro j _
-        ring
+        ring_nf
     _ = _ := by rw [h]
 
 /-- The three-valued vertex codes are checked algebraically. This theorem
@@ -87,7 +87,7 @@ theorem centered_phase (a : Anchor → ℤ) (mid rc : ℤ) (code : Anchor → �
         simp only [mul_sub,Finset.sum_sub_distrib,← Finset.sum_mul,
           Finset.mul_sum]
         rw [hsum]
-        ring
+        ring_nf
   rw [phase_identity,hs]
   push_cast [centerTurn]
   ring

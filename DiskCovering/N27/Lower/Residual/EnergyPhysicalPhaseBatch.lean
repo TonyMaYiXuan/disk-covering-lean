@@ -220,8 +220,4 @@ theorem framed_competitor_excluded {n f e k r : ℕ} (hn : 0 < n)
 end Certificate
 
 
-
-
-
-
 end DiskCovering.N27.Lower.Residual.EnergyPhysicalPhaseBatch

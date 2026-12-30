@@ -179,14 +179,14 @@ attribute [irreducible] block03
 def block04 : DiskCovering.Exact.Certificate.CompactStream.Payload := ⟨1081, r"0RdA(0]]rQ2L/TMLq!z[QUF6kg$4jsQ/Sb5AOiR=9(_a,2n7(Kpd4A=RDb^N!@0PQ.qTnr5!nUB7~#2PAJi3^W0U]]1^ZHj5DzJ@=ds?9B5Y)/#2!EZsB_hw@2D0*W6MYbUh:XIq#%9~-9tdd6U-&ZsPNc~l7Jttl@:,AMIiv9SG]5ZxPiOG=NR%~1?-XV.JurbC;P[v!013lnhxzq/!S=5OtdsW9$R2BzZ%*gAB%yC7(t3C^12.uau5#!mgHcb0R4T3Ul1_BaR3o0T-e2@lGp)7rk02YVjyKN!;K@be%e^rzAXlXVIBx3Y?VVM8.jM:A:25$5s,358xWw32,Tqo!4n07Od1YR8e#r0q5(uUix3JS5#Fh7R3J(Obq!F!;jivd4a-&c0]pj4Q7sTN6e6L5Kujpe+?~q4Ks*cZrU/9^Q*r5[EEv%Zsn*7b3MobkBNPw[k.b~&n2a%oh7pATH4ZSC&TMgx[*TDCpa]fqSwu&&4zb4;2KnOOSYHrv%5[n4fshZ?bVd:fZLq&0iwN&giXaw6jTFFaA(VKI7L/h35ZS2+LK6nk0*NCO5KkeA[rkK0v@Q,YpJEOs5&0%16R?R&1[s:L5defS]=T+D$QsAsAc[J9Qb5Iysz;(ARcuBgAVvlFIS73o5UbJv;rV401b_azG00j$yjikYEeL_OP$n!82x7p3+p)lCMg](F1M[^7G/O~5f%%9=T%ZeMjG@TXDrL+m0KoX*"⟩
 attribute [irreducible] block04
 def paidCycles : Array Recipe := [block00, block01, block02, block03, block04].flatMap recipes |>.toArray
-def verified (w : Central.Classification.SeventeenCentral.SourceRods.Word) (i : Nat) := (paidCycles[i]?).any (fun r => check w tariff r)
+def verified (w : Central.Classification.SeventeenCentral.SourceRods.Word) (i : Nat) := (paidCycles[i]?).any (fun r => metricCheckFast w tariff r)
 theorem cannot {w : Central.Classification.SeventeenCentral.SourceRods.Word} (M : Realization w) (i : Nat) : verified w i = false := by
   cases found : paidCycles[i]? with
   | none => simp [verified, found]
   | some R =>
-    cases ok : check w tariff R with
+    cases ok : metricCheckFast w tariff R with
     | false => simp [verified, found, ok]
-    | true => exact (excluded M tariff tariff_ok R ok).elim
+    | true => exact (excluded M tariff tariff_ok R (by rwa [← metricCheckFast_eq])).elim
 end DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric
 
 namespace DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.FinalGates
@@ -232,16 +232,24 @@ def boxHit (w : Central.Classification.SeventeenCentral.SourceRods.Word) (op : N
   | none=>false
   | some B=>decide (w.shape=B.key) && DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Prices.contains B.box w.cuts.toList
 
+def groupTable : Array (List Central.Classification.SeventeenCentral.Catalog.Pose) :=
+  Array.ofFn DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.MarkedAddress.group
+
+theorem groupTable_get (k : Fin 471) :
+    groupTable.getD k.val [] = DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.MarkedAddress.group k := by
+  unfold groupTable
+  rw [Array.getD_eq_getD_getElem?, Array.getElem?_ofFn, dite_eq_left k.isLt, Option.getD_some]
+
 def paid (w : Central.Classification.SeventeenCentral.SourceRods.Word) (op : Nat) : Bool:=
   if 10000≤op then DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.verified w (op-10000) else
-  if op=2 then paired w else if op=3 then single w else if op=4 then DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.SparseSource.WordCycles.named w else
-  if op=5 then DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.ZeroSource.WordPatches.closed w DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.ZeroSource.WordPatches.bank else boxHit w op
+  if op=2 then paired w else if op=3 then single w else if op=4 then DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.namedFast w else
+  if op=5 then DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.closedFast w else boxHit w op
 
-def checkChart (row : ChartRow) (s : Central.Classification.SeventeenCentral.Annular.ShellSlot) (b : Bool):= 
+def checkChart (row : ChartRow) (s : Central.Classification.SeventeenCentral.Annular.ShellSlot) (b : Bool):=
   let ticket:=choice row s b
   if ticket=0 then true else if ticket=1 then winding row.word else
     let h:=sympat (ticket%40)
-    decide (h∈DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.MarkedAddress.group row.shape) && paid (wire row.shape (atChart row.word s b h)) (ticket/40)
+    decide (h∈groupTable.getD row.shape.val []) && paid (wire row.shape (atChart row.word s b h)) (ticket/40)
 
 def chartCheck (p : DiskCovering.Exact.Certificate.CompactStream.Payload) (n : Nat) :=
   let rs:=chartRows p
@@ -259,7 +267,7 @@ private theorem unpaid {w : Central.Classification.SeventeenCentral.SourceRods.W
         obtain ⟨matchShape,inside⟩:=Bool.and_eq_true_iff.mp v
         exact (R.rectangles _ _ B e (of_decide_eq_true matchShape) (DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Prices.window_of_hit _ _ inside)).elim
   obtain ⟨model⟩:=R.radialModel
-  simp only [paid,DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.cannot model,R.pair,R.chord,R.named,R.patches,bx,ite_self]
+  simp only [paid,DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.cannot model,DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.namedFast_eq,DiskCovering.N29.Lower.B17.K10.Zero.Classification.SeventeenTen.FanLength.ZeroSource.Metric.closedFast_eq,R.pair,R.chord,R.named,R.patches,bx,ite_self]
 
 variable {n : ℕ} {d : Fin n→Point} {r : ℝ} {mark : Fin n→Rim}
 variable {D : PhysicalDiagram d mark r} {Q : Finset (Fin n)} {hb : (positiveOwners d).card=17} {cover : covers n d r}
@@ -279,7 +287,7 @@ theorem chart_remaining (S : DiskCovering.N29.Lower.B17.K10.Zero.Classification.
     exact Bool.false_ne_true (lost.symm.trans check)
   · let h:=sympat (code%40)
     have ok : decide (h∈DiskCovering.N29.Lower.B17.K10.Classification.SeventeenTen.FanLength.MarkedAddress.group row.shape) && paid (wire row.shape (atChart row.word X.shift X.reverse h)) (code/40)=true:=by
-      rw [ite_eq_right positive,ite_eq_right one] at check
+      rw [ite_eq_right positive,ite_eq_right one,groupTable_get] at check
       exact check
     rw [key,word] at ok
     obtain ⟨member,price⟩:=Bool.and_eq_true_iff.mp ok

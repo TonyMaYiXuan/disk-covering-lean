@@ -9,7 +9,7 @@ meta import DiskCovering.Exact.Interval.RationalTrigBounds
 
 /-!
 A global replacement for the derivative/extremum proof of the repeated-owner
-charge in SUPPORTED_CORE.md.  All T > 2 are covered, including both unbounded
+charge for supported cycles.  All T > 2 are covered, including both unbounded
 ends.  The finite object is four rational quartic positivity certificates;
 neither a sample of T nor an approximate maximizer is used.
 

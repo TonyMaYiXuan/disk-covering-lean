@@ -78,7 +78,7 @@ theorem fourCycle_of_distinct_support (s : SmallCycleInput 4) (hB : s.B ≤ 11)
       2*Real.pi := by nlinarith
   exact lt_of_le_of_lt (Finset.abs_sum_le_sum_abs _ _) hsum
 
-/-- Unconditional local input for G1, valid for all actual small cycles. -/
+/-- Unconditional local input for the geometry exit, valid for all actual small cycles. -/
 theorem smallCycleGoal : SmallCycleGoal := by
   intro k s hk
   rcases hk with hk | ⟨hk, hB⟩

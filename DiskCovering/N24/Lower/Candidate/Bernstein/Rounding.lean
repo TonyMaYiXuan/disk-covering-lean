@@ -131,7 +131,7 @@ theorem polar_error {m : HessianMode} (hm : m∈hModes) {a : ℚ} {r : Rounded}
     (-(a:ℝ)*Real.sin c) tS eS pS
   have out := (abs_add_le _ _).trans (add_le_add a₁ a₂)
   convert out using 1 <;>
-    simp [roundedValue,deltaQ,uScale,tScale,t,u,R,c,β,abs_div,Nat.cast_natAbs,Int.cast_abs] <;> ring
+    simp [roundedValue,deltaQ,uScale,tScale,t,u,R,c,β,abs_div,Nat.cast_natAbs,Int.cast_abs] <;> ring_nf
 
 theorem averaged_error {m : HessianMode} (hm : m∈hModes) {a : ℚ} {r : Rounded}
     (ok : roundedCheck m a r=true) (x : Anchor → ℝ) (hx : ∀ i,0≤x i) (hs : ∑ i,x i=1) :

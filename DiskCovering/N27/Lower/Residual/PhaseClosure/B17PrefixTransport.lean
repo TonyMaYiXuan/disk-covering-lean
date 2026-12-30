@@ -16,9 +16,9 @@ auxiliary paths use exactly the same function. Positive source arms never
 silently gain the unpriced owner identities needed by a source path.
 
 This file supplies the original semantic map/replay contract. Concrete
-1155-source/3311-map packets are now supplied by B17PrefixMapsData and
+1155-source/3311-map packets are supplied by B17PrefixMapsData and
 B17PrefixMaps; their common actual consumers use PairedSourceFamily.
-The predicates below remain the explicit legacy interface, not data
+The predicates below define the explicit verification interface, not data
 fields or assumptions asserted from a digest. Complete elementary and
 Bernstein-seven source providers are generated separately under original
 source keys. Actual full-prefix staged routing is still a separate theorem.
@@ -329,12 +329,6 @@ abbrev actualRealization (hcount : C.ownerCycle.count = 17)
   DiskCovering.N27.Lower.Residual.PhaseClosure.ActualPhaseTarget.realization C D hcount hsize
 
 end
-
-
-
-
-
-
 
 
 end DiskCovering.N27.Lower.Residual.PhaseClosure.B17PrefixTransport

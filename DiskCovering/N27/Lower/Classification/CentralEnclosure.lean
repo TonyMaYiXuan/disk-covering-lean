@@ -130,7 +130,5 @@ theorem fullShell_ray_hit (u : Point) (hu : sqNorm u = 1) :
   apply Prod.ext <;> dsimp [DiskCovering.Geometry.CentralPatch.StarBoundaryCover.ray,x,vadd,vsmul,vsub] <;> ring
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualCompetitor

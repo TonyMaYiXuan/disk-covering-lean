@@ -168,7 +168,4 @@ theorem actual_excluded {n m l : ℕ} {g : Target (n+1) m} {actual : Target (n+1
 end
 
 
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.JointPathExclusion

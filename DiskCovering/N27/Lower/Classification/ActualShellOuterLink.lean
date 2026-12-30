@@ -525,15 +525,5 @@ theorem outside_face_cases (ha0 : C.outsideBlock.card = 0)
     · exact f.eq_three_members (shell_ne_owner C D j ho) hwv.symm hwo.symm hvf hof hwf
 
 
-
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualShellOuterLink

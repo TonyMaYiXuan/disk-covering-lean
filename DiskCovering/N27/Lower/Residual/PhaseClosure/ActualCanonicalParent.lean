@@ -210,22 +210,5 @@ theorem fourth_central (h : DiskCovering.N27.Lower.Residual.PhaseClosure.Goals.I
 end Data
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ActualCanonicalParent

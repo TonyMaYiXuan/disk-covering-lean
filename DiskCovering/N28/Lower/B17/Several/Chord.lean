@@ -170,7 +170,7 @@ theorem retained (hn : NormalizedCover d upperRadius) (h17 : C.count=17) (a : Fi
   have amount' := (Rat.cast_lt (K := ℝ)).2 (amount m (radiusCell hn b))
   push_cast at amount'
   change ((35-m.val : Nat) : ℝ)*(upperA : ℝ) <
-    (V 0 (radiusCell hn b) : ℝ) + V n (radiusCell hn b) + 24*(3141592/10^6) at amount' 
+    (V 0 (radiusCell hn b) : ℝ) + V n (radiusCell hn b) + 24*(3141592/10^6) at amount'
   change _=turn a w+turn b n at tot
   change outlay a 17=outlay a w+outlay b n at edges
   change (V 0 (radiusCell hn a):ℝ)+V 0 (radiusCell hn b)≤edge a w-12*turn a w at cut

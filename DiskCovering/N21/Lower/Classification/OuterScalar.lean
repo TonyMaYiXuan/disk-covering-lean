@@ -121,4 +121,3 @@ theorem large_fan_role : Data.insideCount 5 = 2 ∧
   norm_num [Data.insideCount,Data.outsideRequired,Data.C6,Data.A]
 
 end DiskCovering.N21.Lower.Classification.B14Outer
-

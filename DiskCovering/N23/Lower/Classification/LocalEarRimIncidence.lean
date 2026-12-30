@@ -6,10 +6,11 @@ public import DiskCovering.N23.Lower.Classification.EarRimPorts
 @[expose] public section
 
 /-! Exact incidences of original central rim edges with original
-central faces. A triangular face has at most two edges on this rim.
-A patch partner has two exactly when it is the local ShortPatch from
-CP042. These are finite incidence and orientation statements, with no
-triangulation catalogue and no full-charge hypothesis.
+central faces. A triangular face has at most two edges on this rim, and
+a patch partner has two exactly when it satisfies `ShortPatch`
+(`shortPatch_iff_partner_two_rim`). These are finite incidence and
+orientation statements, with no triangulation catalogue and no
+full-charge hypothesis.
 -/
 namespace DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar
 

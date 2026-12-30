@@ -118,6 +118,62 @@ class PublicStyleTests(unittest.TestCase):
             "`covers_optimal` belongs in Upper/Cover.lean",
         ])
 
+    def test_shared_local_var_allowed_but_decl_and_comment_flagged(self):
+        path = Path("DiskCovering/Exact/Helper.lean")
+        source = (
+            "namespace DiskCovering.Exact.Helper\n"
+            "def f : Nat := let B1 := 1\n"
+            "  B1\n"
+            "def B1 : Nat := 2\n"
+            "-- N5\n"
+            "end DiskCovering.Exact.Helper\n"
+        )
+        issues = []
+        style.check_shared_names(path, source, style.mask_trivia(source),
+                                 lambda _, message, *args: issues.append(message))
+        self.assertEqual(len(issues), 2)
+        self.assertEqual(
+            sorted(issues),
+            ["case-specific name `B1` in shared module", "case-specific name `N5` in shared module"],
+        )
+
+    def test_case_dotted_prefix_allowed_only_when_declared_in_scope_or_import(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "DiskCovering/N1/Lower/Check.lean"
+            local_ok = (
+                "namespace DiskCovering.N1.Lower\n"
+                "def N2Bound : Nat := 1\n"
+                "def N2Bound.spec : Nat := 2\n"
+                "end DiskCovering.N1.Lower\n"
+            )
+            issues = []
+            style.check_case_namespace(path, style.mask_trivia(local_ok), 1,
+                                       lambda _, message, *args: issues.append(message), root=root)
+            self.assertEqual(issues, [])
+
+            orphan = "namespace DiskCovering.N1.Lower\ndef N2Bound.spec : Nat := 2\nend DiskCovering.N1.Lower\n"
+            issues = []
+            style.check_case_namespace(path, style.mask_trivia(orphan), 1,
+                                       lambda _, message, *args: issues.append(message), root=root)
+            self.assertEqual(len(issues), 1)
+            self.assertIn("N2Bound.spec", issues[0])
+
+            provider = root / "DiskCovering/N1/Lower/Base.lean"
+            provider.parent.mkdir(parents=True, exist_ok=True)
+            provider.write_text("namespace DiskCovering.N1.Lower\ndef N2Bound : Nat := 1\nend DiskCovering.N1.Lower\n",
+                                encoding="utf-8")
+            imported_ok = (
+                "import DiskCovering.N1.Lower.Base\n"
+                "namespace DiskCovering.N1.Lower\n"
+                "def N2Bound.spec : Nat := 2\n"
+                "end DiskCovering.N1.Lower\n"
+            )
+            issues = []
+            style.check_case_namespace(path, style.mask_trivia(imported_ok), 1,
+                                       lambda _, message, *args: issues.append(message), root=root)
+            self.assertEqual(issues, [])
+
 
 if __name__ == "__main__":
     unittest.main()

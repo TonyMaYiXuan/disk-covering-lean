@@ -7,7 +7,9 @@ public import DiskCovering.N20.Root.Data
 @[expose] public section
 
 /-! The original 198-dimensional root data assembled into the sound checker.
-The two actual finite checks are explicit hypotheses, not asserted results. -/
+The theorems in this module take the two finite checks as explicit hypotheses;
+they are discharged by `IntegerRuntime.actualTwoBoxRoot` in
+`DiskCovering/N20/Root/IntegerCertificate.lean`. -/
 namespace DiskCovering.N20.Root.Actual
 
 def certificate (ρ : ℚ) : Checker.Certificate 198 where
@@ -54,7 +56,9 @@ theorem tinyBox_subset_largeBox : tinyBox ⊆ largeBox := by
   exact (hx i).trans (by exact_mod_cast Data.tinyRadius_le_largeRadius)
 
 /-- If both actual checks pass, the tiny-box root is also the unique large-box
-root. This remains conditional until the two finite checks are evaluated. -/
+root. Both checks are discharged unconditionally by
+`DiskCovering.N20.Root.IntegerRuntime.actualTwoBoxRoot` in
+`DiskCovering/N20/Root/IntegerCertificate.lean`. -/
 theorem exists_same_root_of_checks
     (h80 : Checker.check certificate80 = true)
     (h60 : Checker.check certificate60 = true) :

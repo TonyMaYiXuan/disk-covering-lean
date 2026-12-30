@@ -570,12 +570,5 @@ theorem actual_support_lift (hdeep : deepSites C.centers ⊆ C.block) :
 end Actual
 
 
-
-
-
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.SupportRunOrder
-

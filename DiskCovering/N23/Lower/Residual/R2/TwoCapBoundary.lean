@@ -331,7 +331,7 @@ theorem two_cap_boundary_exists (D : StrictVoronoiCover) (hB : D.B=15)
         rfl
       rw [ha2,h₃,h₄]
       exact hg
-  
+
   · intro j
     fin_cases j
     · change idx 0∈D.shortEarStarts

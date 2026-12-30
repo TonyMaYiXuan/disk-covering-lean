@@ -21,7 +21,7 @@ private theorem height_at (t : ℝ) :
     DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area t (Real.pi/2-t/2) (Real.pi/2-t/2)=height t := by
   rw [DiskCovering.N24.Lower.Exact.Kernels.TrianglePrice.area,height,Real.sin_pi_div_two_sub]
   have H : Real.cos t=2*(Real.cos (t/2))^2-1 := by
-    convert Real.cos_two_mul (t/2) using 1; ring
+    convert Real.cos_two_mul (t/2) using 1; ring_nf
   rw [H]; ring
 
 private theorem shape (C : Certificate) (ok : C.check=true) {t : ℝ} (ht : t∈Set.Icc (0:ℝ) Real.pi)

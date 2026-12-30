@@ -9,7 +9,7 @@ public import DiskCovering.N11.Lower.Classification.Frontier.Buckets101
 /-! Fixed pure frontier checker. Source definition, NOT kernel-evaluated here.
 The XOR implementation was independently replayed in Python and compared with the
 once/twice C++ enumerator. Its Finset/bitmask refinement and the two actual true
-values are explicit G2 work, not silently trusted external computations.
+values are explicit census obligations, not silently trusted external computations.
 Each cache hit checks the FULL transformed original face list; a hash or row id
 alone never establishes membership. -/
 namespace DiskCovering.N11.Lower.Classification.Frontier.Frontier11
@@ -77,7 +77,7 @@ def initialState (B : ℕ) : MaskState :=
   ⟨boundaryMask B, 2^faceUniverse.size - 1, 0, 0⟩
 
 /-- The heuristic need not be proved optimal. It selects an actual required edge;
-G2 proves this elementary property and coverage of its candidate mask. -/
+The census proof establishes this elementary property and coverage of its candidate mask. -/
 def chooseAux (available : ℕ) : List ℕ → Option ℕ → ℕ
   | [], none => 0
   | [], some best => best

@@ -17,7 +17,7 @@ theorem cos_cap_bounds :
     (943366342759/10^12 : ℝ) ≤ Real.cos (Real.pi*(2691/25000)) ∧
     Real.cos (Real.pi*(2691/25000)) ≤ (943366342760/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ cos_cap_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 def sin_low_check : Bool := Exact.Interval.RationalTrig.checkSinTurn (4427/25000)
   (896863478063/10^12) (896863478064/10^12)
@@ -26,7 +26,7 @@ theorem sin_low_bounds :
     (896863478063/10^12 : ℝ) ≤ Real.sin (Real.pi*(4427/12500)) ∧
     Real.sin (Real.pi*(4427/12500)) ≤ (896863478064/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sin_low_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 def sin_twice_p0_check : Bool := Exact.Interval.RationalTrig.checkSinTurn (217/3125)
   (422592952688/10^12) (422592952689/10^12)
@@ -35,7 +35,7 @@ theorem sin_twice_p0_bounds :
     (422592952688/10^12 : ℝ) ≤ Real.sin (Real.pi*(434/3125)) ∧
     Real.sin (Real.pi*(434/3125)) ≤ (422592952689/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sin_twice_p0_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 def cos_phase_check : Bool := Exact.Interval.RationalTrig.checkCosTurn (6163/50000)
   (714794985502/10^12) (714794985503/10^12)
@@ -44,7 +44,7 @@ theorem cos_phase_bounds :
     (714794985502/10^12 : ℝ) ≤ Real.cos (Real.pi*(6163/25000)) ∧
     Real.cos (Real.pi*(6163/25000)) ≤ (714794985503/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ cos_phase_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 def cos_p0_check : Bool := Exact.Interval.RationalTrig.checkCosTurn (217/6250)
   (976299029091/10^12) (976299029092/10^12)
@@ -53,7 +53,7 @@ theorem cos_p0_bounds :
     (976299029091/10^12 : ℝ) ≤ Real.cos (Real.pi*(217/3125)) ∧
     Real.cos (Real.pi*(217/3125)) ≤ (976299029092/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.cosTurnBounds_sound _ _ _ cos_p0_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 def sin_p0_check : Bool := Exact.Interval.RationalTrig.checkSinTurn (217/6250)
   (216425982253/10^12) (216425982254/10^12)
@@ -62,7 +62,7 @@ theorem sin_p0_bounds :
     (216425982253/10^12 : ℝ) ≤ Real.sin (Real.pi*(217/3125)) ∧
     Real.sin (Real.pi*(217/3125)) ≤ (216425982254/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sin_p0_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 def sin_short_check : Bool := Exact.Interval.RationalTrig.checkSinTurn (47/200)
   (995561964603/10^12) (995561964604/10^12)
@@ -71,7 +71,7 @@ theorem sin_short_bounds :
     (995561964603/10^12 : ℝ) ≤ Real.sin (Real.pi*(47/100)) ∧
     Real.sin (Real.pi*(47/100)) ≤ (995561964604/10^12 : ℝ) := by
   have h := Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ sin_short_check_true
-  convert h using 1 <;> norm_num <;> ring
+  convert h using 1 <;> norm_num <;> ring_nf
 
 end
 end DiskCovering.N14.Lower.Classification.Fan4Fixed

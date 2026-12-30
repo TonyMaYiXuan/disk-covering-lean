@@ -2,8 +2,8 @@ module
 
 public import DiskCovering.N21.Lower.Classification.OwnerFaceNetwork
 meta import DiskCovering.N21.Lower.Classification.OwnerFaceNetwork
-public import DiskCovering.N21.Lower.Residual.B14WheelActual
-meta import DiskCovering.N21.Lower.Residual.B14WheelActual
+public import DiskCovering.N21.Lower.Residual.B14WheelExclusion
+meta import DiskCovering.N21.Lower.Residual.B14WheelExclusion
 
 @[expose] public section
 

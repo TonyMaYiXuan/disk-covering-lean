@@ -126,6 +126,4 @@ end
 end ActualCompetitor
 
 
-
-
 end DiskCovering.N27.Lower.Classification

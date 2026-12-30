@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B16.K9.CapsDispatch.Programs
 meta import DiskCovering.N26.Lower.B16.K9.CapsDispatch.Programs
 
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block032","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",27742]
 
 @[expose] public section
 
@@ -22,7 +21,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block033","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",28134]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block033
@@ -38,7 +36,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block034","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",30283]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block034
@@ -54,7 +51,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block035","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",26896]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block035
@@ -70,7 +66,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block036","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",28776]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block036
@@ -86,7 +81,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block037","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",26091]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block037
@@ -102,7 +96,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block038","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",24374]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block038
@@ -118,7 +111,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block039","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",29543]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block039
@@ -134,7 +126,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block040","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",24139]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block040
@@ -150,7 +141,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block041","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",27396]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block041
@@ -166,7 +156,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block042","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",26621]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block042
@@ -182,7 +171,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block043","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",24277]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block043
@@ -198,7 +186,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block044","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",22296]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block044
@@ -214,7 +201,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block045","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",25374]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block045
@@ -230,7 +216,6 @@ theorem passed : checked data=true := by native_decide
 attribute [irreducible] data
 end DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineCapsDispatch.Block046","import DiskCovering.N26.Residual.B16NineCapsDispatch.Programs\n",29580]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.CapsDispatch.Blocks.Residual.B16NineCapsDispatch.Block046

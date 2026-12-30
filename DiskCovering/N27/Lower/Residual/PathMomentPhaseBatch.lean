@@ -147,7 +147,5 @@ theorem continuous_lower (c : Certificate f e k p r a) (hc : c.check=true) :
     hplace haux x hturn hplaceAnchor hauxAnchor)
 
 
-
-
 end Certificate
 end DiskCovering.N27.Lower.Residual.PathMomentPhaseBatch

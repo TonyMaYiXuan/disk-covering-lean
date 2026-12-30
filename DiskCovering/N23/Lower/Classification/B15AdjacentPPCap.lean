@@ -153,4 +153,3 @@ theorem unselected_cap_adjacent_pp_impossible (S : OriginStar D)
 end B15Ear
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover
-

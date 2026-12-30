@@ -233,7 +233,5 @@ theorem actual_cycle_histogram (hp : Parent C.owners.card D.size) :
   histogram_of_excess (C.supportCycleIndex D) (allowed_excess (actual_cycle_counts C D hp))
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.SupportPatternBounds

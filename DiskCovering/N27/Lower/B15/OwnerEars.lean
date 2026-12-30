@@ -317,9 +317,5 @@ theorem active_owner_set :
     exact iff_true_intro (fun hi => h ⟨i,hi⟩)
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.B15.Classification.FifteenOwnerEars

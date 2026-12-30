@@ -158,7 +158,7 @@ theorem mode_envelope (m : Mode) (x : Anchor → ℝ) (hx : DiskCovering.N14.Low
     have hcr : Contains (radiusWitness m).cosine (Real.cos (phaseRadius m)) := by
       have h := witness_cos (radiusWitness m) hm.2.2.2.1
       rw [hm.2.1] at h
-      convert h using 1; push_cast; dsimp [phaseRadius]; ring
+      convert h using 1; push_cast; dsimp [phaseRadius]; ring_nf
     have hvertex (i : Anchor) : (lower i m : ℝ) ≤
         -(coefficient m : ℝ)*DiskCovering.Energy.Analytic.AffineCosineEnvelope.value (center m) (phaseRadius m)
           (phaseRadius m*(code m i : ℝ))-

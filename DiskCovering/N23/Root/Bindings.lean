@@ -20,7 +20,7 @@ theorem correction_binding (z : Vector) :
     correction z = preconditioner.mulVec (equation z) := by
   ext i
   fin_cases i <;> simp only [correction, preconditioner, preconditionerQ, equation, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, node26, node10017, node10018, node10019, node10020, node10021, node10022, node10023, node10024, node10025, node10026, node10027, node10028, node10029, node10030, node10031, node10032, node10033, node10034, node10035, node10036, node10037, node10038, node10039, node10040, node10041, node10042, node10043, node10044, node10045, node10046, node10047, node10048, node10049, node10050, node10051, node10052, node10053, node10054, node10055, node10056, node10057, node10058, node10059, node10060, node10061] <;> norm_num <;> ring
- 
+
 set_option maxHeartbeats 1000000 in
 theorem residual_binding (z : Vector) :
     residual z = 1 - preconditioner * jacobian z := by

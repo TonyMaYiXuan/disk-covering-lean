@@ -21,7 +21,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block070
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block071","import DiskCovering.N26.Residual.B16CapWords.Global\n",5946]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block071
@@ -38,7 +37,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block071
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block072","import DiskCovering.N26.Residual.B16CapWords.Global\n",3827]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block072
@@ -55,7 +53,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block072
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block073","import DiskCovering.N26.Residual.B16CapWords.Global\n",3860]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block073
@@ -72,7 +69,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block073
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block074","import DiskCovering.N26.Residual.B16CapWords.Global\n",3222]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block074
@@ -89,7 +85,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block074
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block075","import DiskCovering.N26.Residual.B16CapWords.Global\n",3450]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block075
@@ -106,7 +101,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block075
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block076","import DiskCovering.N26.Residual.B16CapWords.Global\n",4236]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block076
@@ -123,7 +117,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block076
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block077","import DiskCovering.N26.Residual.B16CapWords.Global\n",4350]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block077
@@ -140,7 +133,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block077
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block078","import DiskCovering.N26.Residual.B16CapWords.Global\n",3351]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block078
@@ -157,7 +149,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block078
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block079","import DiskCovering.N26.Residual.B16CapWords.Global\n",3385]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block079
@@ -174,7 +165,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block079
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block080","import DiskCovering.N26.Residual.B16CapWords.Global\n",3742]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block080
@@ -191,7 +181,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block080
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block081","import DiskCovering.N26.Residual.B16CapWords.Global\n",3766]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block081
@@ -208,7 +197,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block081
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block082","import DiskCovering.N26.Residual.B16CapWords.Global\n",3901]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block082
@@ -225,7 +213,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block082
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block083","import DiskCovering.N26.Residual.B16CapWords.Global\n",3923]
 section
 
 namespace DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block083
@@ -242,4 +229,3 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.CapWords.Blocks.Residual.B16CapWords.Block083
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16CapWords.Block084","import DiskCovering.N26.Residual.B16CapWords.Global\n",4283]

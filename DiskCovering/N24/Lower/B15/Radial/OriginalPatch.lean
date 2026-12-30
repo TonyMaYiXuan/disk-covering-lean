@@ -131,7 +131,7 @@ theorem gap_abs (hu : D.rho≤comparisonRadius) (i : Fin P.size) : |gap D P i|�
   have hcheck : Exact.Interval.RationalTrig.checkSinTurn (2/25) (245301651/509396698) 1=true := by native_decide
   have ht := (Exact.Interval.RationalTrig.sinTurnBounds_sound _ _ _ hcheck).1
   have lt : tau≤Real.sin (4*Real.pi/25) := by
-    convert ht using 1 <;> norm_num [tau,wall,comparisonRadius,comparisonQ]; ring
+    convert ht using 1 <;> norm_num [tau,wall,comparisonRadius,comparisonQ]; ring_nf
   have asin : Real.arcsin tau≤4*Real.pi/25 := by
     have z := Real.arcsin_le_arcsin lt
     rwa [Real.arcsin_sin (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])] at z

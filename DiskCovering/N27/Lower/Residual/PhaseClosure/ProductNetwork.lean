@@ -525,9 +525,4 @@ theorem actual_closed (exits : Array ℕ)
 end
 
 
-
-
-
-
-
 end DiskCovering.N27.Lower.Residual.PhaseClosure.ProductNetwork

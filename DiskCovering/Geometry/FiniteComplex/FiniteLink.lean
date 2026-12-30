@@ -498,7 +498,7 @@ omit [Fintype V] in
 theorem Triangle.card_vertices (G : SimpleGraph V) (t : Triangle V)
     (ht : t.Valid G) : t.vertices.card = 3 := by
   rcases ht with ⟨hab,hbc,hca⟩
-  simp [Triangle.vertices, hab.ne, hbc.ne, 
+  simp [Triangle.vertices, hab.ne, hbc.ne,
     Ne.symm hca.ne]
 
 omit [Fintype V] in

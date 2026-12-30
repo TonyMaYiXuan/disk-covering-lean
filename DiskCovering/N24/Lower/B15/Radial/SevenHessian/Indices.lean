@@ -109,4 +109,3 @@ theorem all_of_rows {s : Corner} (hs : ∀ i, row s i=true) (v : Index) : check 
   rwa [heq,check_sorted] at e
 
 end DiskCovering.N24.Lower.B15.Radial.SevenHessian
-

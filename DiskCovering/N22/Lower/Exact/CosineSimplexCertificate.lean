@@ -13,8 +13,6 @@ All-domain cosine energy minorants, represented by finite rational data.
 The computed matrix is bound to the actual list of positive pair terms,
 their trigonometric certificates and their common affine phase coordinates.
 No matrix supplied by a proposer is accepted without this binding.
-
-Source proposal, not compiled in the authoring environment.
 -/
 
 namespace DiskCovering.N22.Lower.Exact.CosineSimplexCertificate

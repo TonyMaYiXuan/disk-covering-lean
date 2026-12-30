@@ -2424,4 +2424,3 @@ theorem checked : books.length=5 ∧ books.all DiskCovering.N29.Lower.B17.K10.Si
 attribute [irreducible] books
 end DiskCovering.N29.Lower.B17.K10.Single.PairBlocks.Classification.SeventeenTen.SinglePair.Block006
 end
-

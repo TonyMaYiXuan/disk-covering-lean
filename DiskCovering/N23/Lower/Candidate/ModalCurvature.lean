@@ -168,14 +168,14 @@ theorem rounded_cosine (c : Cert) (hc : ScalarChecks c) (m : Mode) :
   have hs := subset (rounding_facts c hc m).1
     (scaleBounds_contains (center_trigonometry c hc m).2 (-sourceCoefficient c m))
   have h := roundedBounds_scaled (D := 10^13) (by norm_num) (u c m) hs
-  convert h using 1; simp [coefficient]; ring
+  convert h using 1; simp [coefficient]; ring_nf
 
 theorem rounded_sine (c : Cert) (hc : ScalarChecks c) (m : Mode) :
     |(10 : ℝ)^13*(coefficient c m*Real.sin (center c m))-(v c m : ℝ)| ≤ 1 := by
   have hs := subset (rounding_facts c hc m).2.1
     (scaleBounds_contains (center_trigonometry c hc m).1 (sourceCoefficient c m))
   have h := roundedBounds_scaled (D := 10^13) (by norm_num) (v c m) hs
-  convert h using 1; simp [coefficient]; ring
+  convert h using 1; simp [coefficient]; ring_nf
 
 /-- One coefficient pays exactly the original two product-rounding
 budgets and the original Taylor/Chebyshev tail. -/

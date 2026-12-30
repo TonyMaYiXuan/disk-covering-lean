@@ -1108,4 +1108,3 @@ attribute [irreducible] rows
 theorem checked : rows.length=11 ∧ rows.all valid=true := by native_decide
 end DiskCovering.N29.Lower.B17.K10.OrderedLeafBlocks.Classification.SeventeenTen.FanLength.SparseSource.Box.Schur.Ordered.Leaf.Block017
 end
-

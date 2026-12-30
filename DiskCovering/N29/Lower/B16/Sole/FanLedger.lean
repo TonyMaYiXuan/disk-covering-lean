@@ -83,7 +83,7 @@ theorem balance (A : Full D Q v o) (B : Autonomous d mark r D.labels Q)
   have rewriteCost (i : O) : debit A hb T i=wedge i-area T d (triangle A hb i)-(B17.K10.Classification.SeventeenTen.FanLength.slope:ℝ)*DiskCovering.N29.Lower.B16.Classification.SixteenSmallEar.turn D hb i-
       (eta:ℝ)*(Real.pi-ownerAngle d (triangle A hb i)):=by unfold debit;rw [ang i]
   simp only [rewriteCost,Finset.sum_sub_distrib,←Finset.mul_sum,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,
-    wSum,←st,sumId] 
+    wSum,←st,sumId]
   unfold charged at ceiling
   rw [Finset.sum_sub_distrib,←Finset.mul_sum] at ceiling
   norm_num [B17.K10.Classification.SeventeenTen.FanLength.slope,eta,B17.Fan.B17Unit22.FanLedger.price] at paid ceiling ⊢

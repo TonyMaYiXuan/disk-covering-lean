@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956 756" width="956" height="756" role="img" aria-labelledby="footprint-dark-title footprint-dark-desc">
+  <title id="footprint-dark-title">Lean source footprint by case for N1-N30</title>
+  <desc id="footprint-dark-desc">Proportional concentric-disk chart of Lean source bytes across DiskCovering/N1 through N30. Inner solid disks show proof and checker code; outer rings show certificate data and numbered shards.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  </style>
+  <rect x="0.5" y="0.5" width="955" height="755" rx="10" fill="#0D1117" stroke="#26323B" stroke-width="1"/>
+  <text x="34" y="34" font-size="18" font-weight="600" fill="#E6EDF3">Lean source footprint by case</text>
+  <text x="34" y="53" font-size="11.2" fill="#A0B1BD">Area proportional to .lean source bytes across N1&#8211;N30 (incl. N&lt;n&gt;.lean) &#183; 13,303 modules, 449 MB total (4.0 MB shared &amp; top-level)</text>
+  <text x="34" y="70" font-size="10.8" fill="#7E909C">Library totals: 116 MB proof &amp; checker code &#183; 333 MB certificate data &amp; shards</text>
+  <circle cx="40" cy="86.5" r="5.2" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.9"/>
+  <text x="51" y="90" font-size="10.6" fill="#A0B1BD">Proof &amp; checker code</text>
+  <circle cx="198" cy="86.5" r="5.2" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1"/>
+  <text x="209" y="90" font-size="10.6" fill="#A0B1BD">Data &amp; shards (outer ring)</text>
+  <circle cx="370" cy="86.5" r="2.0" fill="#57BCC9"/>
+  <text x="378" y="90" font-size="10.6" fill="#A0B1BD">Minimum dot (&lt; 0.1 MB)</text>
+  <circle cx="838" cy="60.2" r="28.8" fill="none" stroke="#5E7280" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="838" y1="31.4" x2="873" y2="31.4" stroke="#5E7280" stroke-width="0.7" stroke-opacity="0.75"/>
+  <text x="877" y="34.6" font-size="9.5" fill="#7E909C">20 MB</text>
+  <circle cx="838" cy="74.6" r="14.4" fill="none" stroke="#5E7280" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="838" y1="60.2" x2="873" y2="60.2" stroke="#5E7280" stroke-width="0.7" stroke-opacity="0.75"/>
+  <text x="877" y="63.4" font-size="9.5" fill="#7E909C">5 MB</text>
+  <circle cx="838" cy="82.56" r="6.44" fill="none" stroke="#5E7280" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="838" y1="76.12" x2="873" y2="76.12" stroke="#5E7280" stroke-width="0.7" stroke-opacity="0.75"/>
+  <text x="877" y="79.32" font-size="9.5" fill="#7E909C">1 MB</text>
+  <line x1="34" y1="104" x2="922" y2="104" stroke="#25313A" stroke-width="1"/>
+  <g id="N1">
+    <circle cx="108" cy="138.82" r="2" fill="#57BCC9"/>
+    <text x="108" y="163.14" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N1</text>
+    <text x="108" y="176.64" text-anchor="middle" font-size="9.6" fill="#A0B1BD">3 KB &#183; 6 files</text>
+  </g>
+  <g id="N2">
+    <circle cx="256" cy="138.82" r="2" fill="#57BCC9"/>
+    <text x="256" y="163.14" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N2</text>
+    <text x="256" y="176.64" text-anchor="middle" font-size="9.6" fill="#A0B1BD">4 KB &#183; 6 files</text>
+  </g>
+  <g id="N3">
+    <circle cx="404" cy="138.82" r="2" fill="#57BCC9"/>
+    <text x="404" y="163.14" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N3</text>
+    <text x="404" y="176.64" text-anchor="middle" font-size="9.6" fill="#A0B1BD">7 KB &#183; 7 files</text>
+  </g>
+  <g id="N4">
+    <circle cx="552" cy="138.82" r="2" fill="#57BCC9"/>
+    <text x="552" y="163.14" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N4</text>
+    <text x="552" y="176.64" text-anchor="middle" font-size="9.6" fill="#A0B1BD">6 KB &#183; 7 files</text>
+  </g>
+  <g id="N5">
+    <circle cx="700" cy="138.82" r="2.38" fill="#57BCC9"/>
+    <text x="700" y="163.14" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N5</text>
+    <text x="700" y="176.64" text-anchor="middle" font-size="9.6" fill="#A0B1BD">0.14 MB &#183; 22 files</text>
+  </g>
+  <g id="N6">
+    <circle cx="848" cy="138.82" r="6.82" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="848" cy="138.82" r="6.37" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="848" y="163.14" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N6</text>
+    <text x="848" y="176.64" text-anchor="middle" font-size="9.6" fill="#A0B1BD">1.1 MB &#183; 100 files</text>
+  </g>
+  <g id="N7">
+    <circle cx="108" cy="227.29" r="2" fill="#57BCC9"/>
+    <text x="108" y="260.94" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N7</text>
+    <text x="108" y="274.44" text-anchor="middle" font-size="9.6" fill="#A0B1BD">10 KB &#183; 9 files</text>
+  </g>
+  <g id="N8">
+    <circle cx="256" cy="227.29" r="2" fill="#57BCC9"/>
+    <text x="256" y="260.94" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N8</text>
+    <text x="256" y="274.44" text-anchor="middle" font-size="9.6" fill="#A0B1BD">22 KB &#183; 10 files</text>
+  </g>
+  <g id="N9">
+    <circle cx="404" cy="227.29" r="2" fill="#57BCC9"/>
+    <text x="404" y="260.94" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N9</text>
+    <text x="404" y="274.44" text-anchor="middle" font-size="9.6" fill="#A0B1BD">22 KB &#183; 10 files</text>
+  </g>
+  <g id="N10">
+    <circle cx="552" cy="227.29" r="3.45" fill="#57BCC9"/>
+    <text x="552" y="260.94" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N10</text>
+    <text x="552" y="274.44" text-anchor="middle" font-size="9.6" fill="#A0B1BD">0.29 MB &#183; 34 files</text>
+  </g>
+  <g id="N11">
+    <circle cx="700" cy="227.29" r="16.15" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="700" cy="227.29" r="9.56" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="700" y="260.94" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N11</text>
+    <text x="700" y="274.44" text-anchor="middle" font-size="9.6" fill="#A0B1BD">6.3 MB &#183; 249 files</text>
+  </g>
+  <g id="N12">
+    <circle cx="848" cy="227.29" r="13.2" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="848" cy="227.29" r="7.73" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="848" y="260.94" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N12</text>
+    <text x="848" y="274.44" text-anchor="middle" font-size="9.6" fill="#A0B1BD">4.2 MB &#183; 227 files</text>
+  </g>
+  <g id="N13">
+    <circle cx="108" cy="331.75" r="22.86" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="108" cy="331.75" r="4.83" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="108" y="376.05" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N13</text>
+    <text x="108" y="389.55" text-anchor="middle" font-size="9.6" fill="#A0B1BD">12.6 MB &#183; 190 files</text>
+  </g>
+  <g id="N14">
+    <circle cx="256" cy="331.75" r="10.66" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="256" cy="331.75" r="6.95" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="256" y="376.05" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N14</text>
+    <text x="256" y="389.55" text-anchor="middle" font-size="9.6" fill="#A0B1BD">2.7 MB &#183; 166 files</text>
+  </g>
+  <g id="N15">
+    <circle cx="404" cy="331.75" r="14.2" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="404" cy="331.75" r="5.93" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="404" y="376.05" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N15</text>
+    <text x="404" y="389.55" text-anchor="middle" font-size="9.6" fill="#A0B1BD">4.9 MB &#183; 132 files</text>
+  </g>
+  <g id="N16">
+    <circle cx="552" cy="331.75" r="14.27" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="552" cy="331.75" r="12.68" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="552" y="376.05" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N16</text>
+    <text x="552" y="389.55" text-anchor="middle" font-size="9.6" fill="#A0B1BD">4.9 MB &#183; 376 files</text>
+  </g>
+  <g id="N17">
+    <circle cx="700" cy="331.75" r="13.8" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="700" cy="331.75" r="9.84" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="700" y="376.05" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N17</text>
+    <text x="700" y="389.55" text-anchor="middle" font-size="9.6" fill="#A0B1BD">4.6 MB &#183; 184 files</text>
+  </g>
+  <g id="N18">
+    <circle cx="848" cy="331.75" r="26.8" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="848" cy="331.75" r="7" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="848" y="376.05" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N18</text>
+    <text x="848" y="389.55" text-anchor="middle" font-size="9.6" fill="#A0B1BD">17.3 MB &#183; 232 files</text>
+  </g>
+  <g id="N19">
+    <circle cx="108" cy="451.21" r="18.04" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="108" cy="451.21" r="6.22" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="108" y="499.88" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N19</text>
+    <text x="108" y="513.38" text-anchor="middle" font-size="9.6" fill="#A0B1BD">7.9 MB &#183; 285 files</text>
+  </g>
+  <g id="N20">
+    <circle cx="256" cy="451.21" r="31.16" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="256" cy="451.21" r="8.29" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="256" y="499.88" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N20</text>
+    <text x="256" y="513.38" text-anchor="middle" font-size="9.6" fill="#A0B1BD">23.4 MB &#183; 279 files</text>
+  </g>
+  <g id="N21">
+    <circle cx="404" cy="451.21" r="14.27" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="404" cy="451.21" r="8.31" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="404" y="499.88" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N21</text>
+    <text x="404" y="513.38" text-anchor="middle" font-size="9.6" fill="#A0B1BD">4.9 MB &#183; 429 files</text>
+  </g>
+  <g id="N22">
+    <circle cx="552" cy="451.21" r="10.84" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="552" cy="451.21" r="8.12" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="552" y="499.88" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N22</text>
+    <text x="552" y="513.38" text-anchor="middle" font-size="9.6" fill="#A0B1BD">2.8 MB &#183; 218 files</text>
+  </g>
+  <g id="N23">
+    <circle cx="700" cy="451.21" r="28.84" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="700" cy="451.21" r="18.13" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="700" y="499.88" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N23</text>
+    <text x="700" y="513.38" text-anchor="middle" font-size="9.6" fill="#A0B1BD">20.1 MB &#183; 1,241 files</text>
+  </g>
+  <g id="N24">
+    <circle cx="848" cy="451.21" r="23.39" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="848" cy="451.21" r="12.45" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="848" y="499.88" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N24</text>
+    <text x="848" y="513.38" text-anchor="middle" font-size="9.6" fill="#A0B1BD">13.2 MB &#183; 587 files</text>
+  </g>
+  <g id="N25">
+    <circle cx="108" cy="601.88" r="35.66" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="108" cy="601.88" r="11.32" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="108" y="677.38" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N25</text>
+    <text x="108" y="690.88" text-anchor="middle" font-size="9.6" fill="#A0B1BD">30.7 MB &#183; 1,279 files</text>
+  </g>
+  <g id="N26">
+    <circle cx="256" cy="601.88" r="39.05" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="256" cy="601.88" r="16.19" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="256" y="677.38" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N26</text>
+    <text x="256" y="690.88" text-anchor="middle" font-size="9.6" fill="#A0B1BD">36.8 MB &#183; 679 files</text>
+  </g>
+  <g id="N27">
+    <circle cx="404" cy="601.88" r="58" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="404" cy="601.88" r="19.2" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="404" y="677.38" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N27</text>
+    <text x="404" y="690.88" text-anchor="middle" font-size="9.6" fill="#A0B1BD">81.1 MB &#183; 1,183 files</text>
+  </g>
+  <g id="N28">
+    <circle cx="552" cy="601.88" r="44.64" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="552" cy="601.88" r="14.3" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="552" y="677.38" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N28</text>
+    <text x="552" y="690.88" text-anchor="middle" font-size="9.6" fill="#A0B1BD">48.1 MB &#183; 1,002 files</text>
+  </g>
+  <g id="N29">
+    <circle cx="700" cy="601.88" r="53.63" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="700" cy="601.88" r="28.78" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="700" y="677.38" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N29</text>
+    <text x="700" y="690.88" text-anchor="middle" font-size="9.6" fill="#A0B1BD">69.4 MB &#183; 3,395 files</text>
+  </g>
+  <g id="N30">
+    <circle cx="848" cy="601.88" r="44.65" fill="#26727C" fill-opacity="0.36" stroke="#57BCC9" stroke-opacity="0.74" stroke-width="1.05"/>
+    <circle cx="848" cy="601.88" r="38.81" fill="#57BCC9" stroke="#9BE1EA" stroke-width="0.6"/>
+    <text x="848" y="677.38" text-anchor="middle" font-size="11.8" font-weight="600" fill="#E6EDF3">N30</text>
+    <text x="848" y="690.88" text-anchor="middle" font-size="9.6" fill="#A0B1BD">48.1 MB &#183; 291 files</text>
+  </g>
+  <line x1="34" y1="716" x2="922" y2="716" stroke="#25313A" stroke-width="1"/>
+  <text x="34" y="740" font-size="10.2" fill="#7E909C">Classified by scripts/repo_stats.py (MB = 10&#8310; bytes). Source size does not reflect compile time; see data/build_profile/ for per-module costs.</text>
+  <text x="922" y="740" text-anchor="end" font-size="10.2" fill="#7E909C">n = 1–30</text>
+</svg>

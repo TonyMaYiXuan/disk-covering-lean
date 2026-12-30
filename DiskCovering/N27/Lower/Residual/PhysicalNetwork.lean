@@ -302,7 +302,4 @@ theorem mapped_three_common_witness {actualCount : ℕ}
   exact hface hab' hac' hbc'
 
 
-
-
-
 end DiskCovering.N27.Lower.Residual

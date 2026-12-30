@@ -11,9 +11,6 @@ public import DiskCovering.N16.Lower.Residual.RuntimeInput
 namespace DiskCovering.N16.Lower.Classification
 
 
-
-
-
 /-- There are 46 source slots in every original auxiliary case input. -/
 def caseRodAdj (B : ℕ) (faces : List Face) : Array (Array Bool) :=
   Array.ofFn (fun i : Fin 46 =>

@@ -268,7 +268,5 @@ def fromPhysicalMap {T : ℕ} {hcount : C.ownerCycle.count = n+1}
             simpa only [hr,DiskCovering.N27.Lower.Residual.PhysicalMap.armCheck,hf,decide_eq_true_eq,mappedImage] using hb
 
 
-
-
 end
 end DiskCovering.N27.Lower.Residual.SourceIncidence

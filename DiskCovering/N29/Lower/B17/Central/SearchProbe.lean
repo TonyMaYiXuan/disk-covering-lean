@@ -5,6 +5,12 @@ meta import DiskCovering.N29.Lower.B17.Central.SearchData
 
 @[expose] public section
 
+/-!
+Independent certified representative search probes (`six_six_rep`, `high_rep`,
+`representative`) for the seventeen-owner central classification.
+Retained alongside the main proof and not consumed by `optimalRadius_29`.
+-/
+
 namespace DiskCovering.N29.Lower.B17.Central.Classification.SeventeenCentral.Disk
 
 theorem six_six_rep : sixSixSeed.card=9 ∧ search sixSixSeed 3=true ∧

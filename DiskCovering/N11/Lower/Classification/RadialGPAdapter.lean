@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.Geometry.Radial.RadialNormalization
 public import DiskCovering.N11.Lower.Classification.RadialCapCore
-public import DiskCovering.N11.Lower.Classification.Classification
+public import DiskCovering.N11.Lower.Classification.VoronoiReduction
 
 @[expose] public section
 

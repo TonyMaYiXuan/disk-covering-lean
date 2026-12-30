@@ -97,7 +97,7 @@ private theorem value_squares {d : Nat} (cols : List (Vector d)) (x : Fin d → 
   | nil => simp [value]
   | cons v vs ih =>
     rw [List.flatMap_cons, value_append, value_scale, value_outer]
-    norm_num only [Int.cast_neg, Int.cast_one] 
+    norm_num only [Int.cast_neg, Int.cast_one]
     nlinarith [sq_nonneg (linear v x)]
 
 theorem value_eq_quad {d : Nat} (s : Form d) (x : Fin d → ℝ) :

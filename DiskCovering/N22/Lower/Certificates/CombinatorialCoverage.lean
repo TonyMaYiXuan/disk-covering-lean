@@ -12,7 +12,7 @@ They do not assert that an arbitrary triangulation has that normal form.
 
 The D1 exceptional three-zero interface is retained explicitly.  All
 rotations and reflections below are permutations, never identifications of
-different physical vertices.  No Lean process was run while authoring.
+different physical vertices.
 -/
 
 namespace DiskCovering.N22.Lower.Certificates.CombinatorialCoverage

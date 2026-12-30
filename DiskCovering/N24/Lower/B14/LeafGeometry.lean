@@ -551,7 +551,7 @@ theorem root_leaf_budget (hb : D.B=14) (C : CentralGeometry D)
   have il' : interior l := intg (cut.val-1) (by omega) (by omega) (by omega)
   have iu' : interior u := intg (cut.val+1) (by omega) (by omega) (by omega)
   have il := data l il'
-  have iu := data u iu' 
+  have iu := data u iu'
   have fl := P.face_direction left
   change (C.rim.vertex r,P.vertex l)∈_ at fl
   have fr := P.face_direction right

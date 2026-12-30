@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B16.PentagonWords.Model
 meta import DiskCovering.N26.Lower.B16.PentagonWords.Model
 
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block000","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4983]
 
 @[expose] public section
 
@@ -25,7 +24,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block001","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5523]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block001
@@ -44,7 +42,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block002","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4475]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block002
@@ -63,7 +60,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block003","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5033]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block003
@@ -82,7 +78,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block004","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4708]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block004
@@ -101,7 +96,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block005","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5414]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block005
@@ -120,7 +114,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block006","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5229]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block006
@@ -139,7 +132,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block007","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5788]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block007
@@ -158,7 +150,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block008","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",7020]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block008
@@ -177,7 +168,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block009","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5964]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block009
@@ -196,7 +186,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block010","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4805]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block010
@@ -215,7 +204,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block011","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5032]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block011
@@ -234,7 +222,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block012","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5320]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block012
@@ -253,7 +240,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block013","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5436]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block013
@@ -272,7 +258,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block014","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5032]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block014
@@ -291,7 +276,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block015","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5584]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block015
@@ -310,7 +294,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block016","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6592]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block016
@@ -329,7 +312,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block017","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6341]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block017
@@ -348,7 +330,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block018","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4627]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block018
@@ -367,7 +348,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block019","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4618]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block019
@@ -386,7 +366,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block020","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",4618]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block020
@@ -405,7 +384,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block021","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6441]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block021
@@ -424,7 +402,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block022","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6079]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block022
@@ -443,7 +420,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block023","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6883]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block023
@@ -462,7 +438,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block024","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6955]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block024
@@ -481,7 +456,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block025","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5977]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block025
@@ -500,7 +474,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block025
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block026","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5281]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block026
@@ -519,7 +492,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block026
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block027","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5888]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block027
@@ -538,7 +510,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block027
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block028","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6342]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block028
@@ -557,7 +528,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block028
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block029","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6545]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block029
@@ -576,7 +546,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block029
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block030","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6083]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block030
@@ -595,7 +564,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block030
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block031","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6305]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block031
@@ -614,7 +582,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block031
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block032","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",5122]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block032
@@ -633,7 +600,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block032
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block033","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6565]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block033
@@ -653,7 +619,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block033
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block034","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",6703]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block034
@@ -673,7 +638,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block034
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block035","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",14913]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block035
@@ -711,7 +675,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block035
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block036","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",9202]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block036
@@ -739,7 +702,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block036
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block037","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",7954]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block037
@@ -759,7 +721,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block037
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block038","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",13741]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block038
@@ -795,7 +756,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block038
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block039","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",7946]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block039
@@ -817,7 +777,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block039
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block040","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",12052]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block040
@@ -845,7 +804,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block040
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block041","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",8228]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block041
@@ -864,7 +822,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block041
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block042","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",14759]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block042
@@ -898,7 +855,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block042
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block043","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",7307]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block043
@@ -918,7 +874,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block043
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block044","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",10008]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block044
@@ -944,7 +899,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block044
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block045","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",8313]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block045
@@ -964,7 +918,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block045
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block046","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",8256]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block046
@@ -984,7 +937,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block046
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block047","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",7701]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block047
@@ -1004,7 +956,6 @@ attribute [irreducible] code
 
 end DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block047
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16ReflectedWords.Block048","import DiskCovering.N26.Residual.B16PentagonWords.Model\n",7971]
 section
 
 namespace DiskCovering.N26.Lower.B16.ReflectedWords.Residual.B16ReflectedWords.Block048

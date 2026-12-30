@@ -36,7 +36,7 @@ theorem four_rod_window_sine :
   have h := Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
     (upper := 2 * upperRadiusQ) (cap := 9 / 50)
     hcheck (by norm_num [upperRadiusQ])
-  convert h using 1 <;> push_cast <;> (try dsimp [U]); ring
+  convert h using 1 <;> push_cast <;> (try dsimp [U]); ring_nf
 
 theorem six_rod_window_sine :
     3 * U < Real.sin ((2 * Real.pi * (27 / 100)) / 2) := by
@@ -46,7 +46,7 @@ theorem six_rod_window_sine :
   have h := Energy.Analytic.RadialStrictVoronoiCover.radius_lt_sin_of_check
     (upper := 3 * upperRadiusQ) (cap := 27 / 100)
     hcheck (by norm_num [upperRadiusQ])
-  convert h using 1 <;> push_cast <;> (try dsimp [U]); ring
+  convert h using 1 <;> push_cast <;> (try dsimp [U]); ring_nf
 
 private theorem neighbor_window_check : ∀ b : Fin 16, 13 ≤ b.val →
     DiskCovering.Geometry.FiniteComplex.FiniteCyclicWindow.check b.val (b.val - 11) = true := by native_decide

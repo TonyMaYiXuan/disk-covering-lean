@@ -336,4 +336,3 @@ theorem placement (H : ActualLayer D C) (hr : R≤comparisonRadius) (hb : D.B=15
 
 end
 end DiskCovering.N24.Lower.B15.Circle.SixBlock
-

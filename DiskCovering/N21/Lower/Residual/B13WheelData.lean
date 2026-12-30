@@ -3,7 +3,7 @@ module
 public import DiskCovering.N21.Lower.Residual.Certificate
 public import DiskCovering.N21.Lower.Residual.PhysicalGraphs
 public import DiskCovering.N21.Lower.Residual.CompactInput
-public import DiskCovering.N21.Lower.Residual.B13WheelActual.Payloads
+public import DiskCovering.N21.Lower.Residual.B13WheelExclusion.Payloads
 
 @[expose] public section
 
@@ -14,7 +14,7 @@ are chordwise lower bounds on the same thirteen anchors; each original
 network keeps its own normalized positive rod weights. All decoded tables
 carry exact dimensions and row ordinals. No old literal payload is read. -/
 namespace DiskCovering.N21.Lower.Residual.B13WheelData
-open B13WheelActual.B13WheelData (termPoolPayload)
+open B13WheelExclusion.B13WheelData (termPoolPayload)
 open scoped BigOperators
 open Exact.Certificate.CompactStream DiskCovering.N21.Lower.Residual.CompactInput
 

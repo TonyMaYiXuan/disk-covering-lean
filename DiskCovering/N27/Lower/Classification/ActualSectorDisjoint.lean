@@ -187,8 +187,5 @@ theorem owner_arc_inter_card
     (Finset.mem_inter.mp hb).1 (Finset.mem_inter.mp hb).2
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualSectorDisjoint

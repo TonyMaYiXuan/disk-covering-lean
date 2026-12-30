@@ -122,7 +122,7 @@ theorem ring_rim_price (D : PhysicalDiagram d mark r) (a : Orientation D.labels)
   change (cost 0:ℝ)+faceFlux D a T.x (rimTriple D hb w i)-(adv:ℝ)*ownerTurn D hb i-ownerPay (length (Z j))=_
   rw [f,march]
   simp only [flux,jo,ko,no,not_true_eq_false,not_false_eq_true,and_false,and_true,
-    ite_true,ite_false] 
+    ite_true,ite_false]
   dsimp [ordinaryNet,parameters,atEdge,Z,j,k,s];ring
 
 theorem rim_price (D : PhysicalDiagram d mark r) (a : Orientation D.labels) (T : Original D Q)

@@ -2356,4 +2356,3 @@ theorem checked : rows.length=30 ∧ rows.all DiskCovering.N29.Lower.B17.K10.Sin
 attribute [irreducible] rows
 end DiskCovering.N29.Lower.B17.K10.Single.ProviderBlocks.Classification.SeventeenTen.SinglePair.Providers.Block005
 end
-

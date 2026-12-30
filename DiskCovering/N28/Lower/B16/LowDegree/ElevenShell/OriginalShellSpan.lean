@@ -549,4 +549,3 @@ end Actual
 
 end
 end DiskCovering.N28.Lower.B16.LowDegree.ElevenShell.OriginalShellSpan
-

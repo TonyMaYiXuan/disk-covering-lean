@@ -127,8 +127,8 @@ theorem b15_selected_repeat_count_zero (hB : D.B=15) (hz : ShellNeighbors D S) :
   change 2≤(selectedFiber D S hz o).card at htwo
   omega
 
-/-- The no-repeat assumption of CP051 is now an actual theorem.
-Full charge is obtained for every B15 original star, not postulated.
+/-- Selected support owners have no repeats (`b15_selected_repeat_count_zero`),
+so full charge is obtained for every B15 original star without extra hypotheses.
 -/
 theorem b15_full_charge (hB : D.B=15) :
     Fintype.card (Charge D S)=D.centralShell.card := by

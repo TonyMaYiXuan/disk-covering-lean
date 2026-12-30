@@ -52,8 +52,5 @@ theorem actual_in_original_frontier {R : ℝ} (C : ActualCompetitor R)
   family.actual_remaining checked C D hk hcount hsize ha hp hdeep
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.B16.PhaseClosure.B16WordFarkasTen

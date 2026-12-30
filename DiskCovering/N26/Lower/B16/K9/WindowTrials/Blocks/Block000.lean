@@ -3,7 +3,6 @@ module
 public import DiskCovering.N26.Lower.B16.K9.WindowTrials.Original
 meta import DiskCovering.N26.Lower.B16.K9.WindowTrials.Original
 
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block000","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",15587]
 
 @[expose] public section
 
@@ -22,7 +21,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block000
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block001","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",12698]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block001
@@ -38,7 +36,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block001
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block002","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",15614]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block002
@@ -54,7 +51,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block002
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block003","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",13199]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block003
@@ -70,7 +66,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block003
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block004","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",15721]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block004
@@ -86,7 +81,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block004
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block005","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",15461]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block005
@@ -102,7 +96,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block005
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block006","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",17021]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block006
@@ -118,7 +111,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block006
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block007","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",12274]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block007
@@ -134,7 +126,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block007
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block008","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",17729]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block008
@@ -150,7 +141,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block008
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block009","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",19170]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block009
@@ -166,7 +156,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block009
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block010","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",14459]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block010
@@ -182,7 +171,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block010
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block011","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",16696]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block011
@@ -198,7 +186,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block011
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block012","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",13927]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block012
@@ -214,7 +201,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block012
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block013","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",14879]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block013
@@ -230,7 +216,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block013
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block014","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",17798]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block014
@@ -246,7 +231,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block014
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block015","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",7512]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block015
@@ -262,7 +246,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block015
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block016","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",14763]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block016
@@ -278,7 +261,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block016
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block017","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",13027]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block017
@@ -294,7 +276,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block017
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block018","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",13022]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block018
@@ -310,7 +291,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block018
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block019","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",13368]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block019
@@ -326,7 +306,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block019
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block020","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",15252]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block020
@@ -342,7 +321,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block020
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block021","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",16840]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block021
@@ -358,7 +336,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block021
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block022","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",14485]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block022
@@ -374,7 +351,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block022
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block023","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",11902]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block023
@@ -390,7 +366,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block023
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block024","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",18601]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block024
@@ -406,7 +381,6 @@ attribute [irreducible] data
 
 end DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block024
 end
--- N26 declarations ["DiskCovering.N26.Residual.B16NineWindowTrials.Block025","import DiskCovering.N26.Residual.B16NineWindowTrials.Original\n",18210]
 section
 
 namespace DiskCovering.N26.Lower.B16.K9.WindowTrials.Blocks.Residual.B16NineWindowTrials.Block025

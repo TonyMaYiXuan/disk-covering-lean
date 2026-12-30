@@ -108,8 +108,5 @@ theorem eight_actual_canonical_entry (hk : D.size=8) (hd : C.blockDeep.card=2)
   exact ht a b
 
 
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.OriginalCoreCanonicalBinding

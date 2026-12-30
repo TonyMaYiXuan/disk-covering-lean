@@ -9,8 +9,6 @@ Finite certificates for the *same* angular coordinates used in a geometric
 rod realization.  The pin phases, optional reflection and every phase-domain
 inequality are checked against the actual energy certificate.  Only physical
 pin locations and the stated facet resources remain geometric input.
-
-No Lean process was run while writing this source.
 -/
 
 namespace DiskCovering.N22.Lower.Certificates.AngleTransport

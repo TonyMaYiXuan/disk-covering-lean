@@ -199,4 +199,3 @@ theorem physical_faces_impossible (hR : R≤(upperRadius : ℝ))
 
 end
 end DiskCovering.N21.Lower.Classification.B14WheelFaces
-

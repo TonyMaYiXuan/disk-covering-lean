@@ -136,7 +136,7 @@ def F (a : ℝ) : ℝ := Real.arcsin (1 / (T a - 1)) / Real.pi
 
 def G (a : ℝ) : ℝ := Real.arcsin (2 / T a) / Real.pi
 
-/-- The G1 output: the one actual perturbed covering and its true face system.
+/-- The geometry-exit output: the one actual perturbed covering and its true face system.
 No disk topology, Euler formula, owner continuity or polygon filling is assumed.
 The source coefficient records precisely the directed III-boundary extraction.
 -/
@@ -151,7 +151,7 @@ structure RawCircle (ρ : ℝ) where
   radius_lt : ρ < radius
   sites : Fin (B + I) → Point
   sites_inside : ∀ i, sqDist (sites i) (0, 0) < 1
-  /-- Retain the radial normalization actually constructed by G1.  Dropping
+  /-- Retain the radial normalization actually constructed by the geometry exit.  Dropping
   this information prevented the true face-filling theory from consuming
   the same normalized cover.  This is supplied by `RawAssembly.geometry`,
   not an extra hypothesis on the original competing cover. -/
@@ -268,7 +268,7 @@ def FirstFourFamilies {ρ : ℝ} (raw : RawCircle ρ) : Prop :=
 def HexagonFamily {ρ : ℝ} (raw : RawCircle ρ) : Prop :=
   raw.B = 13 ∧ raw.I = 6 ∧ raw.k = 6 ∧ raw.supportCount = 6
 
-/-- G2's concrete filling and support-continuity output.  Every face and point
+/-- Concrete filling and support-continuity output on `raw`.  Every face and point
 here is inherited from `raw`; neither a fake inner triangulation nor an
 uninterpreted validity predicate can meet this contract. -/
 structure FilledCircle {ρ : ℝ} (raw : RawCircle ρ) where
@@ -300,7 +300,7 @@ def U (B k K : ℕ) : ℝ :=
   5 * (K : ℝ) / 12 - 3 / 2 +
     (3 / 2) * ((B : ℝ) - 2 * (K : ℝ)) * A + ((k : ℝ) - (K : ℝ)) / 14
 
-/-- The shared scalar foundation is independent of G2's filling theorem.
+/-- The shared scalar foundation is independent of the filling theorem.
 Its capacity sum groups repeated owners before charging their responsibility.
 The strict budget is an explicit S obligation derived from these same bounds,
 not a finite-type or filling assumption. -/
@@ -321,14 +321,14 @@ structure ScalarBase : Prop where
   strict_budget : ∀ {ρ : ℝ} (raw : RawCircle ρ),
     1 < U raw.B raw.k raw.supportCount
 
-/-- G1: slack, perturbation, true faces and directed III cycle extraction. -/
+/-- Geometry exit: slack, perturbation, true faces and directed III cycle extraction. -/
 def GeometryGoal : Prop :=
   ∀ {centers : Fin 19 → Point} {r : ℝ},
     covers 19 centers r → r < radius →
     ∃ ρ : ℝ, r < ρ ∧ ρ < radius ∧ Nonempty (RawCircle ρ)
 
-/-- G2 consumes the scalar theorem as a parameter and can be proved in
-parallel with S; it does not import S's implementation or actual data. -/
+/-- Census/filling exit: consumes the scalar theorem as a parameter and does
+not import its implementation or actual data. -/
 def CensusGoal : Prop :=
   ScalarBase → ∀ {ρ : ℝ} (raw : RawCircle ρ), Nonempty (FilledCircle raw)
 

@@ -1042,7 +1042,6 @@ theorem lagrangian_partial (i : Fin 9)
     exact (hdiff k).const_mul _
 
 
-
 theorem update_hasDerivAt (z : Root.StressModel.Parameters) (i : Fin 9) :
     HasDerivAt (fun x => Function.update z i x) (Pi.single i (1 : ℝ)) (z i) := by
   apply hasDerivAt_pi.mpr
@@ -1664,7 +1663,7 @@ theorem face_edge_target_binding (z : Root.StressModel.Parameters) (i : Fin 10) 
     simp [
       stressGraphPoint, Lower.Candidate.Input.edges,
       faceEdge, stressFaceForWitness, faceVertexInStress, stressTripleCoord,
-      tripleFirst, tripleSecond, tripleThird, 
+      tripleFirst, tripleSecond, tripleThird,
       Lower.Candidate.Input.centerOrder, Lower.Candidate.Input.movingTriples]
 
 theorem face_edge_source_binding (z : Root.StressModel.Parameters) (i : Fin 10) (k : Fin 3) :
@@ -2249,7 +2248,7 @@ theorem root_stress_geometry_eventually (k : Fin 9) :
       hcontZ'.comp hupdate
     have hdetRoot' : faceDetAt (path (Root.StressModel.parameters k)) i ≠ 0 := by
       simpa [hbase] using hdetRoot
-    exact hcont.eventually_ne hdetRoot' 
+    exact hcont.eventually_ne hdetRoot'
   have hpair : ∀ i : Fin 12,
       ∀ᶠ t in 𝓝 (Root.StressModel.parameters k), pairNormAt (path t) i ≠ 0 := by
     intro i
@@ -2277,7 +2276,7 @@ theorem root_stress_geometry_eventually (k : Fin 9) :
       hcontZ'.comp hupdate
     have hpairRoot' : pairNormAt (path (Root.StressModel.parameters k)) i ≠ 0 := by
       simpa [hbase] using hpairRoot
-    exact hcont.eventually_ne hpairRoot' 
+    exact hcont.eventually_ne hpairRoot'
   have hdets := Filter.eventually_all.2 hdet
   have hpairs := Filter.eventually_all.2 hpair
   exact hdets.and hpairs
@@ -2685,8 +2684,8 @@ theorem candidate_star_mirrorX (v : Lower.Candidate.Node) :
     Lower.Candidate.star (mirrorXNode v) = mirrorX (Lower.Candidate.star v) := by
   fin_cases v <;>
     simp [Lower.Candidate.star, Lower.Candidate.starAnchor, Lower.Candidate.starCenter, Lower.Candidate.starWitness,
-      Lower.Candidate.Input.centerOrder, normalizedCenters, rawCenters, 
-      pointV, pointW, 
+      Lower.Candidate.Input.centerOrder, normalizedCenters, rawCenters,
+      pointV, pointW,
       mirrorX, Lower.Candidate.rotateRight, vsmul, radius, DiskCovering.N16.Root.radius, mirrorXNode]
   all_goals ring_nf
 
@@ -2842,7 +2841,7 @@ theorem faceAlpha_reindex_bary (i : Fin 10) :
   fin_cases i <;>
     simp [faceAlphaReindexedBary, faceAlphaBary, faceVertexPoint, bary3,
       mirrorXFaceVertex, mirrorXFace, activeFaceVertex, Lower.Candidate.Input.activeFaces,
-      vadd, vsmul, Root.StressModel.faceAlpha] <;> ring <;> trivial
+      vadd, vsmul, Root.StressModel.faceAlpha] <;> ring_nf <;> trivial
 
 private theorem mirrorX_vadd_formula (a b : Point) :
     mirrorX (vadd a b) = vadd (mirrorX a) (mirrorX b) := by
@@ -2970,8 +2969,8 @@ theorem candidate_star_mirrorY (v : Lower.Candidate.Node) :
     Lower.Candidate.star (mirrorYNode v) = mirrorY (Lower.Candidate.star v) := by
   fin_cases v <;>
     simp [Lower.Candidate.star, Lower.Candidate.starAnchor, Lower.Candidate.starCenter, Lower.Candidate.starWitness,
-      Lower.Candidate.Input.centerOrder, normalizedCenters, rawCenters, 
-      pointV, pointW, 
+      Lower.Candidate.Input.centerOrder, normalizedCenters, rawCenters,
+      pointV, pointW,
       mirrorY, Lower.Candidate.rotateRight, vsmul, radius, DiskCovering.N16.Root.radius, mirrorYNode]
 
 theorem candidate_starCenter_mirrorY (i : Fin 16) :
@@ -3089,7 +3088,7 @@ theorem faceAlphaY_reindex_bary (i : Fin 10) :
   fin_cases i <;>
     simp [faceAlphaYReindexedBary,faceAlphaBary,faceVertexPoint,bary3,
       mirrorYFaceVertex,mirrorYFace,activeFaceVertex,Lower.Candidate.Input.activeFaces,
-      vadd,vsmul,Root.StressModel.faceAlpha] <;> ring <;> trivial
+      vadd,vsmul,Root.StressModel.faceAlpha] <;> ring_nf <;> trivial
 
 private theorem mirrorY_vadd_formula (a b : Point) :
     mirrorY (vadd a b) = vadd (mirrorY a) (mirrorY b) := by
@@ -3152,7 +3151,6 @@ theorem faceAlpha_mirrorY (h : Root.RootFiniteFacts) (i : Fin 10) (k : Fin 3) :
     exact neg_ne_zero.mpr hden0
   have hu := bary3_unique hsum hsum' hpointA hpointB hden
   fin_cases k <;> simp [α,β,γ,α',β',γ',mirrorYFaceVertex] at hu ⊢ <;> linarith
-
 
 
 theorem mirrorYAnchor_involutive (i : Fin 12) : mirrorYAnchor (mirrorYAnchor i)=i := by

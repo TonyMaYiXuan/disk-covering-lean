@@ -136,7 +136,7 @@ theorem atom_tangent {d : Atom} (hd : atomCheck d=true)
         DiskCovering.N23.Lower.Geometry.SharedEarPhase.phaseMaximum η k := by
       simp only [phaseExpression,DiskCovering.N23.Lower.Residual.R1.FiveRootIntervalSound.evaluate,DiskCovering.N23.Lower.Geometry.SharedEarPhase.phaseMaximum]
       push_cast
-      ring
+      ring_nf
     rw [he] at h
     refine ⟨0,(by simpa only [atomSlope, sumLines, Rat.cast_zero] using! pointBounds_contains 0),?_⟩
     simpa only [atomValue,atomUpper,zero_mul,add_zero] using h.2

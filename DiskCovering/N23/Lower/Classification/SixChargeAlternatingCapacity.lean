@@ -172,4 +172,3 @@ theorem priced_demand_of_patch_bounds (hz : ShellNeighbors D S) {η b0 b2 : ℝ}
 
 end
 end DiskCovering.N23.Lower.Classification.StrictVoronoiCover.OriginEarStar.SixChargeAlternatingCycle
-

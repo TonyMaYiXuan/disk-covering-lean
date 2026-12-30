@@ -4,6 +4,11 @@ public import DiskCovering.N26.Lower.Minimality.FanSheets.Blocks
 
 @[expose] public section
 
+/-!
+Independent certified catalog of fan-sheet exclusion words and `covered_word`.
+Retained alongside the main proof and not consumed by `optimalRadius_26`.
+-/
+
 namespace DiskCovering.N26.Lower.Minimality.FanSheets
 open DiskCovering.N26.Lower.Exact (workingUpper)
 open DiskCovering.Geometry.Radial (RadialStrictVoronoiCover)

@@ -134,7 +134,7 @@ theorem face (A : Autonomous d mark r D.labels Q) (M : CappedMinimum 29 n r d) (
       have tax:=mul_le_mul_of_nonneg_left align (show (0:ℝ)≤mu j by exact_mod_cast (gaps j).1)
       have fee:=priced (w:=2) (rate:=mu j+outer.rate) (cap:=joined j) (by norm_num)
         (singles j).2 (upper i).1 (within i)
-      simp only [xf,ite_true,decide_true,priceAt,eq_self] 
+      simp only [xf,ite_true,decide_true,priceAt,eq_self]
       push_cast at fee
       dsimp only [charged];nlinarith only [tax,fee,(upper i).2.2,inner i im]
     · have check : singleRun (outer.rate/2) ((195737/100000)/2) ⟨0,22/7⟩ 22=true := by

@@ -10,7 +10,7 @@ meta import DiskCovering.Exact.Matrix.RationalLDL
 
 @[expose] public section
 
-/-! CircleAnchorAreaBranch.lean.in with the fourteen actual switches and their
+/-! The fourteen actual switches and their
 two owner rods. The single rational Gram test contains no orbit enumeration. -/
 
 namespace DiskCovering.N25.Lower.Classification.B14Budget

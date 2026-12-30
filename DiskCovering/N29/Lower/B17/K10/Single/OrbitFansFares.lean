@@ -32,7 +32,7 @@ private theorem fold_le (xs:List ℤ) (x:ℤ) (h:x∈xs):xs.foldr min 0≤x:=by
   | nil=>simp at h
   | cons y ys ih=>
     rcases List.mem_cons.mp h with eq|hit
-    · subst x;exact min_le_left .. 
+    · subst x;exact min_le_left ..
     · exact (min_le_right ..).trans (ih hit)
 
 theorem price_le (b:Bool) (i j:Bin) {a c:Radial} (x:a∈options i) (y:c∈options j):

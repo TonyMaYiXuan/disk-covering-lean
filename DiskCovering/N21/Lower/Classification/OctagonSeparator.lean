@@ -199,4 +199,3 @@ theorem classify_original (faces : Family) (hcard : faces.card = 6)
   exact ⟨g,o,r,by simpa only [seed_original g] using h⟩
 
 end DiskCovering.N21.Lower.Classification.OctagonSeparator
-

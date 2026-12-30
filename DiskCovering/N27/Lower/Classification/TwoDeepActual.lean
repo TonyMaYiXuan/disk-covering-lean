@@ -397,9 +397,6 @@ theorem ordered_graph :
     exact le_of_lt (Nat.lt_of_not_ge h)
 
 
-
-
-
 end ActualTwoDeepDiagram
 end
 end DiskCovering.N27.Lower.Classification

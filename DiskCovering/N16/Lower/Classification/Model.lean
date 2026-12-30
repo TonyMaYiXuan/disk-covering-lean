@@ -75,8 +75,8 @@ structure SmallCycleInput (k : ℕ) where
   witness_second_rod : ∀ i, length (vsub (witness i) (point (next i))) ≤ ρ
   witness_owner_rod : ∀ i, length (vsub (witness i) (owner (support i))) ≤ ρ
 
-/-- G2 proves this without any classification premise.  G1 may consume it
-as a logical parameter while G1 and G2 are implemented concurrently. -/
+/-- The classification exit proves this without any classification premise.
+The geometry exit consumes it as a logical parameter without circular dependence. -/
 def SmallCycleGoal : Prop :=
   ∀ k (s : SmallCycleInput k),
     (k = 3 ∨ (k = 4 ∧ s.B ≤ 11)) →
@@ -128,7 +128,7 @@ the last-to-first pair.  This is explicit finite data, not a topology axiom. -/
 def linkPairs (B : ℕ) (v : Fin 16) (xs : List (Fin 16)) : List (Fin 16 × Fin 16) :=
   xs.zip xs.tail ++ if B ≤ v.val then closingPair xs else []
 
-/-- G1's complete actual geometric output.  No census, price, angle-domain
+/-- Complete geometric output supplied to classification.  No census, price, angle-domain
 membership or `CaseRealization` conclusion is an input field. -/
 structure TwoCoreInput (ρ : ℝ) where
   radius_nonneg : 0 ≤ ρ
@@ -176,8 +176,8 @@ structure TwoCoreInput (ρ : ℝ) where
       faceVertices g = {a.val, b.val, d.val} →
       cross (vsub (centers b) (centers a)) (vsub (centers c) (centers a)) *
         cross (vsub (centers b) (centers a)) (vsub (centers d) (centers a)) < 0
-  /-- G1 supplies actual neighbor orders so G2 does not wait for G1's
-  implementation modules or repeat the finite valuation/link proof. -/
+  /-- Actual neighbor orders supplied by the geometry exit, avoiding any
+  dependence on its implementation modules or repeating the finite valuation/link proof. -/
   link : Fin 16 → List (Fin 16)
   link_nodup : ∀ v, (link v).Nodup
   link_nonempty : ∀ v, link v ≠ []
@@ -214,7 +214,7 @@ structure TwoCoreInput (ρ : ℝ) where
       else
         ({ {v 0, v 1, v 2}, {v 0, v 2, v 3}, {v 0, v 3, v 4} } : Finset (Finset ℕ))
 
-/-- G1 consumes only G2's independent local small-cycle lemma. -/
+/-- The geometry exit consumes only the independent local small-cycle lemma. -/
 def GeometryGoal : Prop := SmallCycleGoal →
   ∀ (c : Fin 16 → Point) (r : ℝ), covers 16 c r → r < radius →
     ∃ ρ : ℝ, r < ρ ∧ ρ < radius ∧ Nonempty (TwoCoreInput ρ)

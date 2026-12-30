@@ -436,8 +436,5 @@ theorem other_partition {p : ParentDomain} (hp : p ∈ otherParents) :
   · exact Or.inr (Finset.mem_sdiff.mpr ⟨hp,hb⟩)
 
 
-
-
-
 end DiskCovering.N27.Lower.B14.K9.Classification.B14NineExclusion
 end

@@ -6,7 +6,7 @@ public import DiskCovering.N19.Lower.Classification.OriginFace
 
 @[expose] public section
 
-/-! The G2 provider on the original `RawCircle`: numerical exhaustion,
+/-! The census/filling provider on the original `RawCircle`: numerical exhaustion,
 actual III filling, exact face and edge incidence, original-owner cyclic
 blocks, and a strict origin-containing original face.  `ScalarBase` remains
 the public mathematical parameter specified by the interface. -/

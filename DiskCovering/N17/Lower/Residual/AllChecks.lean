@@ -6,7 +6,7 @@ meta import DiskCovering.N17.Lower.Residual.AllData
 @[expose] public section
 
 /-! Full original 62-certificate arithmetic endpoint. This module uses the
-same checked Gram kernel as `Samples.lean`. Every original node, row and
+shared checked Gram kernel `Energy.Graph.GramAffineBound`. Every original node, row and
 multiplier is retained. The physical provider is `RoleNecessary.lean`.
 No external PASS is a proof dependency. -/
 namespace DiskCovering.N17.Lower.Residual.AllChecks

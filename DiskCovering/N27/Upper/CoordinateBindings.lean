@@ -45,13 +45,13 @@ theorem coordinate_j (z : Root.Vector) : u90 z = DiskCovering.N27.Upper.Configur
 theorem q14_binding (z : Root.Vector) : (u71 z,u73 z) = q14 z := by
   simp only [q14, c0, ← coordinate_a z, ← coordinate_b z, ]
   ext <;> simp only [u73, u72, u71, u70, u69, u68, u67, u66, u65, u64, u63, u31, u16, u12, u10, reflection,
-    Root.Chart.weightedNorm, Root.Chart.weightedDot, 
+    Root.Chart.weightedNorm, Root.Chart.weightedDot,
     Rat.cast_ofNat, Rat.cast_one, div_eq_mul_inv, sub_eq_add_neg, zero_mul, mul_zero, one_mul, add_zero] <;> ring
 
 theorem q2_binding (z : Root.Vector) : (u229 z,u232 z) = q2 z := by
   simp only [q2, c2, ← q14_binding z, ← coordinate_c z, ← coordinate_d z, ]
   ext <;> simp only [u232, u231, u230, u229, u228, u227, u226, u225, u224, u223, u222, u221, u220, u219, u218, u217, u216, u80, u16, u12, reflection,
-    Root.Chart.weightedNorm, Root.Chart.weightedDot, 
+    Root.Chart.weightedNorm, Root.Chart.weightedDot,
     Rat.cast_ofNat, div_eq_mul_inv, sub_eq_add_neg, ]
 
 theorem representative0_binding (z : Root.Vector) :

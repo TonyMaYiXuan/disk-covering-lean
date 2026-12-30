@@ -153,7 +153,5 @@ theorem originLabel_not_cycle : C.originLabel ∉ C.blockCycleVertices := by
   exact C.originLabel_not_shell
 
 
-
-
 end
 end DiskCovering.N27.Lower.Classification.ActualCompetitor

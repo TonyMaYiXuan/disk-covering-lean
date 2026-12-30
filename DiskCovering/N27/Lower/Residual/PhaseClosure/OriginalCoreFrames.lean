@@ -269,9 +269,5 @@ theorem original_face {k : ℕ} (D : DiskCovering.Geometry.CentralPatch.CentralP
   exact ⟨F,C.cliqueFace_labels hab hbc hca,fun v hv => C.faceWitness_rods F hv⟩
 
 
-
-
-
-
 end
 end DiskCovering.N27.Lower.Residual.PhaseClosure.OriginalCoreFrames

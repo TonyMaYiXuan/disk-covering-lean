@@ -46,7 +46,7 @@ theorem one_lower {R : ℝ} {D : RadialStrictVoronoiCover 26 R} {fs : Faces} (T 
     rw [pinObjective_eq]
     rw [show (1/16:ℝ)*(2*Real.pi)=2*Real.pi*(1/16:ℝ) by ring] at j
     unfold integrand at j
-    change _≤(1/2)*(∑ i,(Real.sin (2*D.halfArc i)+1-Real.cos (2*D.halfArc i))) 
+    change _≤(1/2)*(∑ i,(Real.sin (2*D.halfArc i)+1-Real.cos (2*D.halfArc i)))
     simp only [Finset.sum_sub_distrib] at j
     norm_num [oneFloor] at sn cs ⊢
     linarith only [j,sn,cs]

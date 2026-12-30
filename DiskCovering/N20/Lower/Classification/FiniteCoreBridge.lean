@@ -700,4 +700,3 @@ theorem connected_sound (i : Fin 5) {F : DiskCovering.N20.Lower.Classification.C
     (hc F hF a (Finset.mem_range.mpr ha) b (Finset.mem_range.mpr hb))
 
 end DiskCovering.N20.Lower.Classification.FiniteCoreBridge
-

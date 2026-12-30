@@ -34,9 +34,9 @@ theorem sine_lower {δ : ℝ}
   have hl:=Energy.SupportCapacity.TangentCertificate.checkSinPi_sound deficitLeft_checked
   have hh:=Energy.SupportCapacity.TangentCertificate.checkSinPi_sound deficitRight_checked
   have hl' : (deficitLeft.lo : ℝ)≤Real.sin (2*Real.pi*((gapCap : ℝ)-3/1250)) := by
-    convert hl.1 using 1; norm_num [gapCap]; ring
+    convert hl.1 using 1; norm_num [gapCap]; ring_nf
   have hh' : (deficitRight.lo : ℝ)≤Real.sin (2*Real.pi*(gapCap : ℝ)) := by
-    convert hh.1 using 1; norm_num [gapCap]; ring
+    convert hh.1 using 1; norm_num [gapCap]; ring_nf
   have hgate : 2*U*(191/100 : ℝ)≤(deficitLeft.lo : ℝ)+(deficitRight.lo : ℝ) := by
     have hcast := (Rat.cast_le (K:=ℝ)).mpr fixed_comparisons.2.2.2.2.2.2.2.2
     norm_num only [U, Rat.cast_div, Rat.cast_one, Rat.cast_zero, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_add, Rat.cast_sub, Rat.cast_pow, Rat.cast_divInt, Rat.cast_intCast, Rat.cast_neg] at hcast ⊢

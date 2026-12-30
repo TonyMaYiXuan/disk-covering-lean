@@ -2,7 +2,7 @@ module
 
 public import DiskCovering.N26.Configuration
 import DiskCovering.N26.Root.Refined
-import DiskCovering.N26.Root.Isolation
+public import DiskCovering.N26.Root.Isolation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
